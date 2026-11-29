@@ -26,6 +26,7 @@ code{overflow-wrap:anywhere;user-select:all;font-size:13px}
 <p class="mute" id="at">Загружаю…</p>
 <button class="btn" id="reload" type="button">Обновить</button>
 <div class="kpis" id="k"></div>
+<h2>Кто как заходит</h2><div id="entries"></div>
 <h2>Ошибки и что делать</h2><div id="problems"></div>
 <h2>Тестеры</h2><div id="people"></div>
 <h2>Свободные приглашения</h2><div id="free"></div>
@@ -47,24 +48,34 @@ function draw(d){
   const b=el('div','box p'),top=el('div','top');top.append(el('b',null,x.name),el('span','mute',x.note||''));
   const path=el('div','path');[['Старт',true],['Согласие',x.consent],['Анкета',x.onboarded],['Первая еда',x.meals>0],['2-й день',x.days>1]].forEach(([t,on])=>path.append(el('span',on?'on':'',t)));
   const todo=!x.consent?'Не нажали «Поплыли»':!x.onboarded?'Анкета не закончена, вопрос: '+(STEP[x.step]||x.step):!x.meals?'Анкета есть, еды нет: напомнить про фото':x.days<2?'Ждём возвращения завтра':'Пользуется';
-  b.append(top,path,el('div','todo',todo),el('div','mute',`Писали: ${when(x.last_in)} · сообщений ${x.msgs} · еды ${x.meals} · не по теме ${x.offtopic} · ошибок ${x.errors} · ИИ $${Number(x.usd).toFixed(2)}`));
+  b.append(top,path,el('div','todo',todo),el('div','mute',`Писали: ${when(x.last_in)} · сообщений ${x.msgs} · еды ${x.meals} · не по теме ${x.offtopic} · ошибок ${x.errors} · ИИ $${Number(x.usd).toFixed(2)}`),el('div','mute',`Вошли ${when(x.created_at)} · анкета ${when(x.onb_at)} · первая еда ${when(x.meal_at)} · пушей ${x.pushes??0}, с ответом ${x.replied??0}`));
   return b}):[el('p','mute','Пока никто не вошёл.')]));
+ const en=d.entries||[],o=d.outside||{};
+ const cards=en.map(x=>{const b=el('div','box p'),top=el('div','top');top.append(el('b',null,x.note||'без метки'),el('span','mute',x.came?'вошли: '+x.came:'ещё никто не открыл'));
+  const path=el('div','path');[['Вошли',x.came],['Согласие',x.consent],['Анкета',x.onboarded],['Еда',x.meal],['2-й день',x.back]].forEach(([t,n])=>path.append(el('span',n?'on':'',t+' '+n)));
+  b.append(top,path,el('div','mute','ссылка создана '+when(x.sent)+(x.left?' · осталось входов: '+x.left:'')));return b});
+ const ob=el('div','box p');ob.append(el('b',null,'Открыли бота и не вошли'),el('div','mute',`без приглашения: ${o.no_code||0} · с недействующим кодом: ${o.bad_code||0}`+(o.last?' · последний раз '+when(o.last):'')));
+ $('entries').replaceChildren(...cards,ob);
  const f=d.free||[];
  $('free').replaceChildren(...(f.length?f.map(x=>{const b=el('div','box p');b.append(el('b',null,x.note||'без метки'),el('div','mute','осталось входов: '+x.left),el('code',null,'https://t.me/uglyduck_game?start='+x.code));return b}):[el('p','mute','Свободных нет.')]));
 }
 const API="https://pfdiblftrpeqjabuppcw.supabase.co/functions/v1/admin";
 const tg=window.Telegram?.WebApp;try{tg?.ready();tg?.expand()}catch{}
+// #k= — пропуск только для центра, #t= — служебный ключ CRM; после входа из адреса убираем
+const hk=location.hash.match(/[#&]k=([^&]+)/),ht=location.hash.match(/[#&]t=([^&]+)/);
 let token=null;
-try{const m=location.hash.match(/t=([^&]+)/);if(m){localStorage.setItem("crm_t",m[1]);history.replaceState(null,"",location.pathname)}token=localStorage.getItem("crm_t")}catch{}
+try{if(hk)localStorage.setItem("center_k",hk[1]);if(ht)localStorage.setItem("crm_t",ht[1]);token=localStorage.getItem("center_k")||localStorage.getItem("crm_t")}catch{}
+token=token||hk?.[1]||ht?.[1]||null;
+if(hk||ht)history.replaceState(null,"",location.pathname);
 let busy=false;
 async function load(){
  if(busy)return;busy=true;$('reload').disabled=true;$('at').textContent='Загружаю…';
  try{
   const h={};if(tg?.initData)h["x-tg-init-data"]=tg.initData;else if(token)h["x-admin-token"]=token;
   const r=await fetch(API+"?center=1",{headers:h,signal:AbortSignal.timeout(15000)});
-  if(!r.ok)throw new Error(r.status===403?'Нет доступа: открой из бота командой /center':'ошибка '+r.status);
+  if(!r.ok)throw new Error(r.status===403?'этот браузер ещё не знает пропуск. Напиши боту /center и один раз нажми «Открыть в браузере»':'ошибка '+r.status);
   draw(await r.json());
- }catch(e){$('at').textContent='Не загрузилось: '+e.message+'. Цифры ниже, если есть, старые.'}
+ }catch(e){$('at').textContent='Не загрузилось: '+e.message+'.'}
  busy=false;$('reload').disabled=false;
 }
 $('reload').onclick=load;
