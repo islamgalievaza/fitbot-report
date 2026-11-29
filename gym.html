@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<!-- Трекер тренировок (мини-приложение бота). v1.0 (29.11.2026) по макету «Трекер макет v1.0» -->
+<title>Тренировки</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* макет мини-приложения: тёмная тема как в боте, одна колонка телефона и подписи под ней */
+:root{color-scheme:dark;--bg:#0b0a09;--app:#110f0d;--card:#1c1916;--card2:#27221d;--line:rgba(255,255,255,.09);--text:#f4efe8;--muted:#a89f94;--fire:#ff7a1a;--gold:#ffc23d;--good:#3ddc84;--d:"Russo One","Inter",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}body{background:var(--app);color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(32px + env(safe-area-inset-bottom))}
+.wrap{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font:22px/1.2 var(--d);margin:0}.mut{color:var(--muted);font-size:13px;margin:0}
+.phone{display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.bar b{font:16px var(--d);flex:1;min-width:0}
+.back{background:none;border:0;color:var(--fire);font:700 15px Inter;cursor:pointer;padding:4px 0}
+.scr{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.big{border:0;border-radius:16px;background:var(--fire);color:#1a0d02;font:17px var(--d);padding:16px;width:100%}
+.sec{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:13px;width:100%;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.row>span{flex:1;min-width:0}.row small{display:block;color:var(--muted);font-size:12.5px}
+.row i{font-style:normal;color:var(--muted)}
+h3{font:12px var(--d);color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:6px 0 0}
+input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);font:15px Inter}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--fire);color:#1a0d02;border-color:var(--fire);font-weight:700}
+.prev{background:var(--card2);border-radius:14px;padding:12px 14px;font-size:14px}
+.prev b{font-variant-numeric:tabular-nums}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.step label{color:var(--muted);font-size:12px;display:block}
+.step div{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.step button{width:44px;height:44px;border-radius:12px;border:0;background:var(--card2);font-size:22px}
+.step span{font:28px var(--d);font-variant-numeric:tabular-nums}
+.set{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-radius:12px;background:var(--card);font-variant-numeric:tabular-nums}
+.set em{font-style:normal;color:var(--good);font-size:13px}
+.rest{background:var(--card2);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.rest .t{font:22px var(--d);color:var(--gold);font-variant-numeric:tabular-nums}
+.rest span{flex:1;color:var(--muted);font-size:13px}
+.rest button{background:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nums div{background:var(--card);border-radius:14px;padding:12px 8px;text-align:center}
+.nums b{display:block;font:20px var(--d)}.nums small{color:var(--muted);font-size:11.5px}
+svg{width:100%;height:auto;background:var(--card);border-radius:14px}
+ul{margin:0;padding-left:20px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:6px}
+
+.bar{padding:14px 0;position:sticky;top:0;background:var(--app);z-index:2}.scr{padding:12px 0}.err{background:#3a1d18;border-radius:12px;padding:10px 14px;font-size:14px}button:disabled{opacity:.5}</style>
+</head>
+<body>
+<main class="wrap"><div class="phone" id="app"></div></main>
+<script>
+const API="https://pfdiblftrpeqjabuppcw.supabase.co/functions/v1/app";
+const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand(); try{tg?.setHeaderColor("#110f0d");tg?.setBackgroundColor("#110f0d")}catch{}
+const A=document.getElementById("app");
+const mock=new URLSearchParams(location.search).get("mock");
+let D=null,S={view:"home",group:"Все",q:"",cur:null,w:0,r:0,rest:0,plan:[],busy:false,err:"",back:"home"},timer=null,restUntil=0;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const n=v=>String(+(+v).toFixed(2)).replace(".",",");
+const fmt=s=>s.map(x=>(x[0]>0?n(x[0])+"×":"")+x[1]).join(", ");
+const ex=id=>D.exercises.find(e=>e.id===id);
+const done=id=>D.workout.find(w=>w.id===id)?.sets??[];
+const best=s=>s.length?Math.max(...s.map(x=>x[0])):0;
+const day=d=>new Date(d+"T12:00:00Z").toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"long"});
+async function api(body){
+  if(!tg?.initData) throw new Error("Открой трекер из бота: напиши «трекер» и нажми кнопку.");
+  const r=await fetch(body?API:API+"?view=gym",{method:body?"POST":"GET",headers:{"x-tg-init-data":tg.initData,"content-type":"application/json"},body:body?JSON.stringify(body):undefined});
+  if(r.status===403) throw new Error("Сначала пройди анкету в боте.");
+  if(!r.ok) throw new Error("Сервер не ответил. Попробуй ещё раз.");
+  return r.json();
+}
+async function load(){ D=mock?await (await fetch(mock)).json():await api(); }
+function workoutIds(){ return [...new Set([...D.workout.map(w=>w.id),...S.plan])].filter(id=>ex(id)); }
+function open(id){ const e=ex(id),s=done(id),last=s.at(-1)??e.last[0]??[20,e.rep_max||10]; S.cur=id;S.w=+last[0];S.r=+last[1];S.view="ex"; }
+const mmss=()=>Math.floor(S.rest/60)+":"+String(S.rest%60).padStart(2,"0");
+function tick(){ S.rest=Math.max(0,Math.round((restUntil-Date.now())/1000)); const t=document.getElementById("rt"); if(S.rest<=0){clearInterval(timer);tg?.HapticFeedback?.notificationOccurred("success");render()} else if(t)t.textContent=mmss(); }
+function rest(sec){ clearInterval(timer); restUntil=Date.now()+sec*1000; S.rest=sec; timer=setInterval(tick,500); }
+const bar=(t,back)=>`<div class="bar">${back?`<button class="back" data-go="${back}">‹ Назад</button>`:""}<b>${t}</b></div>`;
+const err=()=>S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:"";
+function render(){
+  if(!D){A.innerHTML=bar("Тренировки")+`<div class="scr">${err()||'<p class="mut">Загружаю…</p>'}</div>`;return}
+  let h="",ids=workoutIds(),prevS=D.sessions[0];
+  if(S.view==="home"){
+    const prog=D.exercises.filter(e=>e.history.length>1&&e.history.at(-1).best>0).slice(0,5);
+    h=bar("Тренировки")+`<div class="scr">${err()}
+<button class="big" data-go="${ids.length?"work":"pick"}">${ids.length?"Продолжить тренировку":"Начать тренировку"}</button>
+${prevS&&!ids.length?`<button class="sec" data-act="repeat">Повторить прошлую: ${esc(day(prevS.date))}</button>`:""}
+<h3>Прошлые тренировки</h3>
+${D.sessions.length?D.sessions.map(s=>`<div class="row"><span>${esc(day(s.date))}<small>${s.ids.map(i=>ex(i)?.name).filter(Boolean).slice(0,3).map(esc).join(", ")}${s.ids.length>3?" и ещё "+(s.ids.length-3):""} · подходов ${s.sets}</small></span></div>`).join(""):'<p class="mut">Пока пусто. После первой тренировки здесь будет история.</p>'}
+${prog.length?"<h3>Прогресс по упражнению</h3>"+prog.map(e=>{const d=e.history.at(-1).best-e.history[0].best;return `<button class="row" data-hist="${e.id}"><span>${esc(e.name)}<small>лучший вес ${n(e.history.at(-1).best)} кг${d?` · ${d>0?"+":""}${n(d)} кг с ${esc(day(e.history[0].date))}`:""}</small></span><i>›</i></button>`}).join(""):""}</div>`;
+  }
+  if(S.view==="pick"){
+    const q=S.q.trim().toLowerCase().replace(/ё/g,"е");
+    const groups=["Все","Грудь","Спина","Ноги","Плечи","Руки","Пресс",...(D.exercises.some(e=>e.group==="Свои")?["Свои"]:[])];
+    const list=D.exercises.filter(e=>(S.group==="Все"||e.group===S.group)&&e.name.toLowerCase().replace(/ё/g,"е").includes(q));
+    h=bar("Выбери упражнение",ids.length?"work":"home")+`<div class="scr">${err()}
+<input id="q" placeholder="Поиск: жим, тяга…" value="${esc(S.q)}" aria-label="Поиск упражнения" autocomplete="off">
+<div class="chips">${groups.map(g=>`<button data-grp="${g}" aria-pressed="${S.group===g}">${g}</button>`).join("")}</div>
+<div class="scr" id="list" style="padding:0">${rows(list,q)}</div></div>`;
+  }
+  if(S.view==="ex"){
+    const e=ex(S.cur),sets=done(S.cur),top=best(e.last);
+    const ready=e.last.length&&e.last.every(s=>s[1]>=e.rep_max);
+    h=bar(esc(e.name),ids.length?"work":"pick")+`<div class="scr">${err()}
+<div class="prev">${e.last.length?`Прошлый раз (${esc(day(e.last_date))}): <b>${fmt(e.last)}</b><br><span class="mut">${ready&&top>0?`Все подходы добиты — попробуй ${n(top+e.step)} кг`:`Цель: ${e.rep_max} повторов в каждом подходе, потом прибавить вес`}</span>`:"Это упражнение делаешь впервые. Возьми вес, с которым остаётся запас 2–3 повтора."}</div>
+<div class="st"><div class="step"><label for="w">Вес, кг</label><div><button data-d="w-" aria-label="Меньше вес">−</button><span>${n(S.w)}</span><button data-d="w+" aria-label="Больше вес">+</button></div></div>
+<div class="step"><label for="r">Повторы</label><div><button data-d="r-" aria-label="Меньше повторов">−</button><span>${S.r}</span><button data-d="r+" aria-label="Больше повторов">+</button></div></div></div>
+<button class="big" data-act="set" ${S.busy?"disabled":""}>✓ Подход ${sets.length+1}</button>
+${S.rest>0?`<div class="rest"><span class="t" id="rt">${mmss()}</span><span>отдых</span><button data-act="more">+30 с</button><button data-act="skip">Пропустить</button></div>`:""}
+${sets.map((s,k)=>`<div class="set"><span>${k+1}. ${s[0]>0?n(s[0])+" кг × ":""}${s[1]}${s[0]>0?"":" раз"}</span>${e.history.length&&s[0]>Math.max(0,...e.history.filter(h=>h.date<D.today).map(h=>h.best))&&e.history.some(h=>h.date<D.today)?"<em>рекорд веса</em>":""}</div>`).join("")}
+${sets.length?`<button class="sec" data-act="undo" ${S.busy?"disabled":""}>Отменить последний</button><button class="sec" data-go="pick">Следующее упражнение ›</button>`:""}
+<button class="sec" data-hist="${e.id}">История и график</button></div>`;
+  }
+  if(S.view==="work"){
+    const total=D.workout.reduce((a,w)=>a+w.sets.length,0);
+    h=bar("Тренировка сегодня","home")+`<div class="scr">${err()}
+${ids.map(id=>`<button class="row" data-ex="${id}"><span>${esc(ex(id).name)}<small>${done(id).length?fmt(done(id)):ex(id).last.length?"прошлый раз "+fmt(ex(id).last):"ещё нет подходов"}</small></span><i>›</i></button>`).join("")}
+<button class="sec" data-go="pick">+ Упражнение</button>
+<button class="big" data-act="finish" ${total&&!S.busy?"":"disabled"}>Закончить</button></div>`;
+  }
+  if(S.view==="done"){
+    const w=D.workout.filter(x=>x.sets.length),sets=w.reduce((a,x)=>a+x.sets.length,0),ton=w.reduce((a,x)=>a+x.sets.reduce((b,s)=>b+s[0]*s[1],0),0);
+    h=bar("Готово")+`<div class="scr"><div class="nums"><div><b>${w.length}</b><small>упражнений</small></div><div><b>${sets}</b><small>подходов</small></div><div><b>${Math.round(ton).toLocaleString("ru-RU")}</b><small>кг поднято</small></div></div>
+<div class="prev">Итог отправил тебе в чат вместе с советом, что съесть после зала.</div>
+${w.map(x=>`<div class="row"><span>${esc(ex(x.id).name)}<small>${fmt(x.sets)}</small></span></div>`).join("")}
+<button class="big" data-act="close">Вернуться в чат</button><button class="sec" data-go="home">На главную трекера</button></div>`;
+  }
+  if(S.view==="hist"){
+    const e=ex(S.cur),H=e.history;let chart="";
+    if(H.length>1){const d=H.map(x=>x.best),lo=Math.min(...d)-2,hi=Math.max(...d)+2,X=i=>24+i*(312/(d.length-1)),Y=v=>135-(v-lo)/(hi-lo)*105;
+      chart=`<svg viewBox="0 0 360 170" role="img" aria-label="Лучший вес по тренировкам"><polyline fill="none" stroke="#ff7a1a" stroke-width="3" points="${d.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>${d.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="#ffc23d"/><text x="${X(i)}" y="${Y(v)-9}" fill="#f4efe8" font-size="11" text-anchor="middle">${n(v)}</text>`).join("")}<text x="24" y="160" fill="#a89f94" font-size="11">лучший вес за тренировку, кг</text></svg>`}
+    h=bar(esc(e.name),S.back)+`<div class="scr">${chart||'<div class="prev">График появится после второй тренировки с этим упражнением.</div>'}
+${H.slice().reverse().map(x=>`<div class="row"><span>${esc(day(x.date))}<small>${fmt(x.sets)}</small></span></div>`).join("")}</div>`;
+  }
+  A.innerHTML=h;
+  const q=document.getElementById("q"); if(q) q.oninput=()=>{S.q=q.value;const t=S.q.trim().toLowerCase().replace(/ё/g,"е");document.getElementById("list").innerHTML=rows(D.exercises.filter(e=>(S.group==="Все"||e.group===S.group)&&e.name.toLowerCase().replace(/ё/g,"е").includes(t)),t)};
+}
+function rows(list,q){
+  return list.map(e=>`<button class="row" data-ex="${e.id}"><span>${esc(e.name)}<small>${e.group}${e.last.length?" · прошлый раз "+fmt(e.last):""}</small></span><i>+</i></button>`).join("")
+    +(q&&!D.exercises.some(e=>e.name.toLowerCase()===q)?`<button class="sec" data-act="own">+ Добавить своё: «${esc(S.q.trim())}»</button>`:"");
+}
+async function send(body){
+  S.busy=true;S.err="";render();
+  try{const r=await api(body); if(!r.ok)throw new Error(r.error||"Не получилось"); await load(); return r}
+  catch(e){S.err=e.message+" Подход мог не записаться — проверь список.";return null}
+  finally{S.busy=false}
+}
+A.addEventListener("click",async ev=>{const b=ev.target.closest("button");if(!b||!D||S.busy)return;const d=b.dataset;S.err="";
+  if(d.go){S.view=d.go;window.scrollTo(0,0)}
+  else if(d.grp){S.group=d.grp}
+  else if(d.ex){const id=+d.ex;if(!S.plan.includes(id))S.plan.push(id);open(id);window.scrollTo(0,0)}
+  else if(d.hist){S.back=S.view==="ex"?"ex":"home";S.cur=+d.hist;S.view="hist";window.scrollTo(0,0)}
+  else if(d.d){const e=ex(S.cur),s=S.w>=20?2.5:1;if(d.d==="w+")S.w+=s;if(d.d==="w-")S.w=Math.max(0,S.w-s);if(d.d==="r+")S.r++;if(d.d==="r-")S.r=Math.max(1,S.r-1)}
+  else if(d.act==="set"){if(await send({action:"log_set",exercise_id:S.cur,weight_kg:S.w,reps:S.r})){tg?.HapticFeedback?.impactOccurred("medium");rest(120)}}
+  else if(d.act==="undo"){await send({action:"undo_set",exercise_id:S.cur})}
+  else if(d.act==="more"){restUntil+=30000;tick()}
+  else if(d.act==="skip"){clearInterval(timer);S.rest=0}
+  else if(d.act==="own"){const name=S.q.trim(),r=await send({action:"add_exercise",name});if(r&&ex(r.id)){S.q="";S.plan.push(r.id);open(r.id)}}
+  else if(d.act==="repeat"){S.plan=D.sessions[0].ids.slice();S.view="work"}
+  else if(d.act==="finish"){if(await send({action:"finish"})){clearInterval(timer);S.rest=0;S.plan=[];S.view="done"}}
+  else if(d.act==="close"){tg?.close()}
+  render()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.rest>0)tick()});
+render(); load().then(render).catch(e=>{S.err=e.message;render()});
+</script>
+</body>
+</html>
