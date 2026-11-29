@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<script src="https://telegram.org/js/telegram-web-app.js"></script></head><body style="margin:0">
+<title>Центр роста Ugly Duck</title>
+<style>
+:root{--bg:#eef3f4;--card:#fff;--fg:#13242a;--mute:#57696f;--line:#ccd9dc;--acc:#a96000}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e191d;--card:#16252a;--fg:#e6eff1;--mute:#93a8ae;--line:#2a3e45;--acc:#f2ae45;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e191d;--card:#16252a;--fg:#e6eff1;--mute:#93a8ae;--line:#2a3e45;--acc:#f2ae45;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;padding-inline:16px}
+main{max-width:760px;margin:0 auto;padding-block:24px 48px}
+h1{font-size:23px;margin:0}h2{font-size:16px;margin:28px 0 8px}.mute{color:var(--mute);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.p{margin-bottom:8px}.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:10px 0 6px}
+.path span{border-top:4px solid var(--line);padding-top:4px;font-size:11px;color:var(--mute);overflow-wrap:anywhere}
+.path span.on{border-color:var(--acc);color:var(--fg)}
+.bad{border-color:#c0483a;border-width:2px}
+.btn{display:inline-block;margin-top:10px;padding:8px 16px;border-radius:8px;border:1px solid var(--acc);color:var(--acc);background:none;font:600 14px system-ui;cursor:pointer;text-decoration:none}
+.todo{color:var(--acc);font-size:14px}
+code{overflow-wrap:anywhere;user-select:all;font-size:13px}
+</style>
+<main>
+<h1>🦢 Центр роста Ugly Duck</h1>
+<p class="mute" id="at">Загружаю…</p>
+<button class="btn" id="reload" type="button">Обновить</button>
+<div class="kpis" id="k"></div>
+<h2>Ошибки и что делать</h2><div id="problems"></div>
+<h2>Тестеры</h2><div id="people"></div>
+<h2>Свободные приглашения</h2><div id="free"></div>
+<p class="mute">Данные берутся из базы бота при каждом открытии. Веса, еды и ников здесь нет. Подробная CRM открывается командой /crm в боте.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const when=s=>s?new Date(s).toLocaleString('ru-RU',{timeZone:'Asia/Tashkent',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+const STEP={consent:'приветствие',goal:'цель',sex:'пол',age:'возраст',preg:'вопрос о беременности',body:'рост и вес',target:'желаемый вес',event:'повод',block:'что мешало',sport:'спорт',tone:'тон тренера',morning:'время утра'};
+function draw(d){
+ const p=d.people||[];
+ $('at').textContent='Обновлено '+when(d.at)+' (Ташкент)';
+ $('k').replaceChildren(...[['Вошли',p.length],['Прошли анкету',p.filter(x=>x.onboarded).length],['Записали еду',p.filter(x=>x.meals>0).length],['Вернулись на 2-й день',p.filter(x=>x.days>1).length],['Расход ИИ','$'+p.reduce((s,x)=>s+Number(x.usd),0).toFixed(2)]].map(([l,v])=>{const b=el('div','box');b.append(el('div','v',v),el('div','mute',l));return b}));
+ const pr=[...(d.problems||[]),...(d.known||[]).map(x=>({...x,who:'У всех',level:'warn'}))];
+ $('problems').replaceChildren(...(pr.length?pr.map(x=>{const b=el('div','box p '+(x.level==='bad'?'bad':'')),top=el('div','top');top.append(el('b',null,x.title),el('span','mute',x.who+(x.at?' · '+when(x.at):'')+(x.status?' · '+x.status:'')));
+  const why=el('div');why.append(el('span','mute','Почему: '),x.why);const fix=el('div');fix.append(el('span','mute','Что сделать: '),x.fix);b.append(top,why,fix);return b}):[el('p','mute','Проблем не найдено.')]));
+ $('people').replaceChildren(...(p.length?p.map(x=>{
+  const b=el('div','box p'),top=el('div','top');top.append(el('b',null,x.name),el('span','mute',x.note||''));
+  const path=el('div','path');[['Старт',true],['Согласие',x.consent],['Анкета',x.onboarded],['Первая еда',x.meals>0],['2-й день',x.days>1]].forEach(([t,on])=>path.append(el('span',on?'on':'',t)));
+  const todo=!x.consent?'Не нажали «Поплыли»':!x.onboarded?'Анкета не закончена, вопрос: '+(STEP[x.step]||x.step):!x.meals?'Анкета есть, еды нет: напомнить про фото':x.days<2?'Ждём возвращения завтра':'Пользуется';
+  b.append(top,path,el('div','todo',todo),el('div','mute',`Писали: ${when(x.last_in)} · сообщений ${x.msgs} · еды ${x.meals} · не по теме ${x.offtopic} · ошибок ${x.errors} · ИИ $${Number(x.usd).toFixed(2)}`));
+  return b}):[el('p','mute','Пока никто не вошёл.')]));
+ const f=d.free||[];
+ $('free').replaceChildren(...(f.length?f.map(x=>{const b=el('div','box p');b.append(el('b',null,x.note||'без метки'),el('div','mute','осталось входов: '+x.left),el('code',null,'https://t.me/uglyduck_game?start='+x.code));return b}):[el('p','mute','Свободных нет.')]));
+}
+const API="https://pfdiblftrpeqjabuppcw.supabase.co/functions/v1/admin";
+const tg=window.Telegram?.WebApp;try{tg?.ready();tg?.expand()}catch{}
+let token=null;
+try{const m=location.hash.match(/t=([^&]+)/);if(m){localStorage.setItem("crm_t",m[1]);history.replaceState(null,"",location.pathname)}token=localStorage.getItem("crm_t")}catch{}
+let busy=false;
+async function load(){
+ if(busy)return;busy=true;$('reload').disabled=true;$('at').textContent='Загружаю…';
+ try{
+  const h={};if(tg?.initData)h["x-tg-init-data"]=tg.initData;else if(token)h["x-admin-token"]=token;
+  const r=await fetch(API+"?center=1",{headers:h,signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw new Error(r.status===403?'Нет доступа: открой из бота командой /center':'ошибка '+r.status);
+  draw(await r.json());
+ }catch(e){$('at').textContent='Не загрузилось: '+e.message+'. Цифры ниже, если есть, старые.'}
+ busy=false;$('reload').disabled=false;
+}
+$('reload').onclick=load;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+load();
+</script>
+</body></html>
