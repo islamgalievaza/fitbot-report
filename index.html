@@ -316,6 +316,9 @@ function render(d) {
     <div class="card"><h3>До / после</h3>${photos(d.photos || [])}</div>
   </section>`;
 
+  // Кнопка «Мои данные» под вкладками; hash несёт подпись Telegram
+  $(".tabs").insertAdjacentHTML("afterend", `<a id="meLink" style="display:block;text-align:right;margin:0 4px 10px;color:var(--muted);font-size:13px;text-decoration:none">✏️ Мои данные</a>`);
+  $("#meLink").href = "me.html" + location.hash;
   bindWorkout(d);
   const panels = { weight: () => drawWeight(d), food: () => drawFood(d.days), gym: () => drawEx(d, 0), photo: () => initBA() };
   document.querySelectorAll(".tabs button").forEach((btn) => btn.onclick = () => {
