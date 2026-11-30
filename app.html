@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru" data-palette="rishtan">
+<html lang="ru" data-palette="graphite">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<!-- Ugly Duck — единое мини-приложение. v1.6 (30.11.2026): новый коралловый утёнок картинками (duck/*.webp). v1.5: палитра по умолчанию «Риштан». v1.4: все цвета в CSS-переменных, 4 палитры (data-palette на <html>, просмотр ?palette=fire|pond|rishtan|swan), экраны в стиле новой главной, тренировка на главной по контексту.
+<!-- Ugly Duck — единое мини-приложение. v2.0 (30.11.2026): живой утёнок — настроение по дню, тап = прыжок и реплика, праздник с конфетти при закрытом дне, свет карточки по времени суток (Ташкент), подсказка к баллу пользы, серые заготовки при загрузке. v1.9: главная «А» — утёнок стоит в карточке и выходит за её край, свет справа и тень влево, без линии пола, яркие зелёный и жёлтый как в iOS, цифры на тёмной плашке; «Графит» без цветного акцента (кнопки белые, как Apple Fitness). v1.8: палитра «Графит» по умолчанию (чёрный, серые карточки, коралловый акцент), главная «Б»: большой утёнок в центре, прогресс дня полоской. v1.7: фон «Риштан» как у утёнка (#1f358e), шрифт Apple (SF Pro), подпись кольца без наезда. v1.6: новый коралловый утёнок картинками (duck/*.webp). v1.5: палитра по умолчанию «Риштан». v1.4: все цвета в CSS-переменных, 4 палитры (data-palette на <html>, просмотр ?palette=fire|pond|rishtan|swan), экраны в стиле новой главной, тренировка на главной по контексту.
  v1.3 (30.11.2026): Главная «утёнок + лента дня» (выбор владельца, В2+В3), карточка еды, полезность дня, БЖУ-столбики, взвешивание, экран приватности фото, «Предложить идею».
  v1.2 (30.11.2026): Главная для тех, кто не ходит в зал (trains), цель недели, правка и удаление любого подхода, план дня на сервере (save_plan).
  v1.1 (30.11.2026): своя анатомическая фигура мышц, восстановление на теле, «Когда что будет», фото прогресса, новая «Сила».
@@ -13,11 +13,9 @@
 <title>Ugly Duck</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* Палитры: всё приложение читает только эти переменные. Своя палитра — новый блок [data-palette=имя]. */
-:root{color-scheme:dark;--line:rgba(255,255,255,.08);--d:"Russo One","Inter",system-ui,sans-serif;--tabh:62px;--safe:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--line:rgba(255,255,255,.08);--d:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--t:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;--tabh:62px;--safe:env(safe-area-inset-bottom,0px)}
 /* Огонь: тёмный уголь, огонь и золото — точка отсчёта */
 :root,[data-palette=fire]{--bg:#110f0d;--card:#1c1916;--card2:#27221d;--card3:#332c25;--text:#f4efe8;--muted:#a89f94;--dim:#6e665d;
   --fire:#ff7a1a;--gold:#ffc23d;--good:#3ddc84;--warn:#ffc23d;--bad:#ff5a5a;--blue:#3987e5;--ink:#1a0d02;
@@ -31,11 +29,17 @@
   --duck1:#a9b7b3;--duck1w:#879692;--duck2:#ffd23f;--duck2w:#e3ad1f;--duck3:#f3f8f6;--duck3w:#d2dedb;--beak:#ff8a6e;--beakd:#d4604a;--eye:#0c1b1e;
   --heatlo:#2d5e57;--heatmid:#ffcf3a;--heathi:#ff8a6e;--musoff:#2a3f43;--musn:#22363a;--sil:#0f2023;--musline:#3f5a5e}
 /* Риштан: кобальт и бирюза риштанской керамики на тёмно-синем, медовая охра, белая глазурь */
-[data-palette=rishtan]{--bg:#0a1330;--card:#111c43;--card2:#192757;--card3:#22326b;--text:#f4f7ff;--muted:#aab6da;--dim:#6b7aa6;
-  --fire:#e3a53e;--gold:#43c7c1;--good:#43c7a2;--warn:#e9b54e;--bad:#ff6f61;--blue:#5d86ff;--ink:#1a1204;
-  --prot:#43c7c1;--fat:#e9b54e;--carb:#7d95ff;
-  --duck1:#b5bdd1;--duck1w:#9099b3;--duck2:#e9b54e;--duck2w:#c8922e;--duck3:#f7f9ff;--duck3w:#d6ddf0;--beak:#e3703f;--beakd:#b4502a;--eye:#0a1330;
-  --heatlo:#23407f;--heatmid:#43c7c1;--heathi:#e9b54e;--musoff:#1d2a5c;--musn:#17224b;--sil:#0c1634;--musline:#33437a}
+[data-palette=rishtan]{--bg:#1f358e;--card:#2a439f;--card2:#3450ae;--card3:#3e5bbb;--text:#ffffff;--muted:#c6d0f2;--dim:#93a2d6;
+  --fire:#f0b445;--gold:#4fd6cf;--good:#4fd6a8;--warn:#f0c05a;--bad:#ff7a6b;--blue:#8fb0ff;--ink:#1a1204;
+  --prot:#4fd6cf;--fat:#f0c05a;--carb:#a9bbff;
+  --duck1:#c3cbe0;--duck1w:#9ea7c3;--duck2:#f0c05a;--duck2w:#c8922e;--duck3:#ffffff;--duck3w:#dbe2f5;--beak:#ff8a4a;--beakd:#c4602f;--eye:#0f1d55;
+  --heatlo:#3653b3;--heatmid:#4fd6cf;--heathi:#f0c05a;--musoff:#2f49a5;--musn:#29419a;--sil:#1a2d7a;--musline:#5570c4}
+/* Графит: как Apple Fitness — чистый чёрный, серые карточки, белые кнопки; цветной только сам утёнок (выбор Азамата 30.11.2026) */
+[data-palette=graphite]{--bg:#000000;--card:#1c1c1e;--card2:#2c2c2e;--card3:#3a3a3c;--text:#f5f5f7;--muted:#8e8e93;--dim:#636366;
+  --fire:#f5f5f7;--gold:#d1d1d6;--good:#30d158;--warn:#ffd60a;--bad:#ff6b5e;--blue:#aeb8c8;--ink:#000000;
+  --prot:#e5e5ea;--fat:#aeaeb2;--carb:#6e6e73;
+  --duck1:#a1a1a6;--duck1w:#7c7c80;--duck2:#ff9a76;--duck2w:#d9714f;--duck3:#f5f5f7;--duck3w:#d1d1d6;--beak:#ff8a65;--beakd:#c45f3e;--eye:#000000;
+  --heatlo:#2c2c2e;--heatmid:#8e8e93;--heathi:#f5f5f7;--musoff:#2c2c2e;--musn:#242426;--sil:#121214;--musline:#48484a}
 /* Лебедь: ночная слива и графит, тёплый лебединый белый, мягкое золото, приглушённая лаванда */
 [data-palette=swan]{--bg:#15111a;--card:#1f1925;--card2:#2a2231;--card3:#362c3f;--text:#f7f1e9;--muted:#b5abba;--dim:#786d80;
   --fire:#e8c47c;--gold:#b9a8dc;--good:#84d3ab;--warn:#e8c47c;--bad:#f07b7b;--blue:#9db3ea;--ink:#1e160a;
@@ -43,7 +47,7 @@
   --duck1:#aaa2ae;--duck1w:#8a8290;--duck2:#e8c47c;--duck2w:#c9a35c;--duck3:#f7f1e9;--duck3w:#dad1c7;--beak:#f0a35e;--beakd:#c47d3c;--eye:#15111a;
   --heatlo:#4a3d5e;--heatmid:#b9a8dc;--heathi:#e8c47c;--musoff:#30283a;--musn:#261f2e;--sil:#120e16;--musline:#4a3f55}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 var(--t);-webkit-font-smoothing:antialiased}
 body{overflow-x:hidden}
 main{max-width:520px;margin:0 auto;padding:12px 16px calc(var(--tabh) + var(--safe) + 28px);display:flex;flex-direction:column;gap:14px}
 body.notabs main{padding-bottom:calc(var(--safe) + 24px)}
@@ -54,18 +58,18 @@ button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 a{color:var(--fire)}
 .num{font-variant-numeric:tabular-nums}
-h1{font:28px/1.15 var(--d);margin:4px 0 0}
+h1{font:800 28px/1.15 var(--d);margin:4px 0 0}
 .h1sub{color:var(--muted);font-size:14px;margin-top:-8px}
-h2{font:19px/1.2 var(--d);margin:0}
-h3{font:13px var(--d);letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin:0}
+h2{font:800 19px/1.2 var(--d);margin:0}
+h3{font:800 13px var(--d);letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin:0}
 .sub{color:var(--muted);font-size:13px}
 .card{background:var(--card);border:0;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.hd b.c{font:17px var(--d);color:var(--gold)}
+.hd b.c{font:800 17px var(--d);color:var(--gold)}
 .lnk{color:var(--fire);font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;background:var(--fire);color:var(--ink);font:17px var(--d);padding:12px 16px;text-align:center}
-.btn.sec{background:var(--card2);color:var(--text);font:700 15px Inter;border:0}
-.btn.ghost{background:transparent;border:1px dashed rgba(255,255,255,.18);color:var(--text);font:700 15px Inter}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;background:var(--fire);color:var(--ink);font:800 17px var(--d);padding:12px 16px;text-align:center}
+.btn.sec{background:var(--card2);color:var(--text);font:700 15px var(--t);border:0}
+.btn.ghost{background:transparent;border:1px dashed rgba(255,255,255,.18);color:var(--text);font:700 15px var(--t)}
 .btn.gold{background:var(--gold)}
 .btn.sm{min-height:44px;font-size:14px;border-radius:12px}
 .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:52px;padding:10px 14px;background:var(--card2);border-radius:14px}
@@ -75,10 +79,10 @@ h3{font:13px var(--d);letter-spacing:.5px;text-transform:uppercase;color:var(--m
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:40px;padding:8px 13px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:14px}
 .chips button[aria-pressed=true]{background:var(--fire);border-color:var(--fire);color:var(--ink);font-weight:700}
-.tag{display:inline-block;font:11px var(--d);letter-spacing:.3px;padding:3px 7px;border-radius:8px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);vertical-align:2px;margin-left:6px}
+.tag{display:inline-block;font:800 11px var(--d);letter-spacing:.3px;padding:3px 7px;border-radius:8px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);vertical-align:2px;margin-left:6px}
 .tag.fire{background:color-mix(in srgb,var(--fire) 16%,transparent);color:var(--fire)}
 .tag.good{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
-input,textarea,select{width:100%;font:16px Inter;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+input,textarea,select{width:100%;font:16px var(--t);color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 textarea{resize:vertical;min-height:84px}
 .bar{height:10px;border-radius:99px;background:var(--card2);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--fire),var(--gold))}
@@ -90,7 +94,7 @@ textarea{resize:vertical;min-height:84px}
 /* Нижняя панель вкладок */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:var(--safe)}
 .tabbar div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
-.tabbar button{height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font:600 11.5px Inter}
+.tabbar button{height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font:600 11.5px var(--t)}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button[aria-selected=true]{color:var(--fire)}
 .tabbar .dot{position:absolute;margin:-30px 0 0 26px;width:8px;height:8px;border-radius:50%;background:var(--good)}
@@ -98,8 +102,8 @@ body.notabs .tabbar{display:none}
 
 /* Шапка вложенного экрана */
 .top{display:flex;align-items:center;gap:8px;min-height:48px;position:sticky;top:0;z-index:10;background:var(--bg);margin:-12px -16px 0;padding:6px 16px}
-.top .back{min-width:44px;min-height:44px;color:var(--fire);font:700 15px Inter;text-align:left}
-.top b{font:17px var(--d);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .back{min-width:44px;min-height:44px;color:var(--fire);font:700 15px var(--t);text-align:left}
+.top b{font:800 17px var(--d);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Главная: утёнок */
 .hero{background:radial-gradient(120% 90% at 20% 30%,color-mix(in srgb,var(--fire) 18%,var(--bg)) 0%,color-mix(in srgb,var(--fire) 6%,var(--card)) 55%,var(--card) 100%);border:1px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -108,29 +112,50 @@ body.notabs .tabbar{display:none}
 .duck svg,.duck img{width:100%;height:100%;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .hero .st{flex:1;min-width:0}
-.hero .st .name{font:22px/1.1 var(--d);color:var(--gold);overflow-wrap:anywhere}
+.hero .st .name{font:800 22px/1.1 var(--d);color:var(--gold);overflow-wrap:anywhere}
 .pills{display:flex;gap:6px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:13px}
-.pill b{font:15px var(--d)}
+.pill b{font:800 15px var(--d)}
 .stages{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .stages button{aspect-ratio:1;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line);position:relative;display:grid;place-items:center;min-height:44px}
 .stages button svg{width:82%;height:82%}
 .stages button.locked svg{filter:brightness(.32) saturate(.5)}
 .stages button.cur{border:2px solid var(--gold);box-shadow:0 0 10px color-mix(in srgb,var(--gold) 45%,transparent)}
-.stages button span{position:absolute;left:4px;bottom:2px;font:10px var(--d);color:var(--muted)}
+.stages button span{position:absolute;left:4px;bottom:2px;font:800 10px var(--d);color:var(--muted)}
 /* Неделя против прошлой */
 .wk{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .htop{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.hst{min-height:44px;text-align:left;display:flex;align-items:center;gap:6px}.hst b{font:15px var(--d)}
-.hpill{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}.hpill b{font:17px var(--d);color:var(--text)}.hpill .fl{width:16px;height:18px}
-.dhero{display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 0 2px}
-.dring{position:relative;width:232px;height:232px}.dring>svg{position:absolute;inset:0;width:100%;height:100%}
-.dring .dk{position:absolute;inset:38px 34px 52px 34px}.dring .dk svg,.dring .dk img{width:100%;height:100%;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}.duckart{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
-.dring .dp{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:12.5px var(--d);color:var(--gold)}
-.dleft{display:flex;align-items:center;justify-content:center;gap:22px;width:100%}
-.big2{font:56px/1 var(--d);letter-spacing:-.5px;text-align:center}.dleft .sub{text-align:center;font-size:14px;margin-top:6px}
+.hst{min-height:44px;text-align:left;display:flex;align-items:center;gap:6px}.hst b{font:800 15px var(--d)}
+.hpill{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}.hpill b{font:800 17px var(--d);color:var(--text)}.hpill .fl{width:16px;height:18px}
+.dhero{position:relative;margin-top:46px;padding:0 14px 14px;border-radius:26px;border:1px solid rgba(255,255,255,.07);
+  background:radial-gradient(120% 90% at 78% 0%,var(--lit,color-mix(in srgb,var(--card2) 85%,#fff 4%)) 0%,var(--card) 62%);display:flex;flex-direction:column;gap:12px}
+.dfloor{position:absolute;left:0;right:0;top:92px;height:96px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.035) 45%,transparent);pointer-events:none}
+.dduck{position:relative;height:216px;margin-top:-56px;display:flex;justify-content:center}
+.dduck::before{content:"";position:absolute;bottom:-6px;left:50%;width:78%;height:44px;transform:translateX(-78%) skewX(42deg);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.8),rgba(0,0,0,.4) 55%,transparent);filter:blur(4px)}
+.dduck::after{content:"";position:absolute;bottom:0;left:50%;width:50%;height:20px;transform:translateX(-54%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.95),rgba(0,0,0,.5) 60%,transparent)}
+.dduck>svg,.dduck>img{position:relative;z-index:1;height:100%;width:auto;max-width:100%;filter:drop-shadow(2px 6px 6px rgba(0,0,0,.35));animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.duckart{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
+[data-palette=graphite] .dhero[data-tod=morning]{--lit:#3b3229}[data-palette=graphite] .dhero[data-tod=day]{--lit:#353538}
+[data-palette=graphite] .dhero[data-tod=evening]{--lit:#2b3047}[data-palette=graphite] .dhero[data-tod=night]{--lit:#20243a}
+.dhero[data-tod=night]::before{content:"";position:absolute;inset:0 0 50% 0;border-radius:26px 26px 0 0;pointer-events:none;
+  background-image:radial-gradient(1.4px 1.4px at 12% 22%,#fff9,transparent),radial-gradient(1px 1px at 24% 48%,#fff6,transparent),radial-gradient(1.2px 1.2px at 84% 30%,#fff8,transparent),radial-gradient(1px 1px at 92% 62%,#fff5,transparent),radial-gradient(1.2px 1.2px at 70% 14%,#fff6,transparent)}
+.dhero.done::after{content:"";position:absolute;left:50%;top:112px;transform:translateX(-50%);width:76%;height:64px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,10,.26),transparent);pointer-events:none}
+.dduck{cursor:pointer;-webkit-user-select:none;user-select:none}
+.dduck.hop>img,.dduck.hop>svg{animation:hop .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes hop{0%{transform:none}30%{transform:translateY(-20px) scaleY(1.04)}55%{transform:translateY(0) scale(1.04,.93)}75%{transform:translateY(-5px)}100%{transform:none}}
+.dsay{position:absolute;z-index:3;right:0;top:4px;max-width:46%;background:#f5f5f7;color:#000;font:600 13px/1.3 var(--t);padding:8px 11px;border-radius:16px 16px 4px 16px;box-shadow:0 6px 16px rgba(0,0,0,.4);animation:pop .22s ease}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(760deg)}}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.srow>span{min-width:0}.srow small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.skel{display:flex;flex-direction:column;gap:12px;padding-top:4px}
+.sk{border-radius:16px;background:linear-gradient(90deg,var(--card) 0%,var(--card2) 50%,var(--card) 100%);background-size:200% 100%;animation:shim 1.3s linear infinite}
+@keyframes shim{from{background-position:200% 0}to{background-position:-200% 0}}
+.dglass{position:relative;display:flex;flex-direction:column;gap:12px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:14px}
+.dleft{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%}
+.big2{font:800 52px/1 var(--d);letter-spacing:-.5px}.dleft .sub{font-size:14px;margin-top:6px}.pbar .bar.day{height:12px}
 .dscore{position:relative;width:58px;height:74px;flex:none;text-align:center}.dscore svg{display:block}
-.dscore b{position:absolute;left:0;right:0;top:17px;font:17px var(--d)}.dscore span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.dscore b{position:absolute;left:0;right:0;top:17px;font:800 17px var(--d)}.dscore span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .pbar{width:100%}.pbar .hd{font-size:14px;color:var(--muted);margin-bottom:8px}.pbar b{color:var(--text)}.pbar .bar{height:8px}
 .btn svg.i,.fb svg.i,.hw svg.i,.mi svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .feed{display:flex;flex-direction:column;gap:8px;margin-top:6px}
@@ -141,19 +166,19 @@ body.notabs .tabbar{display:none}
 .empty .fic{color:var(--dim);background:transparent;border:1px solid var(--line)}
 .ft{flex:1;min-width:0}.ft b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ft small{color:var(--muted);font-size:12.5px}
 .empty .ft b{color:var(--muted);font-weight:600}
-.fk{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.fk b{font:18px var(--d)}
-.sc{font:700 11.5px Inter;color:var(--bg);border-radius:7px;padding:2px 6px}
+.fk{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.fk b{font:800 18px var(--d)}
+.sc{font:700 11.5px var(--t);color:var(--bg);border-radius:7px;padding:2px 6px}
 .fb{width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none;color:var(--text)}
 .fb.add{background:color-mix(in srgb,var(--fire) 16%,transparent);color:var(--fire)}
 .hline{display:flex;flex-direction:column;gap:2px;padding:4px 2px}
 .hw{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--muted);font-size:14px;text-align:left}.hw b{color:var(--text)}
 .fold{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .fold summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer}.fold summary::-webkit-details-marker{display:none}
-.fold summary b{flex:1}.fold summary em{font:15px var(--d);font-style:normal;color:var(--gold)}
+.fold summary b{flex:1}.fold summary em{font:800 15px var(--d);font-style:normal;color:var(--gold)}
 .fold summary::after{content:"›";color:var(--muted);font-size:20px;transition:transform .2s}.fold[open] summary::after{transform:rotate(90deg)}
 .fold .fin{padding-bottom:10px}
 .mtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mtiles div{background:var(--card2);border-radius:14px;padding:10px;text-align:center}
-.mtiles b{display:block;font:20px var(--d)}.mtiles small{color:var(--muted);font-size:12px}
+.mtiles b{display:block;font:800 20px var(--d)}.mtiles small{color:var(--muted);font-size:12px}
 .tipbox{display:flex;gap:10px;align-items:center;background:var(--card2);border-radius:14px;padding:10px 12px;font-size:14px}
 .tipbox svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .privacy{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:8px 4px}
@@ -171,7 +196,7 @@ body.notabs .tabbar{display:none}
 .opt .gi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--card2);color:var(--gold)}
 .opt .gi svg,.opt>svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.opt>svg{color:var(--dim)}
 .hist{display:flex;flex-direction:column}.hist .r{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-top:1px solid var(--line)}.hist .r:first-child{border-top:0}
-.hist .r small{display:block;color:var(--muted);font-size:12.5px}.hist .r b.num{font:16px var(--d);white-space:nowrap}
+.hist .r small{display:block;color:var(--muted);font-size:12.5px}.hist .r b.num{font:800 16px var(--d);white-space:nowrap}
 .wgoal{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
 .wgoal b{color:var(--text)}
 .wgoal .dots{display:flex;gap:5px;flex:none}
@@ -180,7 +205,7 @@ body.notabs .tabbar{display:none}
 .wgoal.ok span{color:var(--gold);font-weight:700}
 .wgoal.ok .dots i.on{background:var(--gold);border-color:var(--gold)}
 .wk div{background:var(--card2);border-radius:14px;padding:10px 12px;min-width:0}
-.wk b{display:block;font:24px/1.1 var(--d)}
+.wk b{display:block;font:800 24px/1.1 var(--d)}
 .wk small{display:block;color:var(--muted);font-size:12px}
 .wk em{font-style:normal;font-size:12.5px;font-weight:700}
 /* Задания */
@@ -197,7 +222,7 @@ body.notabs .tabbar{display:none}
 .rings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ring{position:relative;text-align:center}
 .ring svg{width:100%;max-width:132px;display:block;margin:0 auto}
-.ring .v{position:absolute;left:0;right:0;top:0;height:min(132px,100%);display:grid;place-items:center;font:21px var(--d);aspect-ratio:1;max-width:132px;margin:0 auto}
+.ring .v{position:absolute;left:0;right:0;top:0;height:min(132px,100%);display:grid;place-items:center;font:800 21px var(--d);aspect-ratio:1;max-width:132px;margin:0 auto}
 ul.list{list-style:none;margin:0;padding:0}
 ul.list li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 ul.list li:first-child{border-top:0}
@@ -206,35 +231,35 @@ ul.list li span:last-child{color:var(--muted);white-space:nowrap}
 /* Тренировка */
 .wbar{position:sticky;top:0;z-index:10;background:var(--bg);margin:-12px -16px 0;padding:8px 16px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .wbar .r1{display:flex;align-items:center;gap:8px}
-.wbar .r1 b{font:18px var(--d);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbar .r1 b{font:800 18px var(--d);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon{width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none}
 .icon svg{width:22px;height:22px;fill:none;stroke:var(--text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.wbar .fin{min-height:44px;padding:0 16px;border-radius:12px;background:var(--fire);color:var(--ink);font:15px var(--d)}
+.wbar .fin{min-height:44px;padding:0 16px;border-radius:12px;background:var(--fire);color:var(--ink);font:800 15px var(--d)}
 .stats{display:grid;grid-template-columns:1.25fr 1.25fr 1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 6px}
 .stats div{text-align:center;min-width:0}
 .stats small{display:block;color:var(--muted);font-size:11px}
-.stats b{font:16px var(--d);white-space:nowrap}
+.stats b{font:800 16px var(--d);white-space:nowrap}
 .stats .t{color:var(--gold)}
 .exc{background:var(--card);border:0;border-radius:22px;padding:14px 12px;display:flex;flex-direction:column;gap:8px;scroll-margin-top:130px;min-width:0}
 .exc.ss{border-left:4px solid var(--blue)}
 .exh{display:flex;align-items:center;gap:8px}
-.exh .nm{flex:1;min-width:0;font:16px/1.2 var(--d);text-align:left;min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
+.exh .nm{flex:1;min-width:0;font:800 16px/1.2 var(--d);text-align:left;min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
 .exh .more{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--fire);font-size:22px;flex:none;background:var(--card2)}
 .pin{background:color-mix(in srgb,var(--gold) 10%,transparent);border-radius:10px;padding:7px 10px;font-size:13px;color:var(--gold);overflow-wrap:anywhere}
 .hint{font-size:12.5px;color:var(--muted)}
 .hint b{color:var(--gold);font-weight:700}
 .tbl{display:flex;flex-direction:column;gap:5px}
 .tr{display:grid;grid-template-columns:40px minmax(0,1fr) 66px 58px 48px;gap:5px;align-items:center}
-.th{font:10.5px var(--d);color:var(--muted);text-transform:uppercase;letter-spacing:.3px;text-align:center;padding:2px 0}
+.th{font:800 10.5px var(--d);color:var(--muted);text-transform:uppercase;letter-spacing:.3px;text-align:center;padding:2px 0}
 .th:nth-child(2){text-align:left;padding-left:4px}
-.tr .no{height:44px;border-radius:10px;background:var(--card2);font:15px var(--d);color:var(--text)}
+.tr .no{height:44px;border-radius:10px;background:var(--card2);font:800 15px var(--d);color:var(--text)}
 .tr .no.k-warm{color:var(--gold)}.tr .no.k-drop{color:var(--blue)}.tr .no.k-fail{color:var(--bad)}
 .tr .pv{font-size:13.5px;color:var(--muted);text-align:left;padding:0 4px;min-height:44px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.tr input.cell{height:44px;padding:0 4px;text-align:center;font:17px var(--d);font-variant-numeric:tabular-nums;border-radius:10px;background:var(--card2);border:1px solid transparent}
+.tr input.cell{height:44px;padding:0 4px;text-align:center;font:800 17px var(--d);font-variant-numeric:tabular-nums;border-radius:10px;background:var(--card2);border:1px solid transparent}
 .tr input.cell::placeholder{color:var(--dim)}
 .tr input.cell:focus{border-color:var(--gold);outline:none}
-.tr .cv{height:44px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:17px/1 var(--d);font-variant-numeric:tabular-nums}
-.tr .cv small{font:10px Inter;color:var(--muted);margin-top:2px}
+.tr .cv{height:44px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 17px/1 var(--d);font-variant-numeric:tabular-nums}
+.tr .cv small{font:10px var(--t);color:var(--muted);margin-top:2px}
 .tr .ck{height:44px;border-radius:10px;background:var(--card3);display:grid;place-items:center}
 .tr .ck svg{width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .tr.done{background:color-mix(in srgb,var(--good) 12%,transparent);border-radius:12px}
@@ -253,15 +278,15 @@ ul.list li span:last-child{color:var(--muted);white-space:nowrap}
 .restbar{position:fixed;left:12px;right:12px;bottom:calc(var(--tabh) + var(--safe) + 8px);z-index:25;max-width:496px;margin:0 auto;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);border:1px solid var(--fire);border-radius:18px;padding:8px 10px 8px 14px;display:flex;align-items:center;gap:8px}
 body.notabs .restbar{bottom:calc(var(--safe) + 12px)}
 .restbar[hidden]{display:none}
-.restbar .t{font:26px var(--d);color:var(--gold);min-width:70px;font-variant-numeric:tabular-nums}
+.restbar .t{font:800 26px var(--d);color:var(--gold);min-width:70px;font-variant-numeric:tabular-nums}
 .restbar .tx{flex:1;font-size:12.5px;color:var(--muted);min-width:0;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .restbar button{min-width:44px;min-height:44px;border-radius:12px;background:var(--card2);font-weight:700;font-size:13px;padding:0 6px}
 /* Всплывашки */
 .toast{position:fixed;left:16px;right:16px;top:12px;z-index:60;max-width:488px;margin:0 auto;background:#000e;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;text-align:center}
 .toast[hidden],.prpop[hidden]{display:none}
 .prpop{position:fixed;left:16px;right:16px;top:12px;z-index:61;max-width:488px;margin:0 auto;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 25%,var(--card)),color-mix(in srgb,var(--gold) 12%,var(--bg)));border:2px solid var(--gold);border-radius:20px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px color-mix(in srgb,var(--gold) 25%,transparent);animation:prin .45s cubic-bezier(.2,1.4,.4,1)}
-.prpop .md{width:52px;height:52px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font:15px var(--d);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 25%,transparent)}
-.prpop b{font:18px var(--d);color:var(--gold);display:block}
+.prpop .md{width:52px;height:52px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font:800 15px var(--d);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 25%,transparent)}
+.prpop b{font:800 18px var(--d);color:var(--gold);display:block}
 .prpop span{font-size:13.5px}
 @keyframes prin{from{transform:translateY(-40px) scale(.9);opacity:0}to{transform:none;opacity:1}}
 /* Шторка */
@@ -299,7 +324,7 @@ svg.body.mini{width:auto;height:46px}
 .photo{border:1.5px dashed rgba(255,255,255,.2);border-radius:16px;min-height:120px;display:grid;place-items:center;text-align:center;color:var(--muted);width:100%;overflow:hidden;position:relative}
 .photo img{width:100%;max-height:320px;object-fit:cover;display:block}
 .rpe{display:flex;flex-direction:column;align-items:center;gap:6px}
-.rpe b{font:44px/1 var(--d);color:var(--gold)}
+.rpe b{font:800 44px/1 var(--d);color:var(--gold)}
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;padding:0;border:0;height:44px}
 input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--good),var(--gold),var(--fire),var(--bad))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:#fff;margin-top:-11px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
@@ -311,15 +336,15 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .scard .duck{width:140px;height:124px}
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .sgrid div{background:rgba(0,0,0,.3);border-radius:14px;padding:10px}
-.sgrid b{display:block;font:24px var(--d)}
+.sgrid b{display:block;font:800 24px var(--d)}
 .sgrid small{color:var(--muted);font-size:12px}
 
 /* Прогресс */
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:0;z-index:9}
 .seg button{min-height:40px;border-radius:10px;color:var(--muted);font-weight:700;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--fire);color:var(--ink)}
-.big{font:36px/1 var(--d)}
-.big small{font:15px Inter;color:var(--muted);margin-left:4px}
+.big{font:800 36px/1 var(--d)}
+.big small{font:15px var(--t);color:var(--muted);margin-left:4px}
 .chart{position:relative;height:210px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
@@ -328,11 +353,11 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .chg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .chg div{background:var(--card2);border-radius:12px;padding:8px 2px;text-align:center;min-width:0}
 .chg small{display:block;color:var(--muted);font-size:11px}
-.chg b{font:14px var(--d);white-space:nowrap}
+.chg b{font:800 14px var(--d);white-space:nowrap}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .tile{background:var(--card2);border-radius:14px;padding:10px 12px;min-width:0;text-align:left;display:block;width:100%}
-.tile .v{font:22px var(--d)}
-.tile .v small{font:13px Inter;color:var(--muted)}
+.tile .v{font:800 22px var(--d)}
+.tile .v small{font:13px var(--t);color:var(--muted)}
 .tile em{font-style:normal;font-size:12px}
 .rec{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 12px}
 .rec div{min-width:0}
@@ -357,10 +382,10 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .flame{display:flex;align-items:center;gap:14px}
 .flame .f{width:64px;height:72px;flex:none;position:relative;display:grid;place-items:center}
 .flame .f svg{position:absolute;inset:0;width:100%;height:100%}
-.flame .f b{position:relative;font:24px var(--d);color:#fff;margin-top:14px;text-shadow:0 2px 0 #000}
+.flame .f b{position:relative;font:800 24px var(--d);color:#fff;margin-top:14px;text-shadow:0 2px 0 #000}
 .goals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.goals button{min-height:56px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font:16px var(--d)}
-.goals button small{display:block;font:11px Inter;color:var(--muted)}
+.goals button{min-height:56px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font:800 16px var(--d)}
+.goals button small{display:block;font:11px var(--t);color:var(--muted)}
 .goals button[aria-pressed=true]{border-color:var(--fire);background:color-mix(in srgb,var(--fire) 14%,var(--card))}
 .bodymap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bodymap svg{width:100%;max-width:150px;margin:0 auto}
@@ -379,7 +404,7 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .mile::before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:2px;background:var(--card3)}
 .mile div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;position:relative;font-size:14px}
 .mile div::before{content:"";position:absolute;left:-20px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--card3);border:2px solid var(--bg)}
-.mile b{font:15px var(--d);font-variant-numeric:tabular-nums}
+.mile b{font:800 15px var(--d);font-variant-numeric:tabular-nums}
 .mile span{color:var(--muted)}
 .mile .g::before{background:var(--gold);box-shadow:0 0 8px color-mix(in srgb,var(--gold) 60%,transparent)}
 .mile .g b,.mile .g span{color:var(--gold)}
@@ -399,7 +424,7 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .ba .after{clip-path:inset(0 0 0 50%)}
 .ba .handle{position:absolute;top:0;bottom:0;left:50%;width:3px;background:var(--gold);transform:translateX(-50%)}
 .ba .handle::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:var(--gold);color:#000;display:grid;place-items:center;font-weight:700}
-.ba .lb{position:absolute;top:8px;font:12px var(--d);background:rgba(0,0,0,.6);padding:3px 8px;border-radius:8px}
+.ba .lb{position:absolute;top:8px;font:800 12px var(--d);background:rgba(0,0,0,.6);padding:3px 8px;border-radius:8px}
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 td,th{padding:5px 2px;text-align:right;border-top:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
 details summary{cursor:pointer;color:var(--muted);font-size:13px;min-height:36px;display:flex;align-items:center}
@@ -410,7 +435,7 @@ svg.hist{width:100%;height:auto;background:var(--card2);border-radius:14px}
 /* Программы */
 .prog{gap:12px}
 .prog .ph{display:flex;gap:12px;align-items:flex-start}
-.prog .pic{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--fire),var(--heatlo));display:grid;place-items:center;font:20px var(--d);color:var(--ink);flex:none}
+.prog .pic{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--fire),var(--heatlo));display:grid;place-items:center;font:800 20px var(--d);color:var(--ink);flex:none}
 .prog.recd{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
 .pday{display:flex;flex-direction:column;gap:6px}
 .pday>button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 12px;border-radius:12px;background:var(--card2);text-align:left}
@@ -425,7 +450,7 @@ code{font-size:12.5px;overflow-wrap:anywhere;user-select:all;background:var(--ca
 </style>
 </head>
 <body>
-<main id="app"><div class="stub"><p>Загружаю…</p></div></main>
+<main id="app"><div class="skel" role="status" aria-label="Загружаю"><div class="sk" style="height:20px;width:58%"></div><div class="sk" style="height:300px;margin-top:40px;border-radius:26px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div></div></main>
 <nav class="tabbar" id="tabs" aria-label="Разделы"><div role="tablist"></div></nav>
 <div class="restbar" id="rest" hidden role="timer" aria-live="off">
   <div class="t" id="restT">2:00</div><div class="tx" id="restTx">Отдых</div>
@@ -443,9 +468,9 @@ const tg = window.Telegram?.WebApp;
 try { tg?.ready(); tg?.expand(); } catch {}
 const QS = new URLSearchParams(location.search);
 const MOCK = QS.get("mock");
-// Палитра: ?palette=… для просмотра, иначе сохранённая, иначе «Риштан» (выбор Азамата 30.11.2026). Цвета для SVG и графиков — из CSS-переменных
-const PALETTES = ["fire", "pond", "rishtan", "swan"];
-(() => { let pq = QS.get("palette"); if (!PALETTES.includes(pq)) { try { pq = localStorage.getItem("ud_palette"); } catch {} } document.documentElement.dataset.palette = PALETTES.includes(pq) ? pq : "rishtan"; if (PALETTES.includes(QS.get("palette"))) { try { localStorage.setItem("ud_palette", pq); } catch {} } })();
+// Палитра: ?palette=… для просмотра, иначе сохранённая, иначе «Графит» (выбор Азамата 30.11.2026). Цвета для SVG и графиков — из CSS-переменных
+const PALETTES = ["graphite", "fire", "pond", "rishtan", "swan"];
+(() => { let pq = QS.get("palette"); if (!PALETTES.includes(pq)) { try { pq = localStorage.getItem("ud_palette"); } catch {} } document.documentElement.dataset.palette = PALETTES.includes(pq) ? pq : "graphite"; if (PALETTES.includes(QS.get("palette"))) { try { localStorage.setItem("ud_palette", pq); } catch {} } })();
 const P = {};
 function loadPal() {
   const cs = getComputedStyle(document.documentElement);
@@ -502,6 +527,57 @@ function duckArt(mood = "base", stageN = 1) {
   return `<img class="duckart" src="${src}" alt="" draggable="false" onerror="this.outerHTML=duckFallback(${+stageN || 1})">`;
 }
 window.duckFallback = (n) => duck(n);
+// Живой утёнок (v2.0): настроение по дню. Нет картинки настроения — показываем обычного (duckArt сам откатывается на base).
+// Новые картинки кладём в duck/<настроение>.webp и дописываем в DUCK_ART: hungry, happy, strong, party, sleep.
+const tzH = () => +new Date().toLocaleString("en-GB", { timeZone: "Asia/Tashkent", hour: "2-digit", hour12: false }) % 24;
+const tod = (h = tzH()) => h >= 5 && h < 11 ? "morning" : h >= 11 && h < 17 ? "day" : h >= 17 && h < 22 ? "evening" : "night";
+let HC = null;   // состояние дня для утёнка, считается на Главной
+function duckMood(c) {
+  const h = tzH();
+  if (c.left < 0) return "overate";
+  if (c.close >= 100) return "party";
+  if (c.trainedToday) return "strong";
+  if (h >= 23 || h < 5) return "sleep";
+  if (c.kcal === 0 && h >= 10) return "hungry";
+  if (c.pLeft === 0) return "happy";
+  return "base";
+}
+function duckLines(c) {
+  const h = tzH(), L = [];
+  if (!c) return ["Кря."];
+  if (c.left < 0) L.push(`Перебор на ${n0(-c.left)} ккал. Завтра ровнее`, "Я не осуждаю. Я просто лежу");
+  else if (c.close >= 100) L.push("День закрыт! Горжусь", "Вот так лебеди и растут");
+  else {
+    if (c.pLeft > 0) L.push(`Ещё ${n0(c.pLeft)} г белка!`);
+    if (c.kcal === 0) L.push(h < 12 ? "Завтрак сам себя не сфоткает" : "Ты сегодня вообще ел?");
+    else if (h >= 14 && !c.slots.lunch) L.push("Обед не записан");
+    else if (h >= 20 && !c.slots.dinner) L.push("Ужин не записан");
+    if (c.gymDay) L.push("Сегодня зал. Пошли?");
+    if (c.left > 0 && c.kcal > 0) L.push(`Осталось ${n0(c.left)} ккал на сегодня`);
+  }
+  if (c.trainedToday) L.push("Потренились! Крылья гудят");
+  L.push("Кря.", "Не тыкай, я думаю", "Из гадкого утёнка — в лебедя");
+  return L;
+}
+let sayT = 0, sayI = 0;
+function duckTap(el, text) {
+  const L = duckLines(HC), t = text || L[sayI++ % L.length];
+  el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");
+  let b = el.querySelector(".dsay"); if (!b) { b = document.createElement("div"); b.className = "dsay"; b.setAttribute("role", "status"); el.appendChild(b); }
+  b.textContent = t; b.style.animation = "none"; void b.offsetWidth; b.style.animation = "";
+  clearTimeout(sayT); sayT = setTimeout(() => b.remove(), 3600);
+  try { tg?.HapticFeedback?.impactOccurred("light"); } catch {}
+}
+function party() {
+  const k = "ud_party_" + R.today; if (ls.get(k, false)) return; ls.set(k, true);
+  setTimeout(() => { const d = $(".dduck"); if (d) duckTap(d, "День закрыт! Горжусь"); }, 350);
+  try { tg?.HapticFeedback?.notificationOccurred("success"); } catch {}
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cols = ["#ff8a65", "#ffd60a", "#30d158", "#64d2ff", "#f5f5f7", "#bf5af2"], box = document.createElement("div");
+  box.className = "confetti"; box.setAttribute("aria-hidden", "true");
+  box.innerHTML = Array.from({ length: 70 }, () => `<i style="left:${(Math.random() * 100).toFixed(1)}%;background:${cols[Math.random() * cols.length | 0]};animation-duration:${(1.8 + Math.random() * 1.6).toFixed(2)}s;animation-delay:${(Math.random() * .6).toFixed(2)}s"></i>`).join("");
+  document.body.appendChild(box); setTimeout(() => box.remove(), 4600);
+}
 const FLAME = `<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="${P.fire}"/><path d="M32 30c3 8 12 12 12 22a12 12 0 0 1-24 0c0-6 4-9 6-11 1 4 3 6 5 6-2-6 0-12 1-17z" fill="${P.gold}"/></svg>`;
 
 // ---------- мышцы ----------
@@ -723,13 +799,15 @@ function vHome() {
   const act = active(), gymDay = !G.session && (act || (G.trains !== false && R.workout?.date === G.today && R.workout.items?.length) || (G.trains !== false && G.day_plan?.date === G.today && G.day_plan.ids?.length));
   const ds = R.day_score, C = 2 * Math.PI * 46;
   const qd = (R.quests || []).filter((q) => q.done).length;
+  const slots = {}; (R.meals_today || []).forEach((m) => { slots[slotOf(m)] = 1; });
+  HC = { left, close, pLeft, kcal, slots, trainedToday: !!G.session && !act, gymDay: !!gymDay };
   // Тренировка — только по контексту: сегодня зал / завтра зал / уже сделана сегодня
   const tmr = new Date(Date.parse(G.today) + 864e5).toISOString().slice(0, 10), cw = R.workout;
   const plan = cw?.date === G.today && cw.items?.length ? { name: cw.title, n: cw.items.length } : G.day_plan?.date === G.today && G.day_plan.ids?.length ? { name: S.progDay || G.current?.next?.name || "тренировка", n: G.day_plan.ids.length } : null;
   const doneToday = !!G.session && !act;
   let gctx = "";
   if (act) gctx = `<button class="gctx" data-a="tab" data-v="train"><span class="gi">${ico("dumbbell")}</span><span><b>Идёт тренировка</b><small>${allSets().length} ${plural(allSets().length, "подход", "подхода", "подходов")} · ${ton(volume())}</small></span>${ico("chev", "i")}</button>`;
-  else if (doneToday) gctx = `<button class="gctx flat ok" data-a="tab" data-v="train"><span class="gi">${ico("check")}</span><span><b>Тренировка${S.done?.number || G.session?.number ? " №" + (S.done?.number || G.session.number) : ""} · ${ton(volume())}</b></span></button>`;
+  else if (doneToday) gctx = `<button class="gctx flat ok" data-a="tab" data-v="train"><span class="gi">${ico("check")}</span><span><b>Тренировка${S.done?.number || G.session?.number ? " №" + (S.done?.number || G.session.number) : ""} · ${volume() > 0 ? ton(volume()) : allSets().length + " " + plural(allSets().length, "подход", "подхода", "подходов")}</b></span></button>`;
   else if (gymDay && plan) gctx = `<div class="gctx"><span class="gi">${ico("dumbbell")}</span><span><b>Сегодня: ${esc(plan.name)}</b><small>${plan.n} упр · ≈${plan.n * 8} мин${G.week_goal ? ` · ${Math.min((G.week || R.week)?.this?.workouts || 0, G.week_goal)} из ${G.week_goal} на неделе` : ""}</small></span></div>`;
   else if (G.trains !== false && cw?.date === tmr && cw.items?.length) gctx = `<div class="gctx flat"><span class="gi">${ico("dumbbell")}</span><span>Завтра зал: <b style="display:inline">${esc(cw.title)}</b></span></div>`;
   const main = act ? `<button class="btn" data-a="tab" data-v="train">${ico("dumbbell")}Продолжить тренировку</button>`
@@ -738,15 +816,16 @@ function vHome() {
   return `
   <div class="htop"><button data-a="stage" data-v="${st.n}" class="hst"><span class="sub">стадия ${st.n}</span> <b>${esc(st.name)}</b></button>
     <span class="hpill"><svg viewBox="0 0 64 72" class="fl" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="${P.fire}"/></svg><b class="num">${R.streak || 0}</b> ${plural(R.streak || 0, "день", "дня", "дней")}</span></div>
-  <section class="dhero" aria-label="Твой день">
-    <div class="dring" role="img" aria-label="День закрыт на ${close}%">
-      <svg viewBox="0 0 100 100"><defs><linearGradient id="dg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${P.fire}"/><stop offset="1" stop-color="${P.gold}"/></linearGradient></defs>
-        <circle cx="50" cy="50" r="46" fill="none" stroke="var(--card2)" stroke-width="3.5"/><circle cx="50" cy="50" r="46" fill="none" stroke="url(#dg)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - close / 100)}" transform="rotate(-90 50 50)"/></svg>
-      <div class="dk">${duckArt(left < 0 ? "overate" : "base", st.n)}</div><div class="dp num">день закрыт на ${close}%</div></div>
+  <section class="dhero${close >= 100 ? " done" : ""}" data-tod="${tod()}" aria-label="Твой день">
+    <div class="dfloor"></div>
+    <div class="dduck" data-a="duckTap" role="button" tabindex="0" aria-label="Утёнок. Нажми — он что-то скажет">${duckArt(duckMood(HC), st.n)}</div>
+    <div class="dglass">
     <div class="dleft">
       <div><div class="big2 num ${left < 0 ? "dn" : ""}">${n0(Math.abs(left))}</div><div class="sub">${left >= 0 ? "ккал осталось" : "ккал сверх нормы"}</div></div>
-      ${ds != null ? `<div class="dscore" role="img" aria-label="Полезность дня ${nw(ds)} из 10"><svg viewBox="0 0 100 100" width="58" height="58"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--card2)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${scoreCol(ds)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${2 * Math.PI * 42}" stroke-dashoffset="${2 * Math.PI * 42 * (1 - ds / 10)}" transform="rotate(-90 50 50)"/></svg><b class="num">${nw(Math.round(ds * 10) / 10)}</b><span>польза</span></div>` : ""}</div>
+      ${ds != null ? `<button class="dscore" data-a="scoreInfo" aria-label="Польза дня ${nw(ds)} из 10. Подробнее"><svg viewBox="0 0 100 100" width="58" height="58"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--card2)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${scoreCol(ds)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${2 * Math.PI * 42}" stroke-dashoffset="${2 * Math.PI * 42 * (1 - ds / 10)}" transform="rotate(-90 50 50)"/></svg><b class="num">${nw(Math.round(ds * 10) / 10)}</b><span>польза ⓘ</span></button>` : ""}</div>
+    <div class="pbar" role="img" aria-label="День закрыт на ${close}%"><div class="hd"><span>День закрыт</span><span class="num"><b>${close}%</b></span></div><div class="bar day"><i style="width:${Math.min(100, close)}%;background:var(--fire)"></i></div></div>
     <div class="pbar"><div class="hd"><span>Белок</span><span class="num"><b>${n0(prot)}</b> / ${n0(pT)} г${pLeft ? ` · ещё ${pLeft}` : " ✓"}</span></div><div class="bar"><i style="width:${Math.min(100, prot / pT * 100)}%;background:linear-gradient(90deg,color-mix(in srgb,var(--prot) 70%,var(--bg)),var(--prot))"></i></div></div>
+    </div>
   </section>
   ${main}
   ${gctx}
@@ -793,7 +872,7 @@ function homeSoft() { const act = active(); return `
 `; }
 function homeCoach() { const act = active(), cw = R.workout, cwToday = cw && cw.date === G.today && cw.items?.length; return `
   ${cw ? `<section class="card"><div class="hd"><h3>План тренера</h3><span class="tag">${cwToday ? "СЕГОДНЯ" : esc(dayName(cw.date)).toUpperCase()}</span></div>
-    <b style="font:18px var(--d)">${esc(cw.title)}</b>${cw.note ? `<div class="sub">${esc(cw.note)}</div>` : ""}
+    <b style="font:800 18px var(--d)">${esc(cw.title)}</b>${cw.note ? `<div class="sub">${esc(cw.note)}</div>` : ""}
     <ul class="list">${cw.items.map((it) => `<li><span>${esc(it.exercise)}</span><span class="num">${esc(it.sets)} · ${it.weight > 0 ? nw(it.weight) + " кг" : "свой вес"}</span></li>`).join("")}</ul>
     ${cwToday && !act ? `<button class="btn sec" data-a="startCoach">Начать по плану тренера</button>` : cwToday ? "" : `<div class="sub">Отмечать подходы можно в день тренировки.</div>`}</section>` : ""}
 
@@ -973,7 +1052,7 @@ function vInfo(top) {
     body = !ss.length ? `<div class="empty">Ещё нет подходов. Сделай упражнение — тут появятся графики.</div>`
       : b ? card("cxR", "Лучший подход", Math.max(...ss.map((x) => x.r)), "повт.") + card("cxN", "Повторов за тренировку", ss.at(-1).reps, "повт.")
       : card("cxE", "Расчётный максимум на 1 раз", n1(Math.max(...ss.map((x) => x.e1))), "кг") + card("cxW", "Лучший вес", nw(Math.max(...ss.map((x) => x.w))), "кг") + card("cxV", "Объём за тренировку", n0(ss.at(-1).vol), "кг");
-    if (lv) body = `<section class="card"><h3>Уровень силы</h3><b style="font:20px var(--d);color:var(--gold)">${esc(lv.level)}</b><div class="sub">сильнее ${lv.pct}% тех, кто ходит в зал${lv.next_kg ? ` · до «${esc(lv.next_level)}» нужно ${nw(lv.next_kg)} кг` : ""}</div></section>` + body;
+    if (lv) body = `<section class="card"><h3>Уровень силы</h3><b style="font:800 20px var(--d);color:var(--gold)">${esc(lv.level)}</b><div class="sub">сильнее ${lv.pct}% тех, кто ходит в зал${lv.next_kg ? ` · до «${esc(lv.next_level)}» нужно ${nw(lv.next_kg)} кг` : ""}</div></section>` + body;
   } else if (tab === "hist") {
     body = H.length ? H.slice().reverse().map((x) => `<section class="card" style="gap:6px"><div class="hd"><b>${esc(dayName(x.date))}</b><span class="sub">${x.sets.length} ${plural(x.sets.length, "подход", "подхода", "подходов")}</span></div>
       <ul class="list">${x.sets.map((t, i) => `<li><span>${isWarm(t) ? "Р" : i + 1 - x.sets.slice(0, i).filter(isWarm).length}. ${t[0] > 0 ? nw(t[0]) + " кг × " : ""}${t[1]}${t[0] > 0 ? "" : " раз"}</span><span>${isWarm(t) ? "разминка" : t[0] > 0 ? "≈ " + n1(e1rm(+t[0], +t[1])) + " кг" : ""}</span></li>`).join("")}</ul></section>`).join("") : `<div class="empty">История пуста.</div>`;
@@ -1007,16 +1086,16 @@ function vFinish() {
 function vDone() {
   const d = S.done || {}, st = R.stage?.n || 1;
   const goal = G.streak_goal, wks = G.streak_weeks || 0;
-  return `<div class="center" style="padding-top:8px"><div class="sub" style="color:var(--good);font:15px var(--d)">Молодец!</div><h1>Тренировка №${d.number || "—"}</h1></div>
+  return `<div class="center" style="padding-top:8px"><div class="sub" style="color:var(--good);font:800 15px var(--d)">Молодец!</div><h1>Тренировка №${d.number || "—"}</h1></div>
   <section class="scard"><div class="duck">${duckArt("base", st)}</div>
     <div class="sgrid"><div><b class="num">${ton(d.volume || 0)}</b><small>поднято</small></div><div><b class="num">${d.minutes ? d.minutes + " мин" : "—"}</b><small>длительность</small></div>
       <div><b class="num">${d.sets || 0}</b><small>подходов</small></div><div><b class="num" style="color:${d.records ? "var(--gold)" : "inherit"}">${d.records ? "🏆 " + d.records : 0}</b><small>${plural(d.records || 0, "рекорд", "рекорда", "рекордов")}</small></div></div>
     ${(d.muscles || []).length ? `<div class="chips" style="justify-content:center">${d.muscles.map((m) => `<span class="tag fire" style="margin:0">${esc(MUSCLE_RU[m] || m)}</span>`).join("")}</div>` : ""}
-    <div style="font:14px var(--d);color:var(--muted);letter-spacing:1px">UGLY DUCK</div></section>
+    <div style="font:800 14px var(--d);color:var(--muted);letter-spacing:1px">UGLY DUCK</div></section>
   <button class="btn" data-a="card" data-v="card" ${S.busy ? "disabled" : ""}>Карточка в сторис</button>
   <button class="btn sec" data-a="card" data-v="sticker" ${S.busy ? "disabled" : ""}>Стикер на своё фото</button>
   <div class="sub center">Пришлю в чат: карточку 1080×1920 или прозрачный стикер, чтобы наклеить на своё фото в сторис.</div>
-  <section class="card"><div class="flame"><div class="f">${FLAME}<b class="num">${wks}</b></div><div><b style="font:17px var(--d)">Серия недель</b><div class="sub">Хотя бы одна тренировка в неделю — и серия живёт.${goal ? ` Цель: ${goal} ${plural(goal, "неделя", "недели", "недель")}.` : ""}</div></div></div>
+  <section class="card"><div class="flame"><div class="f">${FLAME}<b class="num">${wks}</b></div><div><b style="font:800 17px var(--d)">Серия недель</b><div class="sub">Хотя бы одна тренировка в неделю — и серия живёт.${goal ? ` Цель: ${goal} ${plural(goal, "неделя", "недели", "недель")}.` : ""}</div></div></div>
     ${goal ? "" : `<div class="sub">Выбери цель серии:</div>${goalBtns(goal)}`}</section>
   <button class="btn ghost" data-a="close">Вернуться в чат</button><button class="btn sec" data-a="doneHome">На главную</button>`;
 }
@@ -1034,7 +1113,7 @@ function vProgress() {
 function pOverview() {
   const goal = G.streak_goal, wks = G.streak_weeks || 0, achDone = (R.achievements || []).filter((a) => a.done).length;
   return `
-  <section class="card"><div class="flame"><div class="f">${FLAME}<b class="num">${wks}</b></div><div style="flex:1;min-width:0"><b style="font:17px var(--d)">${wks} ${plural(wks, "неделя", "недели", "недель")} подряд с залом</b>
+  <section class="card"><div class="flame"><div class="f">${FLAME}<b class="num">${wks}</b></div><div style="flex:1;min-width:0"><b style="font:800 17px var(--d)">${wks} ${plural(wks, "неделя", "недели", "недель")} подряд с залом</b>
     <div class="sub">Хотя бы одна тренировка в неделю — и серия живёт. Текущая неделя серию не рвёт.</div></div></div>
     ${goal ? `<div class="hd sub"><span>Цель ${goal} ${plural(goal, "неделя", "недели", "недель")}</span><span class="num">${Math.min(wks, goal)}/${goal}</span></div><div class="bar"><i style="width:${Math.min(100, wks / goal * 100)}%"></i></div>` : `<div class="sub">Выбери цель серии:</div>`}
     ${goalBtns(goal)}</section>
@@ -1061,7 +1140,7 @@ function recoveryCard() {
   const avg = rec.length ? Math.round(rec.reduce((a, x) => a + x.pct, 0) / rec.length) : 100, C = 2 * Math.PI * 42;
   const tired = rec.filter((m) => m.pct < 100).sort((a, b) => a.pct - b.pct), fresh = rec.filter((m) => m.pct >= 100);
   return `<section class="card"><div class="hd" style="align-items:center"><div><h3>Восстановление мышц</h3><div class="sub" style="margin-top:4px">Какие мышцы готовы к тренировке</div></div>
-    <svg viewBox="0 0 100 100" width="68" height="68" role="img" aria-label="В среднем ${avg}%"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--card2)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${recCol(avg)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - avg / 100)}" transform="rotate(-90 50 50)"/><text x="50" y="58" text-anchor="middle" fill="${P.text}" font-size="24" font-family="Russo One">${avg}%</text></svg></div>
+    <svg viewBox="0 0 100 100" width="68" height="68" role="img" aria-label="В среднем ${avg}%"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--card2)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${recCol(avg)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - avg / 100)}" transform="rotate(-90 50 50)"/><text x="50" y="58" text-anchor="middle" fill="${P.text}" font-size="24" font-family=ui-rounded,-apple-system,system-ui>${avg}%</text></svg></div>
     ${bodyPair((k) => by[k] ? recCol(by[k].pct) : null, (k) => by[k] ? `${by[k].name}: ${by[k].pct}%` : "")}
     <div class="dots3"><span><i style="background:var(--bad)"></i>устала, меньше 50%</span><span><i style="background:var(--warn)"></i>восстанавливается</span><span><i style="background:var(--good)"></i>готова</span></div>
     ${tired.length ? `<div class="rlist">${tired.map((m) => `<div><span>${esc(m.name)}</span><b style="color:${recCol(m.pct)}">${m.pct}%</b><small>${readyIn(m)}</small></div>`).join("")}</div>` : `<div class="sub">Все мышцы свежие — можно грузить любую группу.</div>`}
@@ -1205,7 +1284,7 @@ function vPrograms() {
   ${cur ? `<section class="card" style="border-color:color-mix(in srgb,var(--fire) 50%,transparent)"><div class="sub">Сейчас</div><h2>${esc(cur.title)}</h2><div class="sub">Тренировок по программе: ${cur.done}. Следующая: ${esc(cur.next?.name || "")}.</div>
     ${cur.next?.ids?.length && !active() ? `<button class="btn" data-a="startProg">▶ Начать: ${esc(cur.next.name)}</button>` : ""}<button class="lnk" data-a="progSet" data-v="" style="align-self:flex-start">Выйти из программы</button></section>` : ""}
   ${progs.map((p) => { const isCur = cur?.id === p.id, isRec = p.id === recId;
-    return `<section class="card prog ${isRec ? "recd" : ""}"><div class="ph"><div class="pic">${p.perWeek}×</div><div style="flex:1;min-width:0"><b style="font:17px/1.2 var(--d)">${esc(p.title)}</b>${isRec ? `<span class="tag">⭐ рекомендую</span>` : ""}${isCur ? `<span class="tag fire">сейчас</span>` : ""}<div class="sub" style="margin-top:4px">${esc(p.who)}</div></div></div>
+    return `<section class="card prog ${isRec ? "recd" : ""}"><div class="ph"><div class="pic">${p.perWeek}×</div><div style="flex:1;min-width:0"><b style="font:800 17px/1.2 var(--d)">${esc(p.title)}</b>${isRec ? `<span class="tag">⭐ рекомендую</span>` : ""}${isCur ? `<span class="tag fire">сейчас</span>` : ""}<div class="sub" style="margin-top:4px">${esc(p.who)}</div></div></div>
       <div class="pday">${p.days.map((d, i) => { const k = p.id + i, open = S.openDay[k], mins = d.minutes || d.ids.length * 8;
         return `<button data-a="day" data-v="${k}" aria-expanded="${!!open}"><span>${esc(d.name)}</span><small>${d.ids.length} упр. · ≈${mins} мин ${open ? "▴" : "▾"}</small></button>${open ? `<ol>${d.ids.map((id) => ex(id)).filter(Boolean).map((e) => `<li>${esc(e.name)}</li>`).join("")}</ol>` : ""}`; }).join("")}</div>
       ${isCur ? "" : `<button class="btn ${isRec && !cur ? "" : "sec"} sm" data-a="progSet" data-v="${p.id}" ${S.busy ? "disabled" : ""}>Выбрать программу</button>`}</section>`; }).join("")}
@@ -1252,8 +1331,8 @@ function renderSheet() {
   if (sh.t === "idea") h = `<h2>Предложить идею</h2><div class="sub">Чего не хватает? Что мешает? Читаю всё сам.</div><textarea id="ideaIn" maxlength="1000" placeholder="Например: хочу видеть воду за день" aria-label="Твоя идея"></textarea><button class="btn" data-a="ideaSend" ${S.busy ? "disabled" : ""}>${S.busy ? "Отправляю…" : "Отправить"}</button>`;
   if (sh.t === "edit") { const e = ex(sh.id);
     h = `<h2>Подход ${sh.i + 1}</h2><div class="sub">${esc(e.name)}</div>
-      <div class="tiles"><label class="tile"><div class="sub">Вес, кг</div><input id="eW" inputmode="decimal" value="${esc(sh.w)}" aria-label="Вес, кг" style="font:22px var(--d);margin-top:4px"></label>
-        <label class="tile"><div class="sub">Повторы</div><input id="eR" inputmode="numeric" value="${esc(sh.r)}" aria-label="Повторы" style="font:22px var(--d);margin-top:4px"></label></div>
+      <div class="tiles"><label class="tile"><div class="sub">Вес, кг</div><input id="eW" inputmode="decimal" value="${esc(sh.w)}" aria-label="Вес, кг" style="font:800 22px var(--d);margin-top:4px"></label>
+        <label class="tile"><div class="sub">Повторы</div><input id="eR" inputmode="numeric" value="${esc(sh.r)}" aria-label="Повторы" style="font:800 22px var(--d);margin-top:4px"></label></div>
       <h3>Тип</h3><div class="chips">${[["work", "Рабочий"], ["warm", "Разминка"], ["drop", "Дроп-сет"], ["fail", "До отказа"]].map(([k, l]) => `<button data-a="eKind" data-v="${k}" aria-pressed="${sh.kind === k}">${l}</button>`).join("")}</div>
       <h3>Запас повторов</h3><div class="chips">${["0", "1", "2", "3"].map((v) => `<button data-a="eRir" data-v="${v}" aria-pressed="${String(sh.rir) === v}" ${sh.kind === "fail" ? "disabled" : ""}>${v === "3" ? "3+" : v}</button>`).join("")}</div>
       <button class="btn" data-a="eSave" ${S.busy ? "disabled" : ""}>Сохранить</button>
@@ -1280,12 +1359,19 @@ function renderSheet() {
     h = `<div class="duck" style="width:200px;height:180px;align-self:center;${locked ? "filter:grayscale(1) brightness(.4)" : ""}">${duck(n)}</div><h2 class="center">${n}. ${STAGES[n - 1]}</h2>
       <div class="sub center">${locked ? (st.by === "streak" ? "🔒 Откроется дальше по серии дней с записями" : `🔒 Откроется при тренде ${n1(STAGE_AT[n - 1])} кг`) : n === st.n ? "Это ты сейчас" : "Пройдено ✓"}</div>
       <div class="sub center">Из гадкого утёнка — в лебедя: 6 стадий, каждая открывается по весу или серии.</div><button class="btn sec" data-a="sheetClose">Закрыть</button>`; }
+  if (sh.t === "score") { const ms = (R.meals_today || []).filter((m) => m.health_score != null);
+    h = `<h2>Польза дня: ${R.day_score != null ? nw(Math.round(R.day_score * 10) / 10) : "—"} из 10</h2>
+      <div class="sub">Каждый приём еды тренер оценивает от 1 до 10. Выше — белок, овощи, клетчатка, цельные продукты. Ниже — сладкое, фритюр, фастфуд, много масла и соуса, сладкие напитки. Размер порции на оценку не влияет.</div>
+      <div class="sub">Оценка дня — среднее по всем приёмам: большой приём весит больше маленького. 8 и выше — отлично, 5–7 — нормально, ниже 5 — есть что поправить.</div>
+      ${ms.length ? `<div>${ms.map((m) => `<div class="srow"><span>${esc(m.items?.length ? m.items.map((x) => x.name).slice(0, 2).join(", ") : m.title || "Приём")}${m.score_tip ? `<small>${esc(m.score_tip)}</small>` : ""}</span>${scoreChip(m.health_score)}</div>`).join("")}</div>` : ""}
+      <button class="btn sec" data-a="sheetClose">Понятно</button>`; }
   box.innerHTML = `<div class="shade" data-a="shade"><div class="sheet${anim ? " anim" : ""}" role="dialog" aria-modal="true">${h}</div></div>`;
 }
 
 // ---------- после отрисовки: графики, поиск, ползунок ----------
 let charts = {};
 function afterRender() {
+  if (!S.sub.length && S.tab === "home" && !S.sheet && HC && HC.close >= 100 && HC.left >= 0) party();
   const q = $("#q"); if (q) q.oninput = () => { S.q = q.value; $("#plist").innerHTML = pickRows(S.sub.at(-1)); };
   const lq = $("#lq"); if (lq) lq.oninput = () => { S.lq = lq.value; $("#lib").innerHTML = libRows([...GROUPS.slice(1), ...(G.exercises.some((e) => e.group === "Свои") ? ["Свои"] : [])]); };
   const sq = $("#sq"); if (sq) sq.oninput = () => { S.sq = sq.value; const q = norm(S.sq); $("#slist").innerHTML = mineRows(G.exercises.filter((e) => (e.history || []).length && norm(e.name).includes(q)).sort((a, b) => (b.last_date || "").localeCompare(a.last_date || ""))); };
@@ -1298,7 +1384,7 @@ function afterRender() {
 }
 function chart(id, cfg) {
   const el = document.getElementById(id); if (!el) return;
-  Chart.defaults.color = P.muted; Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+  Chart.defaults.color = P.muted; Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, system-ui, sans-serif";
   cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false } }, cfg.options || {});
   const pl = cfg.options.plugins || {};
   cfg.options.plugins = { ...pl, legend: { display: false }, tooltip: { padding: 10, cornerRadius: 10, boxPadding: 4, backgroundColor: alpha(P.bg, .92), ...(pl.tooltip || {}) } };
@@ -1502,12 +1588,14 @@ document.addEventListener("click", async (ev) => {
   const b = ev.target.closest("[data-a]"); if (!b || !R || !G) return;
   const a = b.dataset.a, id = b.dataset.id != null ? +b.dataset.id : null, v = b.dataset.v, i = b.dataset.i != null ? +b.dataset.i : null;
   if (a === "shade") { if (ev.target === b) { S.sheet = null; render(); } return; }
+  if (a === "duckTap") { duckTap(b); return; }
   if (b.disabled || (S.busy && !["tab", "back", "rest", "seg"].includes(a))) return;
   switch (a) {
     case "tab": S.tab = v; S.sub = []; S.sheet = null; setHash(); window.scrollTo(0, 0); try { tg?.HapticFeedback?.selectionChanged(); } catch {} break;
     case "back": return goBack();
     case "noop": return;
     case "stage": S.sheet = { t: "stage", n: +v }; break;
+    case "scoreInfo": S.sheet = { t: "score" }; break;
     case "startEmpty": if (!S.start) S.start = Date.now(); savePlan(); S.tab = "train"; S.reopen = !!G.session; S.sel = []; S.q = ""; S.sub = [{ v: "pick", mode: "add" }]; markTip("start"); window.scrollTo(0, 0); break;
     case "startProg": startWith(G.current.next.ids, { name: G.current.next.name }); break;
     case "startCoach": { const w = R.workout; startWith(w.items.map((it) => it.exercise_id), { name: w.title, target: Object.fromEntries(w.items.map((it) => [it.exercise_id, it.n_sets])), hintW: Object.fromEntries(w.items.map((it) => [it.exercise_id, { w: +it.weight, r: it.rep_max, txt: `${it.sets} · ${it.weight > 0 ? nw(it.weight) + " кг" : "свой вес"}` }])) }); break; }
