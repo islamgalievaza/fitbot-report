@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<!-- Ugly Duck — единое мини-приложение. v2.0 (30.11.2026): живой утёнок — настроение по дню, тап = прыжок и реплика, праздник с конфетти при закрытом дне, свет карточки по времени суток (Ташкент), подсказка к баллу пользы, серые заготовки при загрузке. v1.9: главная «А» — утёнок стоит в карточке и выходит за её край, свет справа и тень влево, без линии пола, яркие зелёный и жёлтый как в iOS, цифры на тёмной плашке; «Графит» без цветного акцента (кнопки белые, как Apple Fitness). v1.8: палитра «Графит» по умолчанию (чёрный, серые карточки, коралловый акцент), главная «Б»: большой утёнок в центре, прогресс дня полоской. v1.7: фон «Риштан» как у утёнка (#1f358e), шрифт Apple (SF Pro), подпись кольца без наезда. v1.6: новый коралловый утёнок картинками (duck/*.webp). v1.5: палитра по умолчанию «Риштан». v1.4: все цвета в CSS-переменных, 4 палитры (data-palette на <html>, просмотр ?palette=fire|pond|rishtan|swan), экраны в стиле новой главной, тренировка на главной по контексту.
+<!-- Ugly Duck — единое мини-приложение. v2.1 (30.11.2026): удаление тренировок и подходов — история открывается шторкой (подходы по упражнениям, удалить подход или всю тренировку), «Удалить тренировку» у сегодняшней. v2.0 (30.11.2026): живой утёнок — настроение по дню, тап = прыжок и реплика, праздник с конфетти при закрытом дне, свет карточки по времени суток (Ташкент), подсказка к баллу пользы, серые заготовки при загрузке. v1.9: главная «А» — утёнок стоит в карточке и выходит за её край, свет справа и тень влево, без линии пола, яркие зелёный и жёлтый как в iOS, цифры на тёмной плашке; «Графит» без цветного акцента (кнопки белые, как Apple Fitness). v1.8: палитра «Графит» по умолчанию (чёрный, серые карточки, коралловый акцент), главная «Б»: большой утёнок в центре, прогресс дня полоской. v1.7: фон «Риштан» как у утёнка (#1f358e), шрифт Apple (SF Pro), подпись кольца без наезда. v1.6: новый коралловый утёнок картинками (duck/*.webp). v1.5: палитра по умолчанию «Риштан». v1.4: все цвета в CSS-переменных, 4 палитры (data-palette на <html>, просмотр ?palette=fire|pond|rishtan|swan), экраны в стиле новой главной, тренировка на главной по контексту.
  v1.3 (30.11.2026): Главная «утёнок + лента дня» (выбор владельца, В2+В3), карточка еды, полезность дня, БЖУ-столбики, взвешивание, экран приватности фото, «Предложить идею».
  v1.2 (30.11.2026): Главная для тех, кто не ходит в зал (trains), цель недели, правка и удаление любого подхода, план дня на сервере (save_plan).
  v1.1 (30.11.2026): своя анатомическая фигура мышц, восстановление на теле, «Когда что будет», фото прогресса, новая «Сила».
@@ -78,6 +78,7 @@ h3{font:800 13px var(--d);letter-spacing:.5px;text-transform:uppercase;color:var
 .row i{font-style:normal;color:var(--muted);flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:40px;padding:8px 13px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:14px}
+.chips span.chip{min-height:40px;padding:8px 13px;border-radius:99px;background:var(--card2);font-size:14px;color:var(--muted)}
 .chips button[aria-pressed=true]{background:var(--fire);border-color:var(--fire);color:var(--ink);font-weight:700}
 .tag{display:inline-block;font:800 11px var(--d);letter-spacing:.3px;padding:3px 7px;border-radius:8px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);vertical-align:2px;margin-left:6px}
 .tag.fire{background:color-mix(in srgb,var(--fire) 16%,transparent);color:var(--fire)}
@@ -942,7 +943,8 @@ function vTrain() {
     ${sets.length ? tip("finish", "Когда закончишь, жми «Завершить»: название, заметка, фото и тяжесть тренировки.") : ""}</div>
   ${qGet().length ? `<div class="err" style="background:color-mix(in srgb,var(--gold) 12%,var(--card))">Без связи сохранено подходов: ${qGet().length}. Отправлю, когда появится интернет.</div>` : ""}
   ${list.map((id, k) => exCard(id, k)).join("")}
-  <button class="btn sec" data-a="addEx">${ico("plus")}Добавить упражнения</button>`;
+  <button class="btn sec" data-a="addEx">${ico("plus")}Добавить упражнения</button>
+  ${sets.length ? `<button class="lnk" data-a="sessOpen" data-v="${G.today}" style="align-self:center;color:var(--muted)">Удалить тренировку</button>` : ""}`;
 }
 function vTrainEmpty() {
   const prev = G.sessions?.[0], prog = G.current, cw = R.workout, wk = (G.week || R.week)?.this;
@@ -955,7 +957,7 @@ function vTrainEmpty() {
   <button class="btn" data-a="startEmpty">${ico("plus")}Начать тренировку</button>
   ${tip("start", "Нажми, чтобы выбрать упражнения. Можно сразу несколько — отметь галочками.")}
   ${opts.length ? `<section class="card" style="padding:6px 14px">${opts.join("")}</section>` : ""}
-  ${(G.sessions || []).length ? `<h3 style="margin-top:8px">Прошлые тренировки</h3><div class="hist">${G.sessions.map((x) => `<div class="r"><span>${esc(dayName(x.date))}<small>${x.ids.map((i) => ex(i)?.name).filter(Boolean).slice(0, 3).map(esc).join(", ")}${x.ids.length > 3 ? " и ещё " + (x.ids.length - 3) : ""}</small></span><b class="num">${x.sets} подх.</b></div>`).join("")}</div>` : `<div class="empty">После первой тренировки здесь будет история.</div>`}
+  ${(G.sessions || []).length ? `<h3 style="margin-top:8px">Прошлые тренировки</h3><div class="hist">${G.sessions.map((x) => `<button class="r" data-a="sessOpen" data-v="${x.date}" style="width:100%;text-align:left"><span>${esc(dayName(x.date))}<small>${x.ids.map((i) => ex(i)?.name).filter(Boolean).slice(0, 3).map(esc).join(", ")}${x.ids.length > 3 ? " и ещё " + (x.ids.length - 3) : ""}</small></span><b class="num">${x.sets} подх. ›</b></button>`).join("")}</div>` : `<div class="empty">После первой тренировки здесь будет история.</div>`}
   <p class="sub">Переезд из Lyfta, Hevy или Strong: пришли боту CSV — подходы перенесутся.</p>`;
 }
 function vTrainFinished() {
@@ -967,7 +969,8 @@ function vTrainFinished() {
     ${s.photo ? `<img src="${esc(s.photo)}" alt="Фото тренировки" style="width:100%;border-radius:14px;max-height:280px;object-fit:cover">` : ""}</section>
   <button class="btn" data-a="card" data-v="card" ${S.busy ? "disabled" : ""}>Карточка в сторис</button>
   <button class="btn sec" data-a="card" data-v="sticker" ${S.busy ? "disabled" : ""}>Стикер на своё фото</button>
-  <button class="btn ghost" data-a="reopen">Ещё подходы сегодня</button>`;
+  <button class="btn ghost" data-a="reopen">Ещё подходы сегодня</button>
+  <button class="lnk" data-a="sessOpen" data-v="${G.today}" style="align-self:center;color:var(--muted)">Подходы и удаление</button>`;
 }
 function suggest(id, i) {
   // что подставить в строку: последний подход сегодня → прошлый раз по номеру → план тренера
@@ -1359,6 +1362,13 @@ function renderSheet() {
     h = `<div class="duck" style="width:200px;height:180px;align-self:center;${locked ? "filter:grayscale(1) brightness(.4)" : ""}">${duck(n)}</div><h2 class="center">${n}. ${STAGES[n - 1]}</h2>
       <div class="sub center">${locked ? (st.by === "streak" ? "🔒 Откроется дальше по серии дней с записями" : `🔒 Откроется при тренде ${n1(STAGE_AT[n - 1])} кг`) : n === st.n ? "Это ты сейчас" : "Пройдено ✓"}</div>
       <div class="sub center">Из гадкого утёнка — в лебедя: 6 стадий, каждая открывается по весу или серии.</div><button class="btn sec" data-a="sheetClose">Закрыть</button>`; }
+  if (sh.t === "sess") { const exs = sessEx(sh.date), n = exs.reduce((a, x) => a + x.sets.length, 0);
+    h = `<h2>${sh.date === G.today ? "Тренировка сегодня" : esc(dayName(sh.date))}</h2>
+      <div class="sub">${n} ${plural(n, "подход", "подхода", "подходов")}. Нажми на подход, чтобы удалить его.</div>
+      ${exs.map((x) => `<div class="srow" style="flex-direction:column;align-items:stretch"><b>${esc(ex(x.id)?.name || "Упражнение")}</b>
+        <div class="chips" style="margin-top:6px">${x.sets.map((s) => s[4] == null ? `<span class="chip">${fmtSet(s)}</span>` : sh.cs === s[4] ? `<button data-a="sDelSet" data-v="${s[4]}" style="background:var(--bad);color:#000">Удалить ${fmtSet(s)}?</button>` : `<button data-a="sDelSet" data-v="${s[4]}">${isWarm(s) ? "разм. " : ""}${fmtSet(s)}</button>`).join("")}</div></div>`).join("") || `<div class="empty">Подходов нет.</div>`}
+      ${n ? (sh.cw ? `<div class="sub center">Удалить всю тренировку? ${n} ${plural(n, "подход", "подхода", "подходов")} пропадут навсегда.</div><button class="btn" data-a="wDelGo" style="background:var(--bad);color:#000">Да, удалить тренировку</button>` : `<button class="mi bad" data-a="wDelGo"><span class="e">🗑</span>Удалить всю тренировку</button>`) : ""}
+      <button class="btn sec" data-a="sheetClose">Закрыть</button>`; }
   if (sh.t === "score") { const ms = (R.meals_today || []).filter((m) => m.health_score != null);
     h = `<h2>Польза дня: ${R.day_score != null ? nw(Math.round(R.day_score * 10) / 10) : "—"} из 10</h2>
       <div class="sub">Каждый приём еды тренер оценивает от 1 до 10. Выше — белок, овощи, клетчатка, цельные продукты. Ниже — сладкое, фритюр, фастфуд, много масла и соуса, сладкие напитки. Размер порции на оценку не влияет.</div>
@@ -1499,6 +1509,28 @@ async function logSet(id, i, forced) {
   if (pr) { showPR(pr, e); S.prs++; if (pr.kind === "weight") e.best_w = pr.value; e.best_e1rm = Math.max(e.best_e1rm || 0, e1rm(v.w, v.r)); savePlan(); render(); }
   refreshGym();
 }
+// Подходы тренировки за дату: сегодня — из текущей тренировки, раньше — из истории
+function sessEx(date) {
+  if (date === G.today) return G.workout.filter((w) => w.sets.length).map((w) => ({ id: w.id, sets: w.sets }));
+  const s = (G.sessions || []).find((x) => x.date === date);
+  return s?.ex || (s?.ids || []).map((id) => ({ id, sets: [] }));
+}
+async function delHistSet(sid) {
+  const r = await send({ action: "delete_set", id: sid }); if (!r) return;
+  const date = S.sheet?.date;
+  if (date === G.today) { for (const w of G.workout) { const k = w.sets.findIndex((x) => x[4] === sid); if (k >= 0) w.sets.splice(k, 1); } }
+  else { const s = (G.sessions || []).find((x) => x.date === date); if (s) { for (const x of s.ex || []) { const k = x.sets.findIndex((y) => y[4] === sid); if (k >= 0) x.sets.splice(k, 1); } s.ex = (s.ex || []).filter((x) => x.sets.length); s.ids = s.ex.map((x) => x.id); s.sets = s.ex.reduce((a, x) => a + x.sets.length, 0); if (!s.sets) { G.sessions = G.sessions.filter((x) => x !== s); S.sheet = null; } } }
+  if (S.sheet) S.sheet.cs = null;
+  hap(); toast("Подход удалён"); render(); if (!MOCK) refreshGym(0);
+}
+async function delWorkout(date) {
+  const r = await send({ action: "delete_workout", date }); if (!r) return;
+  if (date === G.today) {
+    G.workout = []; G.session = null; S.plan = []; S.ss = {}; S.start = null; S.extra = {}; S.target = {}; S.prs = 0; S.reopen = false; S.done = null;
+    qSet(qGet().filter((b) => b.date !== date)); savePlan();
+  } else G.sessions = (G.sessions || []).filter((x) => x.date !== date);
+  hap("medium"); toast("Тренировка удалена"); S.sheet = null; render(); if (!MOCK) refreshGym(0);
+}
 async function editSet(del) {
   const sh = S.sheet, w = wo(sh.id), d = w?.sets[sh.i]; if (!d) { S.sheet = null; render(); return; }
   const kg = pnum(sh.w), reps = Math.round(pnum(sh.r) || 0);
@@ -1596,6 +1628,9 @@ document.addEventListener("click", async (ev) => {
     case "noop": return;
     case "stage": S.sheet = { t: "stage", n: +v }; break;
     case "scoreInfo": S.sheet = { t: "score" }; break;
+    case "sessOpen": S.sheet = { t: "sess", date: v, cs: null, cw: false }; break;
+    case "sDelSet": if (S.sheet?.cs !== +v) { S.sheet.cs = +v; break; } return delHistSet(+v);
+    case "wDelGo": if (!S.sheet.cw) { S.sheet.cw = true; break; } return delWorkout(S.sheet.date);
     case "startEmpty": if (!S.start) S.start = Date.now(); savePlan(); S.tab = "train"; S.reopen = !!G.session; S.sel = []; S.q = ""; S.sub = [{ v: "pick", mode: "add" }]; markTip("start"); window.scrollTo(0, 0); break;
     case "startProg": startWith(G.current.next.ids, { name: G.current.next.name }); break;
     case "startCoach": { const w = R.workout; startWith(w.items.map((it) => it.exercise_id), { name: w.title, target: Object.fromEntries(w.items.map((it) => [it.exercise_id, it.n_sets])), hintW: Object.fromEntries(w.items.map((it) => [it.exercise_id, { w: +it.weight, r: it.rep_max, txt: `${it.sets} · ${it.weight > 0 ? nw(it.weight) + " кг" : "свой вес"}` }])) }); break; }
