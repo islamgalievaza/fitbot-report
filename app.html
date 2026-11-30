@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<!-- Ugly Duck — единое мини-приложение. v2.1 (30.11.2026): удаление тренировок и подходов — история открывается шторкой (подходы по упражнениям, удалить подход или всю тренировку), «Удалить тренировку» у сегодняшней. v2.0 (30.11.2026): живой утёнок — настроение по дню, тап = прыжок и реплика, праздник с конфетти при закрытом дне, свет карточки по времени суток (Ташкент), подсказка к баллу пользы, серые заготовки при загрузке. v1.9: главная «А» — утёнок стоит в карточке и выходит за её край, свет справа и тень влево, без линии пола, яркие зелёный и жёлтый как в iOS, цифры на тёмной плашке; «Графит» без цветного акцента (кнопки белые, как Apple Fitness). v1.8: палитра «Графит» по умолчанию (чёрный, серые карточки, коралловый акцент), главная «Б»: большой утёнок в центре, прогресс дня полоской. v1.7: фон «Риштан» как у утёнка (#1f358e), шрифт Apple (SF Pro), подпись кольца без наезда. v1.6: новый коралловый утёнок картинками (duck/*.webp). v1.5: палитра по умолчанию «Риштан». v1.4: все цвета в CSS-переменных, 4 палитры (data-palette на <html>, просмотр ?palette=fire|pond|rishtan|swan), экраны в стиле новой главной, тренировка на главной по контексту.
+<!--
+  v2.2 (30.11.2026): экран «Я» (аллергии, ограничения, память, напоминания, утро, взвешивание, откуда норма, дефицит недели, соль/сахар), ⓘ у нормы на главной, тур из 3 подсказок, БЖУ цветом, оранжевый огонь серии. Ugly Duck — единое мини-приложение. v2.1 (30.11.2026): удаление тренировок и подходов — история открывается шторкой (подходы по упражнениям, удалить подход или всю тренировку), «Удалить тренировку» у сегодняшней. v2.0 (30.11.2026): живой утёнок — настроение по дню, тап = прыжок и реплика, праздник с конфетти при закрытом дне, свет карточки по времени суток (Ташкент), подсказка к баллу пользы, серые заготовки при загрузке. v1.9: главная «А» — утёнок стоит в карточке и выходит за её край, свет справа и тень влево, без линии пола, яркие зелёный и жёлтый как в iOS, цифры на тёмной плашке; «Графит» без цветного акцента (кнопки белые, как Apple Fitness). v1.8: палитра «Графит» по умолчанию (чёрный, серые карточки, коралловый акцент), главная «Б»: большой утёнок в центре, прогресс дня полоской. v1.7: фон «Риштан» как у утёнка (#1f358e), шрифт Apple (SF Pro), подпись кольца без наезда. v1.6: новый коралловый утёнок картинками (duck/*.webp). v1.5: палитра по умолчанию «Риштан». v1.4: все цвета в CSS-переменных, 4 палитры (data-palette на <html>, просмотр ?palette=fire|pond|rishtan|swan), экраны в стиле новой главной, тренировка на главной по контексту.
  v1.3 (30.11.2026): Главная «утёнок + лента дня» (выбор владельца, В2+В3), карточка еды, полезность дня, БЖУ-столбики, взвешивание, экран приватности фото, «Предложить идею».
  v1.2 (30.11.2026): Главная для тех, кто не ходит в зал (trains), цель недели, правка и удаление любого подхода, план дня на сервере (save_plan).
  v1.1 (30.11.2026): своя анатомическая фигура мышц, восстановление на теле, «Когда что будет», фото прогресса, новая «Сила».
@@ -37,7 +38,8 @@
 /* Графит: как Apple Fitness — чистый чёрный, серые карточки, белые кнопки; цветной только сам утёнок (выбор Азамата 30.11.2026) */
 [data-palette=graphite]{--bg:#000000;--card:#1c1c1e;--card2:#2c2c2e;--card3:#3a3a3c;--text:#f5f5f7;--muted:#8e8e93;--dim:#636366;
   --fire:#f5f5f7;--gold:#d1d1d6;--good:#30d158;--warn:#ffd60a;--bad:#ff6b5e;--blue:#aeb8c8;--ink:#000000;
-  --prot:#e5e5ea;--fat:#aeaeb2;--carb:#6e6e73;
+  /* v2.2: БЖУ цветом (iOS: зелёный, жёлтый, голубой) и огонь серии оранжевым — по просьбе Азамата 30.11 */
+  --prot:#30d158;--fat:#ffd60a;--carb:#64d2ff;--flame:#ff9f0a;--flame2:#ffd60a;
   --duck1:#a1a1a6;--duck1w:#7c7c80;--duck2:#ff9a76;--duck2w:#d9714f;--duck3:#f5f5f7;--duck3w:#d1d1d6;--beak:#ff8a65;--beakd:#c45f3e;--eye:#000000;
   --heatlo:#2c2c2e;--heatmid:#8e8e93;--heathi:#f5f5f7;--musoff:#2c2c2e;--musn:#242426;--sil:#121214;--musline:#48484a}
 /* Лебедь: ночная слива и графит, тёплый лебединый белый, мягкое золото, приглушённая лаванда */
@@ -126,6 +128,19 @@ body.notabs .tabbar{display:none}
 /* Неделя против прошлой */
 .wk{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .htop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+/* v2.2 экран «Я», «откуда норма», тур (шаг 3 «еда и здоровье», 30.11.2026) */
+.hgear{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--muted);flex:none}.hgear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.hright{display:flex;align-items:center;gap:10px}
+.ninfo{font:600 12px var(--t,inherit);color:var(--muted);margin-left:4px;text-decoration:underline dotted}
+.self section{display:flex;flex-direction:column;gap:10px}.self h3{margin:0;font:800 15px var(--d)}
+.self textarea,.self select{width:100%;min-height:44px;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit}
+.self textarea{min-height:64px;resize:vertical}
+.mrow{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.mrow:first-of-type{border-top:0}.mrow span{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}.mrow button{color:var(--muted);font-size:18px;padding:0 6px;min-height:32px}
+.tg2{width:46px;height:28px;border-radius:99px;background:var(--card3);position:relative;flex:none}.tg2::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}.tg2[aria-pressed=true]{background:var(--good)}.tg2[aria-pressed=true]::after{left:21px}
+.nrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0}.nrow b{font:800 15px var(--d);font-variant-numeric:tabular-nums}.nrow.tot{border-top:1px solid var(--line);padding-top:10px}
+.tour{position:fixed;left:0;right:0;bottom:calc(var(--safe,0px) + 86px);z-index:60;display:flex;justify-content:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tour div{max-width:420px;width:100%;background:var(--text);color:var(--bg);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.tour b{font:800 15px var(--d)}.tour small{opacity:.6}.tour button{align-self:flex-end;background:var(--bg);color:var(--text);border-radius:12px;padding:8px 14px;font-weight:700}
 .hst{min-height:44px;text-align:left;display:flex;align-items:center;gap:6px}.hst b{font:800 15px var(--d)}
 .hpill{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}.hpill b{font:800 17px var(--d);color:var(--text)}.hpill .fl{width:16px;height:18px}
 .dhero{position:relative;margin-top:46px;padding:0 14px 14px;border-radius:26px;border:1px solid rgba(255,255,255,.07);
@@ -475,7 +490,7 @@ const PALETTES = ["graphite", "fire", "pond", "rishtan", "swan"];
 const P = {};
 function loadPal() {
   const cs = getComputedStyle(document.documentElement);
-  for (const k of ["bg", "card", "card2", "card3", "text", "muted", "dim", "fire", "gold", "good", "warn", "bad", "blue", "ink", "prot", "fat", "carb", "duck1", "duck1w", "duck2", "duck2w", "duck3", "duck3w", "beak", "beakd", "eye", "heatlo", "heatmid", "heathi", "musoff", "musn", "sil", "musline"]) P[k] = cs.getPropertyValue("--" + k).trim();
+  for (const k of ["bg", "card", "card2", "card3", "text", "muted", "dim", "fire", "gold", "good", "warn", "bad", "blue", "ink", "prot", "fat", "carb", "flame", "flame2", "duck1", "duck1w", "duck2", "duck2w", "duck3", "duck3w", "beak", "beakd", "eye", "heatlo", "heatmid", "heathi", "musoff", "musn", "sil", "musline"]) P[k] = cs.getPropertyValue("--" + k).trim();
   try { tg?.setHeaderColor?.(P.bg); tg?.setBackgroundColor?.(P.bg); tg?.setBottomBarColor?.(P.bg); } catch {}
 }
 loadPal();
@@ -579,7 +594,7 @@ function party() {
   box.innerHTML = Array.from({ length: 70 }, () => `<i style="left:${(Math.random() * 100).toFixed(1)}%;background:${cols[Math.random() * cols.length | 0]};animation-duration:${(1.8 + Math.random() * 1.6).toFixed(2)}s;animation-delay:${(Math.random() * .6).toFixed(2)}s"></i>`).join("");
   document.body.appendChild(box); setTimeout(() => box.remove(), 4600);
 }
-const FLAME = `<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="${P.fire}"/><path d="M32 30c3 8 12 12 12 22a12 12 0 0 1-24 0c0-6 4-9 6-11 1 4 3 6 5 6-2-6 0-12 1-17z" fill="${P.gold}"/></svg>`;
+const FLAME = `<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="${P.flame || P.fire}"/><path d="M32 30c3 8 12 12 12 22a12 12 0 0 1-24 0c0-6 4-9 6-11 1 4 3 6 5 6-2-6 0-12 1-17z" fill="${P.flame2 || P.gold}"/></svg>`;
 
 // ---------- мышцы ----------
 const MUSCLE_RU = { chest: "грудь", shoulders: "плечи", rear_delts: "задняя дельта", biceps: "бицепс", triceps: "трицепс", forearms: "предплечья", abs: "пресс", lats: "широчайшие", traps: "трапеции", lower_back: "поясница", glutes: "ягодицы", quads: "квадрицепс", hamstrings: "бицепс бедра", calves: "икры" };
@@ -750,6 +765,16 @@ async function refreshGym(delay = 1200) {
   refreshT = setTimeout(async () => { if (pending) return refreshGym(800); try { const g = await get("gym"); if (pending) return refreshGym(800); G = g; applyQueue(); if (!document.activeElement?.dataset?.inp && !document.activeElement?.dataset?.fin) render(); } catch {} }, delay);
 }
 async function refreshReport() { if (MOCK) return; try { R = await get(); render(); } catch {} }
+// Экран «Я»: аллергии, память, напоминания, норма, неделя. Грузим один раз в фоне и по открытию
+const SELF_MOCK = { ok: true, allergy: ["nuts"], allergy_note: "", health: ["gi"], health_note: "гастрит, без острого", dislike: "печень", extra: "",
+  allergy_opts: [["milk","Молочное"],["egg","Яйца"],["nuts","Орехи"],["peanut","Арахис"],["fish","Рыба"],["sea","Морепродукты"],["wheat","Пшеница"],["soy","Соя"],["honey","Мёд"]],
+  health_opts: [["gi","ЖКТ, гастрит"],["bp","Давление"],["sugar","Сахар, диабет"],["gout","Подагра"],["thyroid","Щитовидка"],["kidney","Почки"]],
+  memory: [{ i: 0, fact: "Тренируется по вечерам после работы" }, { i: 1, fact: "Любит плов, но ест его раз в неделю" }, { i: 2, fact: "АЛЛЕРГИЯ: орехи — никогда не советовать" }],
+  push_groups: [["morning","Утро и сон","приветствие, план дня и вопрос про сон"],["meals","Еда, если не записал(а)","завтрак, обед, ужин в твоё обычное время"],["evening","Вечер и оценка дня","итог дня и пара вопросов в 21:00"],["extra","Подсказки днём","зал, задачи первой недели, вопросы о жизни"],["weigh","Взвешивание","напоминание в выбранный день утром"]],
+  push_off: ["weigh"], morning_time: "08:00", weigh_dow: 0,
+  norm: { bmr: 1790, activity: 990, activity_label: "зал ×1,55", tdee: 2780, goal_adjust: -760, rest: 2020, train: 2170, protein: 160, manual: false, train_plus: 150 },
+  week: { days: 6, avg_eaten: 2260, deficit: 520, kg_week: 0.5 }, nutri: { salt: 3.4, sugar: 12, fiber: 14 } };
+async function loadSelf() { try { S.selfD = MOCK ? structuredClone(SELF_MOCK) : await get("self"); } catch { S.selfD = null; } render(); }
 
 // ---------- данные тренировки ----------
 const ex = (id) => G.exercises.find((e) => e.id === +id);
@@ -771,10 +796,10 @@ function render() {
   const top = S.sub.at(-1);
   document.body.classList.toggle("notabs", !!top);
   let h = "";
-  if (top) h = ({ pick: vPick, finish: vFinish, done: vDone, info: vInfo })[top.v](top);
+  if (top) h = ({ pick: vPick, finish: vFinish, done: vDone, info: vInfo, self: vSelf })[top.v](top);
   else h = ({ home: vHome, train: vTrain, progress: vProgress, programs: vPrograms })[S.tab]();
   APP.innerHTML = (S.err ? `<div class="err" role="alert">${esc(S.err)}</div>` : "") + h;
-  renderTabs(); renderSheet();
+  renderTabs(); renderSheet(); renderTour();
   try { if (S.sub.length || S.sheet) tg?.BackButton?.show(); else tg?.BackButton?.hide(); } catch {}
   afterRender();
 }
@@ -789,6 +814,61 @@ function renderTabs() {
   $("#tabs div").innerHTML = TABS.map((t) => `<button role="tab" data-a="tab" data-v="${t}" aria-selected="${S.tab === t}">${I[t]}${t === "train" && active() ? `<i class="dot"></i>` : ""}<span>${L[t]}</span></button>`).join("");
 }
 const topBar = (title, right = "") => `<div class="top"><button class="back" data-a="back" aria-label="Назад">‹ Назад</button><b>${title}</b>${right}</div>`;
+
+// ---------- Экран «Я» ----------
+const DOW_FULL = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
+function normRows(n) {
+  if (!n) return `<div class="sub">Норма считается после анкеты: рост, вес и возраст.</div>`;
+  const sg = (x) => (x > 0 ? "+ " : x < 0 ? "− " : "") + n0(Math.abs(x));
+  return `<div class="nrow"><span>Обмен веса в покое<small class="sub" style="display:block">столько тело тратит, просто живя</small></span><b>${n0(n.bmr)}</b></div>
+    <div class="nrow"><span>Обычная активность<small class="sub" style="display:block">${esc(n.activity_label)}</small></span><b>${sg(n.activity)}</b></div>
+    <div class="nrow"><span>Под цель</span><b>${sg(n.goal_adjust)}</b></div>
+    <div class="nrow tot"><span><b style="font:800 15px var(--d)">Норма на день</b>${n.train_plus ? `<small class="sub" style="display:block">в день зала +${n0(n.train_plus)}</small>` : ""}</span><b>${n0(n.rest)}</b></div>
+    ${n.manual ? `<div class="sub">Норму настроили вручную, поэтому она отличается от расчёта.</div>` : ""}
+    <div class="sub">Обмен — по формуле Миффлина–Сан Жеора из роста, веса и возраста. Белок ${n0(n.protein)} г — чтобы уходил жир, а не мышцы.</div>`;
+}
+function weekLine(w) {
+  if (!w || w.deficit == null) return `<div class="sub">Средний дефицит появится, когда будет 3+ дня с записями еды за неделю${w?.days ? ` (сейчас ${w.days})` : ""}.</div>`;
+  return `<div class="big2 num" style="font-size:30px">${w.deficit >= 0 ? "−" : "+"}${n0(Math.abs(w.deficit))} <small class="sub" style="font-size:14px">ккал в день</small></div>
+    <div class="sub">В среднем за ${w.days} ${plural(w.days, "день", "дня", "дней")} с записями: съедено ${n0(w.avg_eaten)} ккал. ${w.deficit > 0 ? `Это примерно ${nw(w.kg_week)} кг в неделю.` : "Пока не в минусе — смотрим порции и перекусы."}</div>`;
+}
+function vSelf() {
+  const d = S.selfD;
+  if (!d) return topBar("Я") + `<div class="skel"><div class="sk" style="height:140px"></div><div class="sk" style="height:220px"></div></div>`;
+  const chip = (k, t, on, act) => `<button data-a="${act}" data-v="${k}" aria-pressed="${on}">${on ? "✓ " : ""}${esc(t)}</button>`;
+  const off = d.push_off || [];
+  return topBar("Я") + `<div class="self" style="display:flex;flex-direction:column;gap:14px">
+  <section class="card"><h3>Аллергии и ограничения</h3><div class="sub">Тренер учитывает это в каждом совете. На аллергию — жёсткий запрет.</div>
+    <div class="sub" style="font-weight:700">Аллергия</div><div class="chips">${d.allergy_opts.map(([k, t]) => chip(k, t, d.allergy.includes(k), "selfAl")).join("")}</div>
+    <textarea id="self_allergy_note" placeholder="Ещё аллергия своими словами, например «клубника»">${esc(d.allergy_note || "")}</textarea>
+    <div class="sub" style="font-weight:700">Здоровье</div><div class="chips">${d.health_opts.map(([k, t]) => chip(k, t, d.health.includes(k), "selfHe")).join("")}</div>
+    <textarea id="self_health_note" placeholder="Что ещё по здоровью учитывать в еде">${esc(d.health_note || "")}</textarea>
+    <div class="sub" style="font-weight:700">Не ем</div><textarea id="self_dislike" placeholder="Например: печень, баклажаны">${esc(d.dislike || "")}</textarea>
+    <div class="sub" style="font-weight:700">Что ещё мне знать</div><textarea id="self_extra" placeholder="Советы диетолога, анализы, привычки">${esc(d.extra || "")}</textarea>
+    <button class="btn" data-a="selfSaveText">Сохранить</button></section>
+  ${d.nutri ? `<section class="card"><h3>Сегодня по ограничениям</h3>${d.health.includes("bp") ? pbarLine("Соль", d.nutri.salt, 5, "г") : ""}${d.health.includes("sugar") ? pbarLine("Добавленный сахар", d.nutri.sugar, 25, "г") : ""}${d.health.includes("gi") ? `<div class="nrow"><span>Клетчатка</span><b>≈ ${nw(Math.round(d.nutri.fiber * 10) / 10)} г</b></div>` : ""}<div class="sub">≈ — оценка по фото. Нормы при болезни задаёт врач.</div></section>` : ""}
+  <section class="card"><h3>Что я о тебе помню</h3><div class="sub">Тренер запоминает важное из переписки. Лишнее — крестиком.</div>
+    <div>${d.memory.length ? d.memory.map((m) => `<div class="mrow"><span>${esc(m.fact)}</span><button data-a="selfForget" data-v="${m.i}" aria-label="Забыть">✕</button></div>`).join("") : `<div class="sub">Пока пусто — расскажи о себе в чате.</div>`}</div></section>
+  <section class="card"><h3>Напоминания</h3>
+    ${d.push_groups.map(([k, t, sub]) => `<div class="row" style="background:none;padding:6px 0;min-height:44px"><span style="flex:1;min-width:0"><b>${esc(t)}</b><small>${esc(sub)}</small></span><button class="tg2" data-a="selfPush" data-v="${k}" aria-pressed="${!off.includes(k)}" aria-label="${esc(t)}"></button></div>`).join("")}
+    <label class="sub" for="self_morning" style="font-weight:700">Время утра</label><select id="self_morning" data-c="selfMorning">${[6, 7, 8, 9, 10, 11].map((h) => `<option value="${h}"${+String(d.morning_time).slice(0, 2) === h ? " selected" : ""}>${String(h).padStart(2, "0")}:00</option>`).join("")}</select>
+    <label class="sub" for="self_weigh" style="font-weight:700">День взвешивания</label><select id="self_weigh" data-c="selfWeigh">${[1, 2, 3, 4, 5, 6, 0].map((k) => `<option value="${k}"${d.weigh_dow === k ? " selected" : ""}>${DOW_FULL[k]}</option>`).join("")}</select>
+    <div class="sub">«Я пропал» бот пишет всегда: так он не теряет тебя.</div></section>
+  <section class="card"><h3>Откуда моя норма</h3>${normRows(d.norm)}</section>
+  <section class="card"><h3>Средний дефицит за неделю</h3>${weekLine(d.week)}</section>
+  <a class="row" href="me.html${esc(HASH0)}" style="text-decoration:none;color:inherit"><span><b>Мои данные</b><small>Рост, вес, цель, анкета заново</small></span><i>›</i></a>
+  </div>`;
+}
+const pbarLine = (name, v, max, unit) => `<div class="pbar"><div class="hd"><span>${name}</span><span class="num"><b>≈ ${nw(Math.round(v * 10) / 10)}</b> / ${max} ${unit}</span></div><div class="bar"><i style="width:${Math.min(100, v / max * 100)}%;background:${v > max ? "var(--bad)" : "var(--warn)"}"></i></div></div>`;
+// Тур при первом входе: 3 подсказки
+const TOUR = [["Это твой день", "Утёнок, сколько ещё можно съесть и сколько белка добрать. Тапни утёнка — он что-то скажет."],
+  ["Записывать — проще в чате", "Фото тарелки, голосовое или пара слов боту. Кнопка «Сфоткать еду» здесь — то же самое."],
+  ["Шестерёнка вверху — это «Я»", "Аллергии, что тренер о тебе помнит, напоминания и откуда твоя норма."]];
+function renderTour() {
+  let box = $("#tour"); if (!box) { box = document.createElement("div"); box.id = "tour"; document.body.appendChild(box); }
+  const i = S.tour; if (i == null || i >= TOUR.length || S.tab !== "home" || S.sub.length || S.sheet) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="tour" role="dialog" aria-label="Подсказка"><div><small>${i + 1} из ${TOUR.length}</small><b>${TOUR[i][0]}</b><span>${TOUR[i][1]}</span><button data-a="tourNext">${i + 1 < TOUR.length ? "Дальше" : "Понятно"}</button></div></div>`;
+}
 
 // ---------- Главная ----------
 function vHome() {
@@ -816,13 +896,13 @@ function vHome() {
     : `<button class="btn" data-a="snapFood">${ico("camera")}Сфоткать еду</button>`;
   return `
   <div class="htop"><button data-a="stage" data-v="${st.n}" class="hst"><span class="sub">стадия ${st.n}</span> <b>${esc(st.name)}</b></button>
-    <span class="hpill"><svg viewBox="0 0 64 72" class="fl" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="${P.fire}"/></svg><b class="num">${R.streak || 0}</b> ${plural(R.streak || 0, "день", "дня", "дней")}</span></div>
+    <span class="hright"><span class="hpill"><svg viewBox="0 0 64 72" class="fl" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="${P.flame || P.fire}"/></svg><b class="num">${R.streak || 0}</b> ${plural(R.streak || 0, "день", "дня", "дней")}</span><button class="hgear" data-a="self" aria-label="Я: аллергии, память, напоминания"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
   <section class="dhero${close >= 100 ? " done" : ""}" data-tod="${tod()}" aria-label="Твой день">
     <div class="dfloor"></div>
     <div class="dduck" data-a="duckTap" role="button" tabindex="0" aria-label="Утёнок. Нажми — он что-то скажет">${duckArt(duckMood(HC), st.n)}</div>
     <div class="dglass">
     <div class="dleft">
-      <div><div class="big2 num ${left < 0 ? "dn" : ""}">${n0(Math.abs(left))}</div><div class="sub">${left >= 0 ? "ккал осталось" : "ккал сверх нормы"}</div></div>
+      <div><div class="big2 num ${left < 0 ? "dn" : ""}">${n0(Math.abs(left))}</div><div class="sub">${left >= 0 ? "ккал осталось" : "ккал сверх нормы"}<button class="ninfo" data-a="normInfo" aria-label="Откуда норма">ⓘ</button></div></div>
       ${ds != null ? `<button class="dscore" data-a="scoreInfo" aria-label="Польза дня ${nw(ds)} из 10. Подробнее"><svg viewBox="0 0 100 100" width="58" height="58"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--card2)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${scoreCol(ds)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${2 * Math.PI * 42}" stroke-dashoffset="${2 * Math.PI * 42 * (1 - ds / 10)}" transform="rotate(-90 50 50)"/></svg><b class="num">${nw(Math.round(ds * 10) / 10)}</b><span>польза ⓘ</span></button>` : ""}</div>
     <div class="pbar" role="img" aria-label="День закрыт на ${close}%"><div class="hd"><span>День закрыт</span><span class="num"><b>${close}%</b></span></div><div class="bar day"><i style="width:${Math.min(100, close)}%;background:var(--fire)"></i></div></div>
     <div class="pbar"><div class="hd"><span>Белок</span><span class="num"><b>${n0(prot)}</b> / ${n0(pT)} г${pLeft ? ` · ещё ${pLeft}` : " ✓"}</span></div><div class="bar"><i style="width:${Math.min(100, prot / pT * 100)}%;background:linear-gradient(90deg,color-mix(in srgb,var(--prot) 70%,var(--bg)),var(--prot))"></i></div></div>
@@ -1268,7 +1348,8 @@ function pFood() {
     <div class="chart" style="height:230px"><canvas id="cMac" aria-label="Калории по дням: из белков, жиров и углеводов"></canvas></div>
     <div class="legend"><span><i style="background:var(--prot)"></i>белки</span><span><i style="background:var(--fat)"></i>жиры</span><span><i style="background:var(--carb)"></i>углеводы</span><span><i class="dash"></i>норма</span></div>
     ${logged.length ? `<div class="mtiles"><div><b class="num" style="color:var(--prot)">${n0(avg("protein"))}</b><small>белок, г</small></div><div><b class="num" style="color:var(--fat)">${n0(avg("fat"))}</b><small>жиры, г</small></div><div><b class="num" style="color:var(--carb)">${n0(avg("carbs"))}</b><small>углеводы, г</small></div></div>
-      <div class="sub">В среднем в день. Белок — норма ${n0((R.targets || {}).protein_g)} г.</div>` : `<div class="empty">Нет записей еды за неделю.</div>`}</section>`;
+      <div class="sub">В среднем в день. Белок — норма ${n0((R.targets || {}).protein_g)} г.</div>` : `<div class="empty">Нет записей еды за неделю.</div>`}</section>
+  <section class="card"><div class="hd"><h3>Средний дефицит за неделю</h3><button class="lnk" data-a="normInfo" style="font-size:13px;white-space:nowrap;flex:none">откуда норма</button></div>${S.selfD ? weekLine(S.selfD.week) : `<div class="sub">Считаю…</div>`}</section>`;
 }
 function avgLine(k, tk, unit) {
   const logged = (R.days || []).filter((r) => r.meals > 0).slice(-7);
@@ -1375,6 +1456,12 @@ function renderSheet() {
       <div class="sub">Оценка дня — среднее по всем приёмам: большой приём весит больше маленького. 8 и выше — отлично, 5–7 — нормально, ниже 5 — есть что поправить.</div>
       ${ms.length ? `<div>${ms.map((m) => `<div class="srow"><span>${esc(m.items?.length ? m.items.map((x) => x.name).slice(0, 2).join(", ") : m.title || "Приём")}${m.score_tip ? `<small>${esc(m.score_tip)}</small>` : ""}</span>${scoreChip(m.health_score)}</div>`).join("")}</div>` : ""}
       <button class="btn sec" data-a="sheetClose">Понятно</button>`; }
+  if (sh.t === "norm") {
+    const n = S.selfD?.norm, day = (R.days || []).find((r) => r.date === R.today) || {}, kT = day.kcal_target || n?.rest || 0;
+    h = `<h2>Откуда моя норма</h2>${S.selfD ? normRows(n) : `<div class="sub">Загружаю…</div>`}
+      ${S.selfD ? `<div class="nrow tot"><span>Сегодня съедено</span><b>${n0(+day.kcal || 0)}</b></div><div class="nrow"><span>Осталось</span><b>${n0(Math.round(kT - (+day.kcal || 0)))}</b></div>` : ""}
+      <button class="btn sec" data-a="sheetClose">Понятно</button>`;
+  }
   box.innerHTML = `<div class="shade" data-a="shade"><div class="sheet${anim ? " anim" : ""}" role="dialog" aria-modal="true">${h}</div></div>`;
 }
 
@@ -1595,6 +1682,12 @@ function localSummary() {
   return { exercises: w.length, sets: sets.length, volume: volume(), minutes: s ? Math.max(1, Math.round((Date.now() - s) / 60000)) : null, records: S.prs, muscles };
 }
 
+document.addEventListener("change", async (ev) => {
+  const el = ev.target.closest("[data-c]"); if (!el || !S.selfD) return;
+  const field = el.dataset.c === "selfMorning" ? "morning_time" : el.dataset.c === "selfWeigh" ? "weigh_dow" : null; if (!field) return;
+  const r = await send({ action: "self_set", field, value: field === "morning_time" ? `${String(el.value).padStart(2, "0")}:00` : +el.value }, { quiet: true });
+  if (r && r.memory) { S.selfD = r; toast("Сохранил"); }
+});
 document.addEventListener("input", (ev) => {
   const t = ev.target;
   if (S.sheet?.t === "edit" && (t.id === "eW" || t.id === "eR")) S.sheet[t.id === "eW" ? "w" : "r"] = t.value;
@@ -1628,6 +1721,31 @@ document.addEventListener("click", async (ev) => {
     case "noop": return;
     case "stage": S.sheet = { t: "stage", n: +v }; break;
     case "scoreInfo": S.sheet = { t: "score" }; break;
+    // ---- экран «Я» (шаг 3)
+    case "self": S.sheet = null; S.sub.push({ v: "self" }); window.scrollTo(0, 0); if (!S.selfD) loadSelf(); break;
+    case "normInfo": S.sheet = { t: "norm" }; if (!S.selfD) loadSelf(); break;
+    case "tourNext": S.tour = (S.tour ?? 0) + 1; if (S.tour >= TOUR.length) { S.tour = null; ls.set("ud_tour", 1); } break;
+    case "selfAl": case "selfHe": {
+      const f = a === "selfAl" ? "allergy" : "health", cur = S.selfD[f], next = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v];
+      S.selfD[f] = next; render();
+      const r = await send({ action: "self_set", field: f, value: next }, { quiet: true }); if (r && r.memory) S.selfD = r;
+      break;
+    }
+    case "selfSaveText": {
+      let r = null;
+      for (const f of ["allergy_note", "health_note", "dislike", "extra"]) {
+        const el = document.getElementById("self_" + f); if (!el || el.value === (S.selfD[f] || "")) continue;
+        r = await send({ action: "self_set", field: f, value: el.value }, { quiet: true }) || r;
+      }
+      if (r && r.memory) S.selfD = r; toast(r ? "Сохранил — тренер учтёт" : "Ничего не поменялось"); break;
+    }
+    case "selfForget": { const r = await send({ action: "self_set", field: "forget", value: +v }, { quiet: true }); if (r && r.memory) { S.selfD = r; toast("Забыл"); } break; }
+    case "selfPush": {
+      const cur = S.selfD.push_off || [], next = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v];
+      S.selfD.push_off = next; render();
+      await send({ action: "self_set", field: "push_off", value: next }, { quiet: true });
+      break;
+    }
     case "sessOpen": S.sheet = { t: "sess", date: v, cs: null, cw: false }; break;
     case "sDelSet": if (S.sheet?.cs !== +v) { S.sheet.cs = +v; break; } return delHistSet(+v);
     case "wDelGo": if (!S.sheet.cw) { S.sheet.cw = true; break; } return delWorkout(S.sheet.date);
@@ -1741,7 +1859,9 @@ function stub() {
     planSent = JSON.stringify(planBody());
     applyQueue();
     if (S.tab !== "home" || active()) { /* бот может вести сразу на трекер: app.html#train */ }
+    if (!ls.get("ud_tour", 0)) S.tour = 0; // три подсказки при первом входе
     render(); flush();
+    loadSelf(); // экран «Я», норма и неделя — в фоне
     clockTimer = setInterval(tickClock, 1000);
     try { const seen = +localStorage.getItem("stage_seen") || 1; if (R.stage.n > seen) { note("success"); document.querySelector(".hero .duck svg")?.animate([{ filter: "brightness(3)" }, { filter: "brightness(1)" }], 1200); toast(`Новая стадия: ${R.stage.name} 🦢`); } localStorage.setItem("stage_seen", R.stage.n); } catch {}
   } catch (e) {
