@@ -28,6 +28,7 @@ code{overflow-wrap:anywhere;user-select:all;font-size:13px}
 <div class="kpis" id="k"></div>
 <h2>Кто как заходит</h2><div id="entries"></div>
 <h2>Новые кнопки за 7 дней</h2><div id="features"></div>
+<h2>Идеи от тестеров</h2><div id="ideas"></div>
 <h2>Ошибки и что делать</h2><div id="problems"></div>
 <h2>Тестеры</h2><div id="people"></div>
 <h2>Свободные приглашения</h2><div id="free"></div>
@@ -59,6 +60,8 @@ function draw(d){
  $('entries').replaceChildren(...cards,ob);
  const fe=d.features||[];
  $('features').replaceChildren(...(fe.length?[(()=>{const b=el('div','box p');fe.forEach(x=>{const r=el('div','top');r.append(el('span',null,x.title),el('span','mute',x.people?`${x.people} чел. · ${x.times} раз`:'никто'));b.append(r)});return b})()]:[el('p','mute','Пока нет данных.')]));
+ const ids=d.ideas||[];
+ $('ideas').replaceChildren(...(ids.length?ids.map(x=>{const b=el('div','box p'),t=el('div','top');t.append(el('b',null,x.name||'Тестер'),el('span','mute',when(x.at)));b.append(t,el('div',null,x.text));return b}):[el('p','mute','Пока идей нет. Тестеры пишут боту «идея: …».')]));
  const f=d.free||[];
  $('free').replaceChildren(...(f.length?f.map(x=>{const b=el('div','box p');b.append(el('b',null,x.note||'без метки'),el('div','mute','осталось входов: '+x.left),el('code',null,'https://t.me/uglyduck_game?start='+x.code));return b}):[el('p','mute','Свободных нет.')]));
 }
