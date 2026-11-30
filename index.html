@@ -266,7 +266,10 @@ function render(d) {
   <section data-panel="main">
     ${workoutCard(d)}
     <button class="card trk" onclick="location.href='gym.html'+location.search+location.hash">
-      <b>🏋 Трекер тренировок</b><span>Программы, челлендж декабря, уровень силы, суперсеты, позвать друга, итог недели для сторис</span><i>›</i>
+      <b>🏋 Трекер тренировок</b><span>Программы, челлендж декабря, уровень силы, суперсеты, позвать друга</span><i>›</i>
+    </button>
+    <button class="card trk" onclick="weekCard(this)">
+      <b>📸 Итог недели для сторис</b><span>Пришлю картинку в чат: тренировки, тоннаж, рекорды, дни с едой. Без веса и калорий</span><i>›</i>
     </button>
     <div class="card">
       <div class="qhead"><h3>Задания на сегодня</h3><b class="num">${qDone}/${d.quests.length}</b></div>
@@ -540,6 +543,13 @@ function bindWorkout(d) {
       } else fresh.classList.add("open");
     } catch (err) { tg?.showAlert?.("Не записалось: " + err.message) ?? alert("Не записалось: " + err.message); (go || undo).disabled = false; }
   };
+}
+async function weekCard(b) {
+  const s = b.querySelector("span"), was = s.textContent;
+  s.textContent = "Рисую картинку…"; b.disabled = true;
+  try { const r = await post({ action: "week_card" }); s.textContent = r && r.ok ? "Готово: картинка в чате с ботом. Сохрани и выложи в сторис." : (r && r.error) || "Не получилось, попробуй ещё раз."; }
+  catch (e) { s.textContent = "Не получилось: " + e.message; }
+  finally { b.disabled = false; setTimeout(() => { s.textContent = was; }, 8000); }
 }
 async function post(body) {
   if (new URLSearchParams(location.search).get("mock")) { // локальная проверка без сервера
