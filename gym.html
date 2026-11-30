@@ -180,9 +180,9 @@ ${H.slice().reverse().map(x=>`<div class="row"><span>${esc(day(x.date))}<small>$
 }
 const inGroup=e=>S.group==="Все"||(S.group==="Без зала"?HOME_EQ.includes(e.equip):e.group===S.group);
 function challenges(){
-  const cs=(D.challenges||[]).filter(c=>c.current);if(!cs.length)return"";
+  const cs=(D.challenges||[]).filter(c=>c.current||c.upcoming);if(!cs.length)return"";
   const b=D.board||{on:false,rows:[]};
-  return `<h3>Челлендж месяца</h3>${cs.map(c=>`<div class="box"><b>${c.emoji} ${esc(c.title)}${c.done?'<span class="tag">бейдж твой</span>':""}</b><span class="mut">${esc(c.desc)} · ${c.value} из ${c.need}${c.done?"":` · осталось дней: ${c.left_days}`}</span><div class="bar2"><i style="width:${Math.round(c.value/c.need*100)}%"></i></div></div>`).join("")}
+  return `<h3>Челлендж месяца</h3>${cs.map(c=>`<div class="box"><b>${c.emoji} ${esc(c.title)}${c.done?'<span class="tag">бейдж твой</span>':""}</b><span class="mut">${esc(c.desc)} · ${c.upcoming?"стартует 1-го числа, счёт с нуля":`${c.value} из ${c.need}${c.done?"":` · осталось дней: ${c.left_days}`}`}</span><div class="bar2"><i style="width:${Math.round(c.value/c.need*100)}%"></i></div></div>`).join("")}
 <div class="box"><b>Таблица участников</b>${b.on?(b.rows.length?b.rows.map((r,i)=>`<span class="${r.me?"mine":""}">${i+1}. ${esc(r.name)} — ${cs.map(c=>c.emoji+" "+(r.vals[c.id]??0)).join("  ")}</span>`).join(""):'<span class="mut">Пока ты один в таблице.</span>'):'<span class="mut">Видны только имя и число дней. Включи, чтобы соревноваться с другими.</span>'}
 <span><button class="lnk" data-act="board">${b.on?"Убрать меня из таблицы":"Показывать меня в таблице"}</button></span></div>`;
 }
