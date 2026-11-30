@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Качалка Азамата</title>
+<title>Ugly Duck — отчёт</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,6 +121,13 @@
   select { width: 100%; font: inherit; color: var(--text); background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
   .empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
   .err { text-align: center; padding: 60px 16px; color: var(--muted); }
+  .stub { text-align: center; padding: 48px 8px; display: grid; gap: 14px; justify-items: center; }
+  .stub-duck { font-size: 56px; line-height: 1; }
+  .stub h2 { margin: 0; font-size: 20px; text-wrap: balance; }
+  .stub p { margin: 0; color: var(--muted); max-width: 34ch; line-height: 1.45; }
+  .stub ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; text-align: left; }
+  .stub li { background: var(--card); border-radius: 12px; padding: 10px 14px; display: flex; gap: 10px; }
+  .stub-btn { margin-top: 6px; border: 0; border-radius: 12px; padding: 13px 22px; font: inherit; font-weight: 600; background: var(--tg-theme-button-color, #f2c94c); color: var(--tg-theme-button-text-color, #111); cursor: pointer; }
   details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 8px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; font-variant-numeric: tabular-nums; }
   td, th { padding: 4px 2px; text-align: right; border-top: 1px solid var(--line); } td:first-child, th:first-child { text-align: left; }
@@ -182,7 +189,7 @@
 </style>
 </head>
 <body>
-<main id="app"><div class="err">Загружаю качалку…</div></main>
+<main id="app"><div class="err">Загружаю отчёт…</div></main>
 <div class="rest" id="rest" hidden><div class="t num" id="restT">1:30</div><div class="tx" id="restTx">Отдых. Дыши, пей воду.</div><button id="restSkip">Пропустить</button></div>
 <div class="modal" id="modal" hidden><div><img id="modalImg" alt=""><div class="cap" id="modalCap"></div><div class="sub" style="text-align:center" id="modalSub"></div></div></div>
 <script>
@@ -208,7 +215,10 @@ async function load() {
   if (mock) return (await fetch(mock)).json();
   if (!tg?.initData) throw new Error("Открой отчёт из бота — кнопка «📊 Отчёт».");
   const r = await fetch(API, { headers: { "x-tg-init-data": tg.initData } });
-  if (r.status === 403) throw new Error("Это качалка Азамата. Тебе сюда нельзя 🙂");
+  if (r.status === 403) {
+    if ((await r.json().catch(() => ({}))).error === "onboarding") throw Object.assign(new Error("onboarding"), { stub: true });
+    throw new Error("Этот отчёт открывается только участникам беты. Если у тебя есть приглашение — открой его ссылку в Telegram.");
+  }
   if (!r.ok) throw new Error("Сервер не ответил, попробуй ещё раз.");
   return r.json();
 }
@@ -552,7 +562,18 @@ function startRest(sec, text) {
   $("#restSkip").onclick = () => { clearInterval(restTimer); box.hidden = true; };
 }
 
-load().then(render).catch((e) => { $("#app").innerHTML = `<div class="err">${esc(e.message)}</div>`; });
+// Заглушка, пока человек не прошёл анкету: что будет в отчёте и как его открыть
+function stub() {
+  $("#app").innerHTML = `<div class="stub">
+    <div class="stub-duck">🦆</div>
+    <h2>Отчёт появится после анкеты</h2>
+    <p>Сначала пройди короткую анкету в чате с ботом — пара минут. Потом здесь будет твой личный отчёт:</p>
+    <ul><li><span>🍽</span><span>еда за день и сколько осталось до нормы</span></li><li><span>⚖️</span><span>вес и прогноз к цели</span></li><li><span>🏋</span><span>тренировки и рост силы</span></li></ul>
+    <button class="stub-btn" type="button">Пройти анкету в чате</button>
+  </div>`;
+  $(".stub-btn").onclick = () => (tg?.close ? tg.close() : history.back());
+}
+load().then(render).catch((e) => { if (e.stub) return stub(); $("#app").innerHTML = `<div class="err">${esc(e.message)}</div>`; });
 </script>
 </body>
 </html>
