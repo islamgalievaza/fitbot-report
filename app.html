@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<!-- Ugly Duck — единое мини-приложение. v1.5 (30.11.2026): палитра по умолчанию «Риштан». v1.4: все цвета в CSS-переменных, 4 палитры (data-palette на <html>, просмотр ?palette=fire|pond|rishtan|swan), экраны в стиле новой главной, тренировка на главной по контексту.
+<!-- Ugly Duck — единое мини-приложение. v1.6 (30.11.2026): новый коралловый утёнок картинками (duck/*.webp). v1.5: палитра по умолчанию «Риштан». v1.4: все цвета в CSS-переменных, 4 палитры (data-palette на <html>, просмотр ?palette=fire|pond|rishtan|swan), экраны в стиле новой главной, тренировка на главной по контексту.
  v1.3 (30.11.2026): Главная «утёнок + лента дня» (выбор владельца, В2+В3), карточка еды, полезность дня, БЖУ-столбики, взвешивание, экран приватности фото, «Предложить идею».
  v1.2 (30.11.2026): Главная для тех, кто не ходит в зал (trains), цель недели, правка и удаление любого подхода, план дня на сервере (save_plan).
  v1.1 (30.11.2026): своя анатомическая фигура мышц, восстановление на теле, «Когда что будет», фото прогресса, новая «Сила».
@@ -105,7 +105,7 @@ body.notabs .tabbar{display:none}
 .hero{background:radial-gradient(120% 90% at 20% 30%,color-mix(in srgb,var(--fire) 18%,var(--bg)) 0%,color-mix(in srgb,var(--fire) 6%,var(--card)) 55%,var(--card) 100%);border:1px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .hero-top{display:flex;gap:14px;align-items:center}
 .duck{flex:none;width:112px;height:100px}
-.duck svg{width:100%;height:100%;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.duck svg,.duck img{width:100%;height:100%;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .hero .st{flex:1;min-width:0}
 .hero .st .name{font:22px/1.1 var(--d);color:var(--gold);overflow-wrap:anywhere}
@@ -125,7 +125,7 @@ body.notabs .tabbar{display:none}
 .hpill{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}.hpill b{font:17px var(--d);color:var(--text)}.hpill .fl{width:16px;height:18px}
 .dhero{display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 0 2px}
 .dring{position:relative;width:232px;height:232px}.dring>svg{position:absolute;inset:0;width:100%;height:100%}
-.dring .dk{position:absolute;inset:38px 34px 52px 34px}.dring .dk svg{width:100%;height:100%;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.dring .dk{position:absolute;inset:38px 34px 52px 34px}.dring .dk svg,.dring .dk img{width:100%;height:100%;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}.duckart{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
 .dring .dp{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:12.5px var(--d);color:var(--gold)}
 .dleft{display:flex;align-items:center;justify-content:center;gap:22px;width:100%}
 .big2{font:56px/1 var(--d);letter-spacing:-.5px;text-align:center}.dleft .sub{text-align:center;font-size:14px;margin-top:6px}
@@ -494,6 +494,14 @@ function duck(stageN, cls = "") {
     <circle cx="62" cy="-48" r="9" fill="${P.eye}"/><circle cx="65" cy="-51" r="3" fill="#fff"/>
     <circle cx="46" cy="-18" r="10" fill="${P.beak}" opacity="0.35"/>${crown}</svg>`;
 }
+// Новый фирменный коралловый утёнок (картинки из Higgsfield, 30.11.2026): duck/<настроение>.webp.
+// Пока есть base (обычный) и overate (объелся); остальные настроения добавим по мере рисования. Не загрузилось — рисуем прежнего SVG.
+const DUCK_ART = { base: "duck/base.webp?v=1", overate: "duck/overate.webp?v=1" };
+function duckArt(mood = "base", stageN = 1) {
+  const src = DUCK_ART[mood] || DUCK_ART.base;
+  return `<img class="duckart" src="${src}" alt="" draggable="false" onerror="this.outerHTML=duckFallback(${+stageN || 1})">`;
+}
+window.duckFallback = (n) => duck(n);
 const FLAME = `<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="${P.fire}"/><path d="M32 30c3 8 12 12 12 22a12 12 0 0 1-24 0c0-6 4-9 6-11 1 4 3 6 5 6-2-6 0-12 1-17z" fill="${P.gold}"/></svg>`;
 
 // ---------- мышцы ----------
@@ -734,7 +742,7 @@ function vHome() {
     <div class="dring" role="img" aria-label="День закрыт на ${close}%">
       <svg viewBox="0 0 100 100"><defs><linearGradient id="dg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${P.fire}"/><stop offset="1" stop-color="${P.gold}"/></linearGradient></defs>
         <circle cx="50" cy="50" r="46" fill="none" stroke="var(--card2)" stroke-width="3.5"/><circle cx="50" cy="50" r="46" fill="none" stroke="url(#dg)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - close / 100)}" transform="rotate(-90 50 50)"/></svg>
-      <div class="dk">${duck(st.n)}</div><div class="dp num">день закрыт на ${close}%</div></div>
+      <div class="dk">${duckArt(left < 0 ? "overate" : "base", st.n)}</div><div class="dp num">день закрыт на ${close}%</div></div>
     <div class="dleft">
       <div><div class="big2 num ${left < 0 ? "dn" : ""}">${n0(Math.abs(left))}</div><div class="sub">${left >= 0 ? "ккал осталось" : "ккал сверх нормы"}</div></div>
       ${ds != null ? `<div class="dscore" role="img" aria-label="Полезность дня ${nw(ds)} из 10"><svg viewBox="0 0 100 100" width="58" height="58"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--card2)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${scoreCol(ds)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${2 * Math.PI * 42}" stroke-dashoffset="${2 * Math.PI * 42 * (1 - ds / 10)}" transform="rotate(-90 50 50)"/></svg><b class="num">${nw(Math.round(ds * 10) / 10)}</b><span>польза</span></div>` : ""}</div>
@@ -874,7 +882,7 @@ function vTrainEmpty() {
 function vTrainFinished() {
   const s = G.session, sets = allSets();
   return `<h1>Тренировка</h1>
-  <section class="scard"><div class="duck">${duck(R.stage?.n || 1)}</div><h2>${esc(s.name || "Тренировка сегодня")}</h2>
+  <section class="scard"><div class="duck">${duckArt("base", R.stage?.n || 1)}</div><h2>${esc(s.name || "Тренировка сегодня")}</h2>
     <div class="sgrid"><div><b class="num">${ton(volume())}</b><small>поднято</small></div><div><b class="num">${sets.length}</b><small>подходов</small></div></div>
     ${s.rpe ? `<div class="sub">Тяжесть: ${nw(s.rpe)} из 10 · ${rpeLabel(s.rpe)}</div>` : ""}${s.note ? `<div class="sub">${esc(s.note)}</div>` : ""}
     ${s.photo ? `<img src="${esc(s.photo)}" alt="Фото тренировки" style="width:100%;border-radius:14px;max-height:280px;object-fit:cover">` : ""}</section>
@@ -1000,7 +1008,7 @@ function vDone() {
   const d = S.done || {}, st = R.stage?.n || 1;
   const goal = G.streak_goal, wks = G.streak_weeks || 0;
   return `<div class="center" style="padding-top:8px"><div class="sub" style="color:var(--good);font:15px var(--d)">Молодец!</div><h1>Тренировка №${d.number || "—"}</h1></div>
-  <section class="scard"><div class="duck">${duck(st)}</div>
+  <section class="scard"><div class="duck">${duckArt("base", st)}</div>
     <div class="sgrid"><div><b class="num">${ton(d.volume || 0)}</b><small>поднято</small></div><div><b class="num">${d.minutes ? d.minutes + " мин" : "—"}</b><small>длительность</small></div>
       <div><b class="num">${d.sets || 0}</b><small>подходов</small></div><div><b class="num" style="color:${d.records ? "var(--gold)" : "inherit"}">${d.records ? "🏆 " + d.records : 0}</b><small>${plural(d.records || 0, "рекорд", "рекорда", "рекордов")}</small></div></div>
     ${(d.muscles || []).length ? `<div class="chips" style="justify-content:center">${d.muscles.map((m) => `<span class="tag fire" style="margin:0">${esc(MUSCLE_RU[m] || m)}</span>`).join("")}</div>` : ""}
@@ -1595,7 +1603,7 @@ window.addEventListener("online", () => flush());
 
 function stub() {
   document.body.classList.add("notabs");
-  APP.innerHTML = `<div class="stub"><div class="duck">${duck(1)}</div><h2>Приложение откроется после анкеты</h2>
+  APP.innerHTML = `<div class="stub"><div class="duck">${duckArt("base", 1)}</div><h2>Приложение откроется после анкеты</h2>
     <p>Пройди короткую анкету в чате с ботом — пара минут. Потом здесь будут тренировки, еда, вес и твой утёнок, который растёт вместе с тобой.</p>
     <button class="btn" data-stub style="max-width:320px">Пройти анкету в чате</button></div>`;
   document.querySelector("[data-stub]").onclick = () => { try { tg?.close ? tg.close() : history.back(); } catch {} };
@@ -1616,7 +1624,7 @@ function stub() {
   } catch (e) {
     if (e.stub) return stub();
     document.body.classList.add("notabs");
-    APP.innerHTML = `<div class="stub"><div class="duck">${duck(1)}</div><p>${esc(e.message)}</p><button class="btn sec" style="max-width:280px" onclick="location.reload()">Обновить</button></div>`;
+    APP.innerHTML = `<div class="stub"><div class="duck">${duckArt("base", 1)}</div><p>${esc(e.message)}</p><button class="btn sec" style="max-width:280px" onclick="location.reload()">Обновить</button></div>`;
   }
 })();
 </script>
