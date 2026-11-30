@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<!-- Трекер тренировок (мини-приложение бота). v1.0 (29.11.2026) по макету «Трекер макет v1.0» -->
+<!-- Трекер тренировок (мини-приложение бота). v1.0 (29.11.2026) по макету «Трекер макет v1.0».
+ v1.1 (30.11.2026, по разбору Lyfta): разминка/дроп/отказ, запас повторов, суперсеты, как делать и замены, видео, уровень силы,
+ готовые программы, челлендж месяца и таблица, позвать друга, подходы без связи копятся на телефоне, «Закончить» с подтверждением. -->
 <title>Тренировки</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;600;700&display=swap">
@@ -51,7 +53,12 @@ input{width:100%;background:var(--card);border:1px solid var(--line);border-radi
 svg{width:100%;height:auto;background:var(--card);border-radius:14px}
 ul{margin:0;padding-left:20px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:6px}
 
-.bar{padding:14px 0;position:sticky;top:0;background:var(--app);z-index:2}.scr{padding:12px 0}.err{background:#3a1d18;border-radius:12px;padding:10px 14px;font-size:14px}button:disabled{opacity:.5}</style>
+.bar{padding:14px 0;position:sticky;top:0;background:var(--app);z-index:2}.scr{padding:12px 0}.err{background:#3a1d18;border-radius:12px;padding:10px 14px;font-size:14px}button:disabled{opacity:.5}
+.bar2{height:8px;border-radius:99px;background:var(--card2);overflow:hidden}.bar2 i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.box b{font-weight:700}.lnk{background:none;border:0;color:var(--fire);font-weight:700;padding:0;font-size:13px}
+.tag{font-size:11.5px;color:var(--gold);margin-left:6px}.mine{color:var(--gold)}
+.chips .mut{align-self:center;margin-right:2px}code{font-size:12.5px;overflow-wrap:anywhere;user-select:all}</style>
 </head>
 <body>
 <main class="wrap"><div class="phone" id="app"></div></main>
@@ -60,10 +67,15 @@ const API="https://pfdiblftrpeqjabuppcw.supabase.co/functions/v1/app";
 const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand(); try{tg?.setHeaderColor("#110f0d");tg?.setBackgroundColor("#110f0d")}catch{}
 const A=document.getElementById("app");
 const mock=new URLSearchParams(location.search).get("mock");
-let D=null,S={view:"home",group:"Все",q:"",cur:null,w:0,r:0,rest:0,plan:[],busy:false,err:"",back:"home"},timer=null,restUntil=0;
+let D=null,S={view:"home",group:"Все",q:"",cur:null,w:0,r:0,rest:0,plan:[],busy:false,err:"",back:"home",kind:"work",rir:null,ss:{},sspick:false,confirm:false,friend:null,progs:false,note:""},timer=null,restUntil=0;
+const KINDS=[["work","Рабочий"],["warm","Разминка"],["drop","Дроп-сет"],["fail","До отказа"]];
+const MARK={warm:"разминка",drop:"дроп",fail:"до отказа"};
+const HOME_EQ=["body","band","dumbbell","kettlebell"];
+// Подходы без связи: копятся на телефоне и уходят, когда сеть вернётся
+const QK="gym_queue";const qGet=()=>{try{return JSON.parse(localStorage.getItem(QK)||"[]")}catch{return[]}};const qSet=a=>{try{localStorage.setItem(QK,JSON.stringify(a))}catch{}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const n=v=>String(+(+v).toFixed(2)).replace(".",",");
-const fmt=s=>s.map(x=>(x[0]>0?n(x[0])+"×":"")+x[1]).join(", ");
+const fmt=s=>{const w=s.filter(x=>x[2]==="warm").length,r=s.filter(x=>x[2]!=="warm").map(x=>(x[0]>0?n(x[0])+"×":"")+x[1]).join(", ");return (w?"разминка "+w+(r?" · ":""):"")+r};
 const ex=id=>D.exercises.find(e=>e.id===id);
 const done=id=>D.workout.find(w=>w.id===id)?.sets??[];
 const best=s=>s.length?Math.max(...s.map(x=>x[0])):0;
@@ -75,7 +87,9 @@ async function api(body){
   if(!r.ok) throw new Error("Сервер не ответил. Попробуй ещё раз.");
   return r.json();
 }
-async function load(){ D=mock?await (await fetch(mock)).json():await api(); }
+async function load(){ D=mock?await (await fetch(mock)).json():await api(); applyQueue(); }
+function applyQueue(){ for(const b of qGet()){ if(b.date!==D.today)continue; let w=D.workout.find(x=>x.id===b.exercise_id); if(!w)D.workout.push(w={id:b.exercise_id,sets:[]}); w.sets.push([b.weight_kg,b.reps,b.kind,b.rir]); } }
+async function flush(){ const q=qGet(); if(!q.length||mock)return; const left=[]; for(const b of q){ try{await api(b)}catch{left.push(b)} } qSet(left); if(left.length<q.length){await load();render()} }
 function workoutIds(){ return [...new Set([...D.workout.map(w=>w.id),...S.plan])].filter(id=>ex(id)); }
 function open(id){ const e=ex(id),s=done(id),last=s.at(-1)??e.last[0]??[20,e.rep_max||10]; S.cur=id;S.w=+last[0];S.r=+last[1];S.view="ex"; }
 const mmss=()=>Math.floor(S.rest/60)+":"+String(S.rest%60).padStart(2,"0");
@@ -90,15 +104,26 @@ function render(){
     const prog=D.exercises.filter(e=>e.history.length>1&&e.history.at(-1).best>0).slice(0,5);
     h=bar("Тренировки")+`<div class="scr">${err()}
 <button class="big" data-go="${ids.length?"work":"pick"}">${ids.length?"Продолжить тренировку":"Начать тренировку"}</button>
+${D.current&&!ids.length&&D.current.next.ids.length?`<button class="sec" data-act="prog">▶ По программе: ${esc(D.current.next.name)} · ${esc(D.current.title)}</button>`:""}
 ${prevS&&!ids.length?`<button class="sec" data-act="repeat">Повторить прошлую: ${esc(day(prevS.date))}</button>`:""}
+${qGet().length?`<div class="prev">Без связи сохранено подходов: ${qGet().length}. Отправлю, когда появится интернет.</div>`:""}
+${challenges()}
+<button class="sec" data-act="weekcard" ${S.busy?"disabled":""}>📸 Итог недели картинкой для сторис</button>${S.note?`<div class="prev">${esc(S.note)}</div>`:""}
+${levels()}
+<h3>Готовые программы</h3>
+${D.current?`<div class="box"><b>${esc(D.current.title)}</b><span class="mut">Тренировок по программе: ${D.current.done}. Следующая: ${esc(D.current.next.name)}.</span><span><button class="lnk" data-go2="progs">Сменить</button> · <button class="lnk" data-prog="">Выйти из программы</button></span></div>`:""}
+${!D.current||S.progs?(D.programs||[]).map(p=>`<button class="row" data-prog="${p.id}"><span>${esc(p.title)}${D.current?.id===p.id?'<span class="tag">сейчас</span>':""}<small>${esc(p.who)} ${p.days.map(d=>esc(d.name)+": "+d.ids.length+" упр.").join(" · ")}</small></span><i>›</i></button>`).join(""):""}
+<h3>Друзья</h3>
+${friend()}
+<p class="mut">Переезжаешь из Lyfta, Hevy или Strong? Выгрузи историю в CSV и пришли файл боту в чат, перенесу подходы.</p>
 <h3>Прошлые тренировки</h3>
 ${D.sessions.length?D.sessions.map(s=>`<div class="row"><span>${esc(day(s.date))}<small>${s.ids.map(i=>ex(i)?.name).filter(Boolean).slice(0,3).map(esc).join(", ")}${s.ids.length>3?" и ещё "+(s.ids.length-3):""} · подходов ${s.sets}</small></span></div>`).join(""):'<p class="mut">Пока пусто. После первой тренировки здесь будет история.</p>'}
 ${prog.length?"<h3>Прогресс по упражнению</h3>"+prog.map(e=>{const d=e.history.at(-1).best-e.history[0].best;return `<button class="row" data-hist="${e.id}"><span>${esc(e.name)}<small>лучший вес ${n(e.history.at(-1).best)} кг${d?` · ${d>0?"+":""}${n(d)} кг с ${esc(day(e.history[0].date))}`:""}</small></span><i>›</i></button>`}).join(""):""}</div>`;
   }
   if(S.view==="pick"){
     const q=S.q.trim().toLowerCase().replace(/ё/g,"е");
-    const groups=["Все","Грудь","Спина","Ноги","Плечи","Руки","Пресс",...(D.exercises.some(e=>e.group==="Свои")?["Свои"]:[])];
-    const list=D.exercises.filter(e=>(S.group==="Все"||e.group===S.group)&&e.name.toLowerCase().replace(/ё/g,"е").includes(q));
+    const groups=["Все","Без зала","Грудь","Спина","Ноги","Плечи","Руки","Пресс",...(D.exercises.some(e=>e.group==="Свои")?["Свои"]:[])];
+    const list=D.exercises.filter(e=>inGroup(e)&&e.name.toLowerCase().replace(/ё/g,"е").includes(q));
     h=bar("Выбери упражнение",ids.length?"work":"home")+`<div class="scr">${err()}
 <input id="q" placeholder="Поиск: жим, тяга…" value="${esc(S.q)}" aria-label="Поиск упражнения" autocomplete="off">
 <div class="chips">${groups.map(g=>`<button data-grp="${g}" aria-pressed="${S.group===g}">${g}</button>`).join("")}</div>
@@ -107,14 +132,26 @@ ${prog.length?"<h3>Прогресс по упражнению</h3>"+prog.map(e=>
   if(S.view==="ex"){
     const e=ex(S.cur),sets=done(S.cur),top=best(e.last);
     const ready=e.last.length&&e.last.every(s=>s[1]>=e.rep_max);
+    const partner=S.ss[S.cur]&&ex(S.ss[S.cur]);
+    const wu=S.w>=20&&!sets.length?[[Math.round(S.w*.5/2.5)*2.5,10],[Math.round(S.w*.7/2.5)*2.5,5]].filter(x=>x[0]>0):[];
+    const lv=(D.levels||[]).find(l=>l.exercise===e.name);
+    const alts=(e.alts||[]).map(ex).filter(Boolean);
     h=bar(esc(e.name),ids.length?"work":"pick")+`<div class="scr">${err()}
 <div class="prev">${e.last.length?`Прошлый раз (${esc(day(e.last_date))}): <b>${fmt(e.last)}</b><br><span class="mut">${ready&&top>0?`Все подходы добиты — попробуй ${n(top+e.step)} кг`:`Цель: ${e.rep_max} повторов в каждом подходе, потом прибавить вес`}</span>`:"Это упражнение делаешь впервые. Возьми вес, с которым остаётся запас 2–3 повтора."}</div>
-<div class="st"><div class="step"><label for="w">Вес, кг</label><div><button data-d="w-" aria-label="Меньше вес">−</button><span>${n(S.w)}</span><button data-d="w+" aria-label="Больше вес">+</button></div></div>
-<div class="step"><label for="r">Повторы</label><div><button data-d="r-" aria-label="Меньше повторов">−</button><span>${S.r}</span><button data-d="r+" aria-label="Больше повторов">+</button></div></div></div>
-<button class="big" data-act="set" ${S.busy?"disabled":""}>✓ Подход ${sets.length+1}</button>
+${lv?`<div class="prev">💪 <b>${esc(lv.level)}</b>: сильнее ${lv.pct}% тех, кто ходит в зал${lv.next_kg?`<br><span class="mut">До уровня «${esc(lv.next_level)}» нужен максимум ${n(lv.next_kg)} кг, сейчас ${n(lv.e1rm)}</span>`:""}</div>`:""}
+${partner?`<div class="prev">🔗 Суперсет с «${esc(partner.name)}»: после подхода сразу туда, отдых после пары. <button class="lnk" data-act="unss">Разорвать</button></div>`:""}
+<div class="st"><div class="step"><label>Вес, кг</label><div><button data-d="w-" aria-label="Меньше вес">−</button><span>${n(S.w)}</span><button data-d="w+" aria-label="Больше вес">+</button></div></div>
+<div class="step"><label>Повторы</label><div><button data-d="r-" aria-label="Меньше повторов">−</button><span>${S.r}</span><button data-d="r+" aria-label="Больше повторов">+</button></div></div></div>
+<div class="chips" role="group" aria-label="Тип подхода">${KINDS.map(([k,t])=>`<button data-kind="${k}" aria-pressed="${S.kind===k}">${t}</button>`).join("")}</div>
+<div class="chips" role="group" aria-label="Сколько повторов осталось в запасе"><span class="mut">В запасе повторов:</span>${["0","1","2","3"].map(v=>`<button data-rir="${v}" aria-pressed="${String(S.rir)===v}">${v==="3"?"3+":v}</button>`).join("")}</div>
+<button class="big" data-act="set" ${S.busy?"disabled":""}>✓ ${S.kind==="warm"?"Разминка":S.kind==="drop"?"Дроп-сет":S.kind==="fail"?"До отказа":"Подход"} ${sets.length+1}</button>
 ${S.rest>0?`<div class="rest"><span class="t" id="rt">${mmss()}</span><span>отдых</span><button data-act="more">+30 с</button><button data-act="skip">Пропустить</button></div>`:""}
-${sets.map((s,k)=>`<div class="set"><span>${k+1}. ${s[0]>0?n(s[0])+" кг × ":""}${s[1]}${s[0]>0?"":" раз"}</span>${e.history.length&&s[0]>Math.max(0,...e.history.filter(h=>h.date<D.today).map(h=>h.best))&&e.history.some(h=>h.date<D.today)?"<em>рекорд веса</em>":""}</div>`).join("")}
+${wu.length?`<button class="sec" data-act="warmup" ${S.busy?"disabled":""}>+ Разминка перед рабочими: ${wu.map(x=>n(x[0])+"×"+x[1]).join(", ")}</button>`:""}
+${sets.map((s,k)=>`<div class="set"><span>${k+1}. ${s[0]>0?n(s[0])+" кг × ":""}${s[1]}${s[0]>0?"":" раз"}${MARK[s[2]]?` <span class="mut">· ${MARK[s[2]]}</span>`:""}${s[3]!=null&&s[2]!=="fail"?` <span class="mut">· запас ${s[3]}</span>`:""}</span>${s[2]!=="warm"&&e.history.length&&s[0]>Math.max(0,...e.history.map(h=>h.best))?"<em>рекорд веса</em>":""}</div>`).join("")}
 ${sets.length?`<button class="sec" data-act="undo" ${S.busy?"disabled":""}>Отменить последний</button><button class="sec" data-go="pick">Следующее упражнение ›</button>`:""}
+${!partner&&ids.length>1?`<button class="sec" data-act="sspick">🔗 Суперсет с другим упражнением</button>`:""}
+${S.sspick?ids.filter(i=>i!==S.cur).map(i=>`<button class="row" data-ss="${i}"><span>${esc(ex(i).name)}</span><i>🔗</i></button>`).join(""):""}
+${e.how||e.video||alts.length?`<h3>Как делать</h3>${e.how?`<div class="prev">${esc(e.how)}</div>`:""}${e.video?`<button class="sec" data-video="${e.id}">▶ Видео техники</button>`:""}${alts.length?`<div class="chips"><span class="mut">Занято или нет снаряда:</span>${alts.map(a=>`<button data-ex="${a.id}">${esc(a.name)}</button>`).join("")}</div>`:""}`:""}
 <button class="sec" data-hist="${e.id}">История и график</button></div>`;
   }
   if(S.view==="work"){
@@ -122,7 +159,7 @@ ${sets.length?`<button class="sec" data-act="undo" ${S.busy?"disabled":""}>От�
     h=bar("Тренировка сегодня","home")+`<div class="scr">${err()}
 ${ids.map(id=>`<button class="row" data-ex="${id}"><span>${esc(ex(id).name)}<small>${done(id).length?fmt(done(id)):ex(id).last.length?"прошлый раз "+fmt(ex(id).last):"ещё нет подходов"}</small></span><i>›</i></button>`).join("")}
 <button class="sec" data-go="pick">+ Упражнение</button>
-<button class="big" data-act="finish" ${total&&!S.busy?"":"disabled"}>Закончить</button></div>`;
+<button class="big" data-act="finish" ${total&&!S.busy?"":"disabled"}>${S.confirm?"Точно закончить? Нажми ещё раз":"Закончить"}</button></div>`;
   }
   if(S.view==="done"){
     const w=D.workout.filter(x=>x.sets.length),sets=w.reduce((a,x)=>a+x.sets.length,0),ton=w.reduce((a,x)=>a+x.sets.reduce((b,s)=>b+s[0]*s[1],0),0);
@@ -139,7 +176,24 @@ ${w.map(x=>`<div class="row"><span>${esc(ex(x.id).name)}<small>${fmt(x.sets)}</s
 ${H.slice().reverse().map(x=>`<div class="row"><span>${esc(day(x.date))}<small>${fmt(x.sets)}</small></span></div>`).join("")}</div>`;
   }
   A.innerHTML=h;
-  const q=document.getElementById("q"); if(q) q.oninput=()=>{S.q=q.value;const t=S.q.trim().toLowerCase().replace(/ё/g,"е");document.getElementById("list").innerHTML=rows(D.exercises.filter(e=>(S.group==="Все"||e.group===S.group)&&e.name.toLowerCase().replace(/ё/g,"е").includes(t)),t)};
+  const q=document.getElementById("q"); if(q) q.oninput=()=>{S.q=q.value;const t=S.q.trim().toLowerCase().replace(/ё/g,"е");document.getElementById("list").innerHTML=rows(D.exercises.filter(e=>inGroup(e)&&e.name.toLowerCase().replace(/ё/g,"е").includes(t)),t)};
+}
+const inGroup=e=>S.group==="Все"||(S.group==="Без зала"?HOME_EQ.includes(e.equip):e.group===S.group);
+function challenges(){
+  const cs=(D.challenges||[]).filter(c=>c.current);if(!cs.length)return"";
+  const b=D.board||{on:false,rows:[]};
+  return `<h3>Челлендж месяца</h3>${cs.map(c=>`<div class="box"><b>${c.emoji} ${esc(c.title)}${c.done?'<span class="tag">бейдж твой</span>':""}</b><span class="mut">${esc(c.desc)} · ${c.value} из ${c.need}${c.done?"":` · осталось дней: ${c.left_days}`}</span><div class="bar2"><i style="width:${Math.round(c.value/c.need*100)}%"></i></div></div>`).join("")}
+<div class="box"><b>Таблица участников</b>${b.on?(b.rows.length?b.rows.map((r,i)=>`<span class="${r.me?"mine":""}">${i+1}. ${esc(r.name)} — ${cs.map(c=>c.emoji+" "+(r.vals[c.id]??0)).join("  ")}</span>`).join(""):'<span class="mut">Пока ты один в таблице.</span>'):'<span class="mut">Видны только имя и число дней. Включи, чтобы соревноваться с другими.</span>'}
+<span><button class="lnk" data-act="board">${b.on?"Убрать меня из таблицы":"Показывать меня в таблице"}</button></span></div>`;
+}
+function levels(){
+  const L=D.levels||[];if(!L.length)return D.bw?"":"";
+  return `<h3>Насколько ты сильный</h3>${L.map(l=>`<div class="row"><span>${esc(l.exercise)} · ${esc(l.level)}<small>сильнее ${l.pct}% тех, кто ходит в зал · максимум ≈ ${n(l.e1rm)} кг${l.next_kg?` · до «${esc(l.next_level)}» ${n(l.next_kg)} кг`:""}</small></span></div>`).join("")}<p class="mut">По открытым таблицам силы для твоего веса и пола. Максимум считаю по лучшему подходу.</p>`;
+}
+function friend(){
+  const f=S.friend;
+  return `<div class="box"><b>🦆 Позвать друга</b><span class="mut">Личная ссылка на 3 человек. Зашёл друг — ачивка «Стая», трое — «Вожак стаи».${D.friends?` Уже зашли: ${D.friends}.`:""}</span>
+${f?`<code>${esc(f.link)}</code><button class="sec" data-act="share">Отправить другу в Телеграм</button>`:`<button class="sec" data-act="friend" ${S.busy?"disabled":""}>Получить ссылку</button>`}</div>`;
 }
 function rows(list,q){
   return list.map(e=>`<button class="row" data-ex="${e.id}"><span>${esc(e.name)}<small>${e.group}${e.last.length?" · прошлый раз "+fmt(e.last):""}</small></span><i>+</i></button>`).join("")
@@ -148,26 +202,44 @@ function rows(list,q){
 async function send(body){
   S.busy=true;S.err="";render();
   try{const r=await api(body); if(!r.ok)throw new Error(r.error||"Не получилось"); await load(); return r}
-  catch(e){S.err=e.message+" Подход мог не записаться — проверь список.";return null}
+  catch(e){
+    if(e instanceof TypeError&&body.action==="log_set"){qSet([...qGet(),body]);let w=D.workout.find(x=>x.id===body.exercise_id);if(!w)D.workout.push(w={id:body.exercise_id,sets:[]});w.sets.push([body.weight_kg,body.reps,body.kind,body.rir]);S.err="Нет связи. Подход сохранён на телефоне, отправлю сам.";return {ok:true,offline:true}}
+    S.err=e.message+(body.action==="log_set"?" Подход мог не записаться — проверь список.":"");return null}
   finally{S.busy=false}
 }
 A.addEventListener("click",async ev=>{const b=ev.target.closest("button");if(!b||!D||S.busy)return;const d=b.dataset;S.err="";
   if(d.go){S.view=d.go;window.scrollTo(0,0)}
   else if(d.grp){S.group=d.grp}
+  else if(d.kind){S.kind=d.kind}
+  else if(d.rir!==undefined){S.rir=String(S.rir)===d.rir?null:+d.rir}
+  else if(d.ss){const o=+d.ss;S.ss[S.cur]=o;S.ss[o]=S.cur;S.sspick=false}
+  else if(d.video){const e=ex(+d.video);if(e?.video){tg?.openLink?tg.openLink(e.video):window.open(e.video,"_blank")}}
+  else if(d.go2==="progs"){S.progs=!S.progs}
+  else if(d.prog!==undefined){if(await send({action:"set_program",id:d.prog||null})){S.progs=false}}
   else if(d.ex){const id=+d.ex;if(!S.plan.includes(id))S.plan.push(id);open(id);window.scrollTo(0,0)}
   else if(d.hist){S.back=S.view==="ex"?"ex":"home";S.cur=+d.hist;S.view="hist";window.scrollTo(0,0)}
   else if(d.d){const e=ex(S.cur),s=S.w>=20?2.5:1;if(d.d==="w+")S.w+=s;if(d.d==="w-")S.w=Math.max(0,S.w-s);if(d.d==="r+")S.r++;if(d.d==="r-")S.r=Math.max(1,S.r-1)}
-  else if(d.act==="set"){if(await send({action:"log_set",exercise_id:S.cur,weight_kg:S.w,reps:S.r})){tg?.HapticFeedback?.impactOccurred("medium");rest(120)}}
+  else if(d.act==="set"){const cur=S.cur;if(await send({action:"log_set",exercise_id:cur,weight_kg:S.w,reps:S.r,kind:S.kind,rir:S.rir,superset:S.ss[cur]||null,date:D.today})){tg?.HapticFeedback?.impactOccurred("medium");
+    const p=S.ss[cur];if(p&&ex(p)){const a=done(cur).length,b=done(p).length;if(b>=a)rest(S.kind==="warm"?60:120);open(p);window.scrollTo(0,0)}else if(S.kind!=="drop")rest(S.kind==="warm"?60:120);if(S.kind==="drop"||S.kind==="fail")S.kind="work"}}
+  else if(d.act==="warmup"){const e=ex(S.cur);for(const [w,r] of [[Math.round(S.w*.5/2.5)*2.5,10],[Math.round(S.w*.7/2.5)*2.5,5]].filter(x=>x[0]>0)){if(!await send({action:"log_set",exercise_id:S.cur,weight_kg:w,reps:r,kind:"warm",date:D.today}))break}rest(60)}
+  else if(d.act==="unss"){const o=S.ss[S.cur];delete S.ss[S.cur];delete S.ss[o]}
+  else if(d.act==="sspick"){S.sspick=!S.sspick}
+  else if(d.act==="prog"){S.plan=D.current.next.ids.slice();S.view="work"}
+  else if(d.act==="board"){await send({action:"board",on:!D.board?.on})}
+  else if(d.act==="weekcard"){if(await send({action:"week_card"}))S.note="Картинка уже в чате с ботом. Сохрани её и выложи в сторис."}
+  else if(d.act==="friend"){const r=await send({action:"friend_link"});if(r)S.friend=r}
+  else if(d.act==="share"){const u="https://t.me/share/url?url="+encodeURIComponent(S.friend.link)+"&text="+encodeURIComponent("Попробуй Ugly Duck: тренер в Телеграме, считает еду по фото. Вот моя ссылка, по ней пустят в бету 🦆");tg?.openTelegramLink?tg.openTelegramLink(u):window.open(u,"_blank")}
   else if(d.act==="undo"){await send({action:"undo_set",exercise_id:S.cur})}
   else if(d.act==="more"){restUntil+=30000;tick()}
   else if(d.act==="skip"){clearInterval(timer);S.rest=0}
   else if(d.act==="own"){const name=S.q.trim(),r=await send({action:"add_exercise",name});if(r&&ex(r.id)){S.q="";S.plan.push(r.id);open(r.id)}}
   else if(d.act==="repeat"){S.plan=D.sessions[0].ids.slice();S.view="work"}
-  else if(d.act==="finish"){if(await send({action:"finish"})){clearInterval(timer);S.rest=0;S.plan=[];S.view="done"}}
+  else if(d.act==="finish"){if(!S.confirm){S.confirm=true;setTimeout(()=>{S.confirm=false;render()},4000)}else{S.confirm=false;if(await send({action:"finish"})){clearInterval(timer);S.rest=0;S.plan=[];S.ss={};S.view="done"}}}
   else if(d.act==="close"){tg?.close()}
   render()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.rest>0)tick()});
-render(); load().then(render).catch(e=>{S.err=e.message;render()});
+window.addEventListener("online",()=>flush());
+render(); load().then(()=>{render();flush()}).catch(e=>{S.err=e.message;render()});
 </script>
 </body>
 </html>
