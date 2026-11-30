@@ -256,7 +256,7 @@ function render(d) {
       <div class="sub">Тренд веса <b class="num" style="color:var(--text)">${n1(d.trend_now)} кг</b> · сброшено <b class="num" style="color:var(--good)">${n1(d.lost)} кг</b></div>
       <div class="stage-name">${esc(st.name)}</div>
       <div class="xp" role="img" aria-label="До следующей формы ${Math.round(st.progress * 100)}%"><i style="width:${Math.max(3, st.progress * 100)}%"></i></div>
-      <div class="xp-row">${st.n < 6 ? `<span>до «${esc(nextName)}» ещё <b class="num" style="color:var(--text)">${n1(st.to_next)} кг</b></span><span>при ${n1(st.next_at)} кг</span>` : `<span>Цель взята. Ты машина 🏆</span>`}</div>
+      <div class="xp-row">${st.n < 6 ? (st.by === "streak" ? `<span>до «${esc(nextName)}» ещё <b class="num" style="color:var(--text)">${st.to_next} ${plural(st.to_next, "день", "дня", "дней")}</b> с записями подряд</span><span>серия ${st.next_at - st.to_next}</span>` : `<span>до «${esc(nextName)}» ещё <b class="num" style="color:var(--text)">${n1(st.to_next)} кг</b></span><span>при ${n1(st.next_at)} кг</span>`) : `<span>Цель взята. Ты машина 🏆</span>`}</div>
       <div class="stages">${STAGES.map((nm, i) => `<button class="${i + 1 > st.n ? "locked" : ""} ${i + 1 === st.n ? "cur" : ""}" data-stage="${i + 1}" aria-label="Форма ${i + 1}: ${nm}"><img src="${heroSrc(i + 1)}" alt="" loading="lazy"><span>${i + 1}</span></button>`).join("")}</div>
     </div>
   </div>
