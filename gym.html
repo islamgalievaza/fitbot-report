@@ -102,7 +102,7 @@ function render(){
   let h="",ids=workoutIds(),prevS=D.sessions[0];
   if(S.view==="home"){
     const prog=D.exercises.filter(e=>e.history.length>1&&e.history.at(-1).best>0).slice(0,5);
-    h=bar("Тренировки")+`<div class="scr">${err()}
+    h=`<div class="bar"><button class="back" data-act="toreport">‹ Отчёт</button><b>Тренировки</b></div>`+`<div class="scr">${err()}
 <button class="big" data-go="${ids.length?"work":"pick"}">${ids.length?"Продолжить тренировку":"Начать тренировку"}</button>
 ${D.current&&!ids.length&&D.current.next.ids.length?`<button class="sec" data-act="prog">▶ По программе: ${esc(D.current.next.name)} · ${esc(D.current.title)}</button>`:""}
 ${prevS&&!ids.length?`<button class="sec" data-act="repeat">Повторить прошлую: ${esc(day(prevS.date))}</button>`:""}
@@ -236,6 +236,7 @@ A.addEventListener("click",async ev=>{const b=ev.target.closest("button");if(!b|
   else if(d.act==="repeat"){S.plan=D.sessions[0].ids.slice();S.view="work"}
   else if(d.act==="finish"){if(!S.confirm){S.confirm=true;setTimeout(()=>{S.confirm=false;render()},4000)}else{S.confirm=false;if(await send({action:"finish"})){clearInterval(timer);S.rest=0;S.plan=[];S.ss={};S.view="done"}}}
   else if(d.act==="close"){tg?.close()}
+  else if(d.act==="toreport"){location.href="index.html"+location.search+location.hash}
   render()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.rest>0)tick()});
 window.addEventListener("online",()=>flush());
