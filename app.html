@@ -1164,6 +1164,43 @@ let EXM = {};
 const exM = (e) => (e && EXM[norm(e.name)]) || null;
 const exThumb = (e, gif = false) => { const m = exM(e); return m ? `<img class="exth" loading="lazy" src="ex/${m.m}.${gif ? "gif" : "jpg"}" alt="">` : ""; };
 function loadExMedia() { fetch("ex/ru.json?v=1").then((r) => r.ok ? r.json() : {}).then((j) => { EXM = j || {}; render(); }).catch(() => {}); }
+// ---------- v2.14: узбекский язык (01.12.2026) ----------
+// Ссылка из бота приходит с &l=uz. Текст на экране переводим по словарю i18n/uz.json (готовый) + чего нет — спрашиваем сервер (action i18n)
+// и храним на телефоне. Числа заменяем метками ⟦a⟧, ⟦b⟧ — «3 подхода» и «5 подходов» переводятся один раз. Менять вместе с _shared/i18n.ts.
+const LANG = QS.get("l") === "uz" ? "uz" : "ru";
+let UZ = {}; const UZMISS = new Set(); let uzT = null, uzRaf = 0;
+window.__uzMiss = new Set(); // для сборки словаря в демо
+const uzNorm = (s) => { const nums = []; const k = s.replace(/\d+(?:[.,]\d+)*/g, (m) => { nums.push(m); return `⟦${String.fromCharCode(97 + nums.length - 1)}⟧`; }); return { k, nums }; };
+const uzDe = (t, nums) => t.replace(/⟦([a-z])⟧/g, (_, c) => nums[c.charCodeAt(0) - 97] ?? "");
+function trS(s) {
+  if (LANG !== "uz" || !s || !/[а-яё]/i.test(s)) return s;
+  const core = s.trim(), lead = s.slice(0, s.indexOf(core)), tail = s.slice(s.indexOf(core) + core.length);
+  const { k, nums } = uzNorm(core), v = UZ[k];
+  if (v == null) { UZMISS.add(k); window.__uzMiss.add(k); uzFlush(); return s; }
+  return lead + uzDe(v, nums) + tail;
+}
+function uzWalk(root) {
+  if (LANG !== "uz" || !root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName || "") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  for (let n = w.nextNode(); n; n = w.nextNode()) { const t = trS(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
+  for (const el of root.querySelectorAll?.("[placeholder],[aria-label],[title],[alt]") || []) for (const a of ["placeholder", "aria-label", "title", "alt"]) { const v = el.getAttribute(a); if (v && /[а-яё]/i.test(v)) { const t = trS(v); if (t !== v) el.setAttribute(a, t); } }
+}
+function uzFlush() {
+  clearTimeout(uzT);
+  uzT = setTimeout(async () => {
+    const list = [...UZMISS].slice(0, 120); list.forEach((k) => UZMISS.delete(k));
+    if (!list.length || MOCK) return;
+    try { const r = await post({ action: "i18n", texts: list }); if (r?.map) { for (const [k, v] of Object.entries(r.map)) if (v && !/[а-яё]{3,}/i.test(v)) UZ[k] = v; ls.set("ud_uz", UZ); uzWalk(document.body); } } catch {}
+  }, 500);
+}
+async function uzInit() {
+  if (LANG !== "uz") return;
+  document.documentElement.lang = "uz";
+  UZ = ls.get("ud_uz", {}) || {};
+  try { const r = await fetch("i18n/uz.json?v=1"); if (r.ok) UZ = { ...(await r.json()), ...UZ }; } catch {}
+  uzWalk(document.body);
+  new MutationObserver(() => { cancelAnimationFrame(uzRaf); uzRaf = requestAnimationFrame(() => uzWalk(document.body)); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+}
 const active = () => ids().length > 0 && !finishedToday();
 function startedAt() { const s = G.started_at ? Date.parse(G.started_at) : null; return S.start && (!s || S.start < s) ? S.start : s; }
 const fmtSet = (s) => (s[0] > 0 ? nw(s[0]) + "×" : "") + s[1];
@@ -2412,7 +2449,7 @@ function stub() {
   try {
     [R, G] = await Promise.all([get(), get("gym")]);
     G.workout ||= []; G.exercises ||= []; R.hero = [];
-    loadPlan(); loadExMedia();
+    loadPlan(); loadExMedia(); uzInit();
     const dp = G.day_plan;   // план дня с сервера важнее телефона; телефон — запасной вариант без связи
     if (dp && dp.date === G.today) { S.plan = (dp.ids || []).filter((id) => ex(id)); S.ss = Object.fromEntries(Object.entries(dp.ss || {}).map(([k, v]) => [k, +v])); if (dp.started_at) S.start = Date.parse(dp.started_at); }
     planSent = JSON.stringify(planBody());
