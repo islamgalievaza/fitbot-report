@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <!--
+  v2.9 (01.12.2026): постер (вариант «В»): утёнок с предметом крупно по центру, объём и плашка «это как …» под ним; лестница «Уровень тренировки» Утёнок → Бегемот → Носорог → Слон → Автобус → КамАЗ → Самолёт → Кит с подсказкой «примерно N подходов».
+  v2.8 (01.12.2026): наверху экрана «Тренировка» — то же, что на карточке для сторис (утка поднимает предмет, «это как N Нексий», лестница «ты здесь»); кнопка «Поделиться результатом в Stories», стикер убран.
   v2.7 (01.12.2026): экран «Тренировка» после тренировки — итог как раньше, сразу кнопки в сторис, ниже что сделано (упражнения, подходы, лучший подход) и кнопка «Завтра · Ноги + бицепс» — по тапу раскрывается план; без тренировки сегодня — тоже показываем ближайшую.
   v2.6 (01.12.2026, пробник): в покое утёнок — видео-петля с прозрачным фоном (duck/idle.mov для iPhone, idle.webm для Android): дышит, моргает, косится; на тап и прогулку — картинки.
   v2.5 (01.12.2026): утёнок-NPC — сам ходит по карточке вразвалку, разворачивается, садится, чешет голову, моргает; на тап останавливается и поворачивается к человеку.
@@ -208,6 +210,36 @@ body.notabs .tabbar{display:none}
 .dduck.face-l>img{scale:-1 1}
 .dduck.walking>img{animation:dwaddle .42s ease-in-out infinite}
 @keyframes dwaddle{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-6px)}}
+/* v2.9 постер */
+.shero .top2{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.shero .side{text-align:right;color:var(--muted);font-size:12px;line-height:1.45;flex:none}
+.shero .side b{color:#ff9f0a;font-weight:700}
+.shero .big{display:block;width:min(320px,88%);aspect-ratio:1;margin:-14px auto -40px;filter:drop-shadow(0 10px 26px rgba(232,103,63,.42))}
+.shero .vol2{text-align:center;font:800 52px/1 var(--d);background:linear-gradient(90deg,#fff,#ffd9c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shero .vol2 i{font-style:normal;font-size:22px;margin-left:4px;color:var(--text);-webkit-text-fill-color:var(--text)}
+.shero .pill{align-self:center;background:#e8673f;color:#fff;border-radius:999px;padding:8px 16px;font:800 17px var(--d);margin-top:-2px}
+.shero .rec{text-align:center;color:#ffd60a;font-weight:700;font-size:13px}
+.wlad-t{text-align:center;font:800 11px var(--d);letter-spacing:1.6px;color:var(--muted);margin:6px 0 2px}
+/* v2.8: герой как на карточке для сторис */
+.shero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 85% 25%,#3a2a24,#121214 60%,#0b0b0c);border-radius:26px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.shero .kick{font:800 12px var(--d);letter-spacing:1.5px;color:#ffd60a;text-transform:uppercase}
+.shero h2{margin:2px 0 0;font:800 24px/1.1 var(--d)}.shero .meta{color:var(--muted);font-size:13px;margin-top:3px}
+.shero .hrow{display:flex;align-items:flex-end;gap:4px;min-height:200px}.shero .hl{flex:1;min-width:0;padding-bottom:6px}
+.shero .hl small{display:block;font:800 11px var(--d);letter-spacing:1.5px;color:var(--muted)}
+.shero .vol{font:800 44px/1 var(--d);margin-top:4px;background:linear-gradient(90deg,#fff,#ffd9c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shero .vol i{font-style:normal;font-size:20px;color:var(--text);-webkit-text-fill-color:var(--text);margin-left:4px}
+.shero .like{margin-top:12px;color:var(--muted);font-weight:700;font-size:13px}.shero .like b{display:block;font:800 38px/1 var(--d);color:#e8673f}
+.shero .like span{display:block;font:800 17px var(--d);color:var(--text);margin-top:2px}
+.shero .hi{width:52%;max-width:220px;aspect-ratio:1;flex:none;margin:-6px -8px 0 0;filter:drop-shadow(0 8px 18px rgba(232,103,63,.35))}
+.wlad{position:relative;padding-top:20px}.wlad .wrow{display:flex;justify-content:space-between;position:relative}
+.wlad .wst{display:flex;flex-direction:column;align-items:center;gap:6px;width:20%;position:relative;z-index:1}
+.wlad .wst img{width:44px;height:44px;object-fit:contain}.wlad .wst.off img{opacity:.3}
+.wlad .wst i{width:10px;height:10px;border-radius:50%;background:#3a3a3c}.wlad .wst.on i{background:#e8673f}
+.wlad .wst small{font-size:11px;color:var(--muted)}.wlad .wst.on small{color:var(--text)}
+.wlad .wln{position:absolute;left:10%;right:10%;top:72px;height:4px;border-radius:2px;background:#2c2c2e}
+.wlad .wln b{display:block;height:100%;border-radius:2px;background:#e8673f}
+.wlad .wpin{position:absolute;top:0;transform:translateX(-50%);font:800 10px var(--d);letter-spacing:1px;color:#ffd60a;white-space:nowrap}
+.wlad .wpin::after{content:"";display:block;margin:2px auto 0;width:0;height:0;border:6px solid transparent;border-top-color:#ffd60a;border-bottom:0}
+.wlad p{margin:10px 0 0;text-align:center;font-weight:700;font-size:14px}
 /* v2.7 экран «Тренировка»: сделано сегодня и что дальше */
 .tdone .thead{display:flex;align-items:center;gap:12px}.tdone .thead .duck{width:72px;height:72px;flex:none}
 .tdone .thead h2{font:800 20px/1.15 var(--d);margin:0}.tdone .thead .sub{margin:2px 0 0}
@@ -1320,6 +1352,45 @@ function vTrainEmpty() {
   ${(G.sessions || []).length ? `<h3 style="margin-top:8px">Прошлые тренировки</h3><div class="hist">${G.sessions.map((x) => `<button class="r" data-a="sessOpen" data-v="${x.date}" style="width:100%;text-align:left"><span>${esc(dayName(x.date))}<small>${x.ids.map((i) => ex(i)?.name).filter(Boolean).slice(0, 3).map(esc).join(", ")}${x.ids.length > 3 ? " и ещё " + (x.ids.length - 3) : ""}</small></span><b class="num">${x.sets} подх. ›</b></button>`).join("")}</div>` : `<div class="empty">После первой тренировки здесь будет история.</div>`}
   <p class="sub">Переезд из Lyfta, Hevy или Strong: пришли боту CSV — подходы перенесутся.</p>`;
 }
+// ---- v2.8: то же, что на карточке для сторис (_shared/session_card.ts: LIKE, volumeThing, ladder) — менять вместе
+const LIKE = [["melon", 8, "арбуз", "арбуза", "арбузов"], ["kazan", 50, "казан плова", "казана плова", "казанов плова"], ["fridge", 80, "холодильник", "холодильника", "холодильников"],
+  ["piano", 400, "рояль", "рояля", "роялей"], ["camel", 600, "верблюд", "верблюда", "верблюдов"], ["damas", 850, "Дамас", "Дамаса", "Дамасов"], ["nexia", 1050, "Нексия", "Нексии", "Нексий"],
+  ["hippo", 1500, "бегемот", "бегемота", "бегемотов"], ["elephant", 5000, "слон", "слона", "слонов"], ["bus", 11000, "автобус", "автобуса", "автобусов"]].map(([k, kg, one, few, many]) => ({ k, kg, one, few, many }));
+function volumeThing(kg, seed = 0) {
+  if (kg < 16) return null;
+  let fit = LIKE.filter((o) => kg / o.kg >= 2 && kg / o.kg <= 9);
+  if (!fit.length) fit = [LIKE.reduce((m, o) => (Math.abs(Math.log(kg / o.kg / 4)) < Math.abs(Math.log(kg / m.kg / 4)) ? o : m))];
+  const o = fit[Math.abs(seed) % fit.length], raw = kg / o.kg, n = raw >= 10 ? Math.round(raw) : Math.round(raw * 10) / 10;
+  return { k: o.k, n, word: Number.isInteger(n) ? plural(n, o.one, o.few, o.many) : o.few };
+}
+const kgT = (kg) => kg >= 1000 ? n1(kg / 1000) + " т" : n0(kg) + " кг";
+// Уровень тренировки — как _shared/session_card.ts LEVELS/levelInfo (менять вместе)
+const LEVELS = [["duck", 0, "Утёнок", "Утёнка"], ["melon", 8, "Арбуз", "Арбуза"], ["kazan", 50, "Казан плова", "Казана плова"], ["fridge", 80, "Холодильник", "Холодильника"],
+  ["piano", 400, "Рояль", "Рояля"], ["camel", 600, "Верблюд", "Верблюда"], ["damas", 850, "Дамас", "Дамаса"], ["nexia", 1050, "Нексия", "Нексии"], ["hippo", 1500, "Бегемот", "Бегемота"], ["rhino", 2300, "Носорог", "Носорога"], ["elephant", 5000, "Слон", "Слона"],
+  ["bus", 11000, "Автобус", "Автобуса"], ["kamaz", 15000, "КамАЗ", "КамАЗа"], ["plane", 40000, "Самолёт", "Самолёта"], ["whale", 150000, "Кит", "Кита"]].map(([k, kg, name, gen]) => ({ k, kg, name, gen }));
+function levelInfo(kg, sets = 0) {
+  let i = 0; LEVELS.forEach((o, k) => { if (kg >= o.kg) i = k; });
+  const cur = LEVELS[i], next = LEVELS[i + 1] || null, left = next ? next.kg - kg : 0, per = sets > 0 ? kg / sets : 0, more = per > 0 && next ? Math.max(1, Math.ceil(left / per)) : 0;
+  const text = next ? `Уровень — ${cur.name}. До «${next.gen}» ещё ${kgT(left)}${more && more <= 40 ? ` — это примерно ${more} ${plural(more, "подход", "подхода", "подходов")}` : ""}` : "Уровень — Кит. Ты легенда";
+  return { i, cur, next, text };
+}
+function ladderHtml(kg, sets) {
+  const L = levelInfo(kg, sets), from = Math.max(0, Math.min(L.i - 1, LEVELS.length - 5)), win = LEVELS.slice(from, from + 5);
+  const frac = L.next ? (kg - L.cur.kg) / (L.next.kg - L.cur.kg) : 0, pos = Math.min(1, (L.i - from + Math.max(0, Math.min(1, frac))) / (win.length - 1));
+  return `<div class="wlad-t">УРОВЕНЬ ТРЕНИРОВКИ</div><div class="wlad"><div class="wpin" style="left:${(10 + pos * 80).toFixed(1)}%">ТЫ ЗДЕСЬ</div><div class="wln"><b style="width:${(pos * 100).toFixed(1)}%"></b></div>
+    <div class="wrow">${win.map((o, k) => `<div class="wst ${from + k <= L.i ? "on" : "off"}"><img src="${o.k === "duck" ? DUCK_ART.happy : `duck/thing_${o.k}.webp?v=1`}" alt="${esc(o.name)}"><i></i><small>${o.kg ? kgT(o.kg) : "старт"}</small></div>`).join("")}</div><p>${esc(L.text)}</p></div>`;
+}
+// Герой экрана после тренировки — один в один с карточкой для сторис
+function shareHero(o) {
+  const t = volumeThing(o.kg, o.no || 0), img = t ? `duck/lift_${t.k}.webp?v=1` : DUCK_ART.strong;
+  return `<section class="shero"><div class="top2"><div><div class="kick">Тренировка${o.no ? " №" + o.no : ""}</div><h2>${esc(o.title || "Тренировка")}</h2></div>
+      <div class="side">${(o.side || []).filter(Boolean).map((x) => /подряд/.test(x) ? `<b>${esc(x)}</b>` : esc(x)).join("<br>")}</div></div>
+    <img class="big" src="${img}" alt="${t ? "Утёнок поднимает: " + esc(t.word) : "Утёнок"}">
+    <div class="vol2 num">${n0(o.kg)}<i>кг</i></div>
+    ${t ? `<div class="pill">это как ${n1(t.n)} ${esc(t.word)}</div>` : ""}
+    ${o.rec ? `<div class="rec">${esc(o.rec)}</div>` : ""}
+    ${o.kg > 0 ? ladderHtml(o.kg, o.sets || 0) : ""}</section>`;
+}
 // Когда ближайшая тренировка: «завтра», «послезавтра», «в чт, 3 декабря»
 function relDay(d) {
   const n = Math.round((Date.parse(d + "T12:00:00Z") - Date.parse(G.today + "T12:00:00Z")) / 864e5);
@@ -1343,15 +1414,14 @@ function nextCard() {
     ${open ? `<div class="tlist">${n.items.map((x) => `<div class="r"><span><b>${esc(x.name)}</b><small>${esc(String(x.sets).replace("×", " × "))}</small></span><em>${x.weight > 0 ? nw(x.weight) + " кг" : ""}</em></div>`).join("")}</div>` : ""}</section>`;
 }
 function vTrainFinished() {
-  const s = G.session, sets = allSets(), L = todayList();
+  const s = G.session, sets = allSets().filter((x) => !isWarm(x)), L = todayList();
+  const meta = [new Date(G.today + "T12:00:00Z").toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" }), `${sets.length} ${plural(sets.length, "подход", "подхода", "подходов")}`, s.rpe ? `тяжесть ${nw(s.rpe)}/10` : ""].filter(Boolean).join(" · ");
   return `<h1>Тренировка</h1>
-  <section class="scard"><div class="duck">${duckArt("strong", R.stage?.n || 1)}</div><h2>${esc(s.name || "Тренировка сегодня")}</h2>
-    <div class="sgrid"><div><b class="num">${ton(volume())}</b><small>поднято</small></div><div><b class="num">${sets.filter((x) => !isWarm(x)).length}</b><small>подходов</small></div></div>
-    ${s.rpe ? `<div class="sub">Тяжесть: ${nw(s.rpe)} из 10 · ${rpeLabel(s.rpe)}</div>` : ""}${s.note ? `<div class="sub">${esc(s.note)}</div>` : ""}
-    ${s.photo ? `<img src="${esc(s.photo)}" alt="Фото тренировки" style="width:100%;border-radius:14px;max-height:280px;object-fit:cover">` : ""}</section>
-  <button class="btn" data-a="card" data-v="card" ${S.busy ? "disabled" : ""}>Карточка в сторис</button>
-  <button class="btn sec" data-a="card" data-v="sticker" ${S.busy ? "disabled" : ""}>Стикер на своё фото</button>
-  <div class="sub center">Пришлю в чат — сохрани и выложи.</div>
+  ${shareHero({ kg: volume(), no: G.session_no, title: s.name, sets: sets.length, side: [new Date(G.today + "T12:00:00Z").toLocaleDateString("ru-RU", { day: "numeric", month: "long" }), `${sets.length} ${plural(sets.length, "подход", "подхода", "подходов")}`, s.rpe ? `тяжесть ${nw(s.rpe)}` : "", G.streak_weeks > 1 ? `${G.streak_weeks} ${plural(G.streak_weeks, "неделя", "недели", "недель")} подряд` : ""] })}
+  <button class="btn" data-a="card" data-v="card" ${S.busy ? "disabled" : ""}>${S.busy ? "Готовлю картинку…" : "Поделиться результатом в Stories"}</button>
+  <div class="sub center">Пришлю эту картинку в чат — сохрани и выложи.</div>
+  ${s.note ? `<div class="sub center">«${esc(s.note)}»</div>` : ""}
+  ${s.photo ? `<img src="${esc(s.photo)}" alt="Фото тренировки" style="width:100%;border-radius:14px;max-height:280px;object-fit:cover">` : ""}
   ${L.length ? `<section class="card"><div class="hd"><h3>Что сделано</h3><span class="sub">${L.length} ${plural(L.length, "упражнение", "упражнения", "упражнений")}</span></div>
     <div class="tlist">${L.map((x) => `<div class="r"><span><b>${esc(x.name)}</b><small>${x.n} ${plural(x.n, "подход", "подхода", "подходов")}</small></span><em>${esc(x.best)}</em></div>`).join("")}</div></section>` : ""}
   ${nextCard()}
@@ -1476,14 +1546,14 @@ function vDone() {
   const d = S.done || {}, st = R.stage?.n || 1;
   const goal = G.streak_goal, wks = G.streak_weeks || 0;
   return `<div class="center" style="padding-top:8px"><div class="sub" style="color:var(--good);font:800 15px var(--d)">Молодец!</div><h1>Тренировка №${d.number || "—"}</h1></div>
-  <section class="scard"><div class="duck">${duckArt("base", st)}</div>
+  ${shareHero({ kg: d.volume || 0, no: d.number || G.session_no, title: G.session?.name || S.fin?.name, sets: d.sets || 0, rec: d.records ? `${d.records} ${plural(d.records, "личный рекорд", "личных рекорда", "личных рекордов")}` : "", side: [d.minutes ? d.minutes + " мин" : "", `${d.sets || 0} ${plural(d.sets || 0, "подход", "подхода", "подходов")}`, "", G.streak_weeks > 1 ? `${G.streak_weeks} ${plural(G.streak_weeks, "неделя", "недели", "недель")} подряд` : ""] })}
+  <section class="scard" style="display:none"><div class="duck">${duckArt("base", st)}</div>
     <div class="sgrid"><div><b class="num">${ton(d.volume || 0)}</b><small>поднято</small></div><div><b class="num">${d.minutes ? d.minutes + " мин" : "—"}</b><small>длительность</small></div>
       <div><b class="num">${d.sets || 0}</b><small>подходов</small></div><div><b class="num" style="color:${d.records ? "var(--gold)" : "inherit"}">${d.records ? "🏆 " + d.records : 0}</b><small>${plural(d.records || 0, "рекорд", "рекорда", "рекордов")}</small></div></div>
     ${(d.muscles || []).length ? `<div class="chips" style="justify-content:center">${d.muscles.map((m) => `<span class="tag fire" style="margin:0">${esc(MUSCLE_RU[m] || m)}</span>`).join("")}</div>` : ""}
     <div style="font:800 14px var(--d);color:var(--muted);letter-spacing:1px">UGLY DUCK</div></section>
-  <button class="btn" data-a="card" data-v="card" ${S.busy ? "disabled" : ""}>Карточка в сторис</button>
-  <button class="btn sec" data-a="card" data-v="sticker" ${S.busy ? "disabled" : ""}>Стикер на своё фото</button>
-  <div class="sub center">Пришлю в чат: карточку 1080×1920 или прозрачный стикер, чтобы наклеить на своё фото в сторис.</div>
+  <button class="btn" data-a="card" data-v="card" ${S.busy ? "disabled" : ""}>${S.busy ? "Готовлю картинку…" : "Поделиться результатом в Stories"}</button>
+  <div class="sub center">Пришлю эту картинку в чат — сохрани и выложи.</div>
   <section class="card"><div class="flame"><div class="f">${FLAME}<b class="num">${wks}</b></div><div><b style="font:800 17px var(--d)">Серия недель</b><div class="sub">Хотя бы одна тренировка в неделю — и серия живёт.${goal ? ` Цель: ${goal} ${plural(goal, "неделя", "недели", "недель")}.` : ""}</div></div></div>
     ${goal ? "" : `<div class="sub">Выбери цель серии:</div>${goalBtns(goal)}`}</section>
   <button class="btn ghost" data-a="close">Вернуться в чат</button><button class="btn sec" data-a="doneHome">На главную</button>`;
@@ -2125,7 +2195,7 @@ document.addEventListener("click", async (ev) => {
       G.session = { name: f.name || null, note: f.note || null, rpe: f.rpe, photo: f.photo, number: r.number || null }; if (!MOCK) { refreshGym(400); refreshReport(); }
       S.plan = []; S.ss = {}; S.extra = {}; S.target = {}; S.hintW = {}; S.progDay = null; S.prs = 0; S.start = null; S.reopen = false; S.fin = { name: "", note: "", rpe: null, photo: null }; S.inp = {}; S.meta = {}; savePlan();
       S.sub = [{ v: "done" }]; window.scrollTo(0, 0); break; }
-    case "card": { const r = await send({ action: "session_card", date: G.today, kind: v }); if (r) toast(v === "sticker" ? "Стикер в чате. Сохрани и наклей на своё фото в сторис." : "Карточка в чате. Сохрани и выложи в сторис.", 4500); break; }
+    case "card": { const r = await send({ action: "session_card", date: G.today, kind: v }); if (r) toast("Картинка в чате. Сохрани и выложи в Stories.", 4500); break; }
     case "nextToggle": S.nextOpen = !S.nextOpen; try { tg?.HapticFeedback?.selectionChanged(); } catch {} break;
     case "close": try { tg?.close(); } catch {} return;
     case "doneHome": S.sub = []; S.done = null; S.tab = "home"; setHash(); window.scrollTo(0, 0); break;
