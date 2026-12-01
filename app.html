@@ -624,6 +624,13 @@ code{font-size:12.5px;overflow-wrap:anywhere;user-select:all;background:var(--ca
 .pedit .pex{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 .pedit .pex span{flex:1;min-width:0}
 .pedit .pex button{width:40px;height:40px;border-radius:10px;background:var(--card2);color:var(--muted);flex:none}
+main{position:relative}
+.langb{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:21px;line-height:1;flex:none}
+.langf{position:absolute;top:10px;right:16px;z-index:5}
+.langs{display:flex;flex-direction:column;gap:8px}
+.langs button{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:16px;background:var(--card2);font:800 17px var(--d);text-align:left}
+.langs button[aria-pressed="true"]{outline:2px solid var(--fire)}
+.langs button span{font-size:24px}
 </style>
 </head>
 <body>
@@ -1181,7 +1188,7 @@ function trS(s) {
 }
 function uzWalk(root) {
   if (LANG !== "uz" || !root) return;
-  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName || "") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName || "") || n.parentNode?.closest?.("[translate=no]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   for (let n = w.nextNode(); n; n = w.nextNode()) { const t = trS(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
   for (const el of root.querySelectorAll?.("[placeholder],[aria-label],[title],[alt]") || []) for (const a of ["placeholder", "aria-label", "title", "alt"]) { const v = el.getAttribute(a); if (v && /[а-яё]/i.test(v)) { const t = trS(v); if (t !== v) el.setAttribute(a, t); } }
 }
@@ -1214,7 +1221,8 @@ function render() {
   let h = "";
   if (top) h = ({ pick: vPick, finish: vFinish, done: vDone, info: vInfo, self: vSelf, catalog: vCatalog, progEdit: vProgEdit })[top.v](top);
   else h = ({ home: vHome, train: vTrain, progress: vProgress, programs: vPrograms })[S.tab]();
-  APP.innerHTML = (S.err ? `<div class="err" role="alert">${esc(S.err)}</div>` : "") + h;
+  const flag = !top && S.tab !== "home" && !(S.tab === "train" && active());
+  APP.innerHTML = (S.err ? `<div class="err" role="alert">${esc(S.err)}</div>` : "") + (flag ? `<button class="langb langf" data-a="langOpen" aria-label="Язык · Til">${LANG === "uz" ? "🇺🇿" : "🇷🇺"}</button>` : "") + h;
   renderTabs(); renderSheet(); renderTour();
   try { if (S.sub.length || S.sheet) tg?.BackButton?.show(); else tg?.BackButton?.hide(); } catch {}
   afterRender();
@@ -1312,7 +1320,7 @@ function vHome() {
     : `<button class="btn" data-a="snapFood">${ico("camera")}Сфоткать еду</button>`;
   return `
   <div class="htop"><button data-a="stage" data-v="${st.n}" class="hst"><span class="sub">стадия ${st.n}</span> <b>${esc(st.name)}</b></button>
-    <span class="hright"><span class="hpill"><svg viewBox="0 0 64 72" class="fl" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="${P.flame || P.fire}"/></svg><b class="num">${R.streak || 0}</b> ${plural(R.streak || 0, "день", "дня", "дней")}</span><button class="hgear" data-a="self" aria-label="Я: аллергии, память, напоминания"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
+    <span class="hright"><span class="hpill"><svg viewBox="0 0 64 72" class="fl" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="${P.flame || P.fire}"/></svg><b class="num">${R.streak || 0}</b> ${plural(R.streak || 0, "день", "дня", "дней")}</span><button class="langb" data-a="langOpen" aria-label="Язык · Til">${LANG === "uz" ? "🇺🇿" : "🇷🇺"}</button><button class="hgear" data-a="self" aria-label="Я: аллергии, память, напоминания"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
   <section class="dhero${close >= 100 ? " done" : ""}" data-tod="${tod()}" aria-label="Твой день">
     <div class="dfloor"></div>
     <div class="dduck" data-a="duckTap" role="button" tabindex="0" aria-label="Утёнок. Нажми — он что-то скажет">${duckArt(duckMood(HC), st.n)}${duckMood(HC) === "base" && !reduceMotion() ? `<video class="duckloop" autoplay loop muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture><source src="duck/idle.mov?v=1" type='video/mp4; codecs="hvc1"'><source src="duck/idle.webm?v=1" type="video/webm"></video>` : ""}</div>
@@ -2010,6 +2018,10 @@ function renderSheet() {
   if (sh.t === "note") { const e = ex(sh.id);
     h = `<h2>Заметка к упражнению</h2><div class="sub">${esc(e.name)} — будет закреплена над таблицей.</div><textarea id="noteIn" maxlength="300" placeholder="Сиденье на 4, хват шире плеч…">${esc(e.pinned_note || "")}</textarea>
       <button class="btn" data-a="noteSave" data-id="${e.id}" ${S.busy ? "disabled" : ""}>Сохранить</button>${e.pinned_note ? `<button class="btn sec" data-a="noteSave" data-id="${e.id}" data-v="clear">Убрать заметку</button>` : ""}`; }
+  // v2.15: язык (01.12.2026) — подписи на двух языках, не переводим
+  if (sh.t === "lang") {
+    h = `<h2 translate="no">Til · Язык</h2><div class="langs" translate="no">${[["uz", "🇺🇿", "O'zbekcha"], ["ru", "🇷🇺", "Русский"]].map(([k, f, l]) => `<button data-a="langSet" data-v="${k}" aria-pressed="${LANG === k}"><span>${f}</span>${l}</button>`).join("")}</div>`;
+  }
   if (sh.t === "settings") { const gs = G.gym_settings || { rest_sec: 120, sound: true };
     h = `<h2>Настройки трекера</h2><h3>Отдых по умолчанию</h3><div class="chips">${[60, 90, 120, 150, 180, 240, 300].map((s) => `<button data-a="setRest" data-v="${s}" aria-pressed="${gs.rest_sec === s}">${clock(s)}</button>`).join("")}</div>
       <div class="sub">После разминки отдых 1 минута, после дроп-сета — без отдыха.</div>
@@ -2416,6 +2428,8 @@ document.addEventListener("click", async (ev) => {
     case "measureSave": { const val = pnum($("#mIn")?.value); if (!val || val < 10 || val > 250) { toast("Впиши сантиметры, например 96,5"); return; } const r = await send({ action: "log_measure", metric: v, value: val }); if (r) { const m = (R.measures || []).find((x) => x.metric === v); if (m) { m.last = val; m.date = R.today; } S.sheet = null; toast("Записано"); refreshReport(); } break; }
     case "progSet": { const r = await send({ action: "set_program", id: v || null }); if (r) { toast(v ? "Программа выбрана" : "Программа снята"); if (S.sub.at(-1)?.v === "catalog") S.sub.pop(); if (!MOCK) { try { G = await get("gym"); applyQueue(); } catch {} } } break; }
     case "day": S.openDay[v] = !S.openDay[v]; break;
+    case "langOpen": S.sheet = { t: "lang" }; break;
+    case "langSet": { if (v === LANG) { S.sheet = null; break; } await send({ action: "set_lang", lang: v }, { quiet: true }); const u = new URL(location.href); if (v === "uz") u.searchParams.set("l", "uz"); else u.searchParams.delete("l"); location.replace(u.toString()); return; }
     case "catalog": S.sub.push({ v: "catalog" }); window.scrollTo(0, 0); break;
     case "progEdit": peInit(); S.sub.push({ v: "progEdit" }); window.scrollTo(0, 0); break;
     case "peWeek": S.pe.perWeek = +v; break;
