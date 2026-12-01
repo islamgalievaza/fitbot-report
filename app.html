@@ -2,7 +2,7 @@
 <html lang="ru" data-palette="graphite">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!--
   v2.12 (01.12.2026): во вкладке «Тренировка» главная кнопка — «Ещё подходы сегодня» (как «Сфоткать еду» на главной), «Поделиться» — второй; «подберём вес» вместо «свой вес» у штанги и тренажёров.
   v2.11 (01.12.2026): постер — дата текстом и огонёк серии справа, «Азамат поднял», «+12% к прошлой», фон по уровню, анимация при открытии (цифра набегает, утёнок подпрыгивает, метка «ты здесь» доезжает); предпросмотр картинки перед отправкой; тап по лестнице — все 15 уровней; в «Что сделано» — «было 45 × 12 ↑»; звёздочка рекорда у упражнений с раскрытием «было → стало».
@@ -23,10 +23,9 @@
  Вкладка по адресу: app.html#home | #train | #progress | #programs (или ?tab=train). Проверка без сервера: ?mock=<папка с report_v2.json и gym_v2.json>. -->
 <title>Ugly Duck</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 /* Палитры: всё приложение читает только эти переменные. Своя палитра — новый блок [data-palette=имя]. */
-:root{color-scheme:dark;--line:rgba(255,255,255,.08);--d:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--t:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;--tabh:62px;--safe:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--line:rgba(255,255,255,.08);--d:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;--t:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;--tabh:62px;--safe:env(safe-area-inset-bottom,0px)}
 /* Огонь: тёмный уголь, огонь и золото — точка отсчёта */
 :root,[data-palette=fire]{--bg:#110f0d;--card:#1c1916;--card2:#27221d;--card3:#332c25;--text:#f4efe8;--muted:#a89f94;--dim:#6e665d;
   --fire:#ff7a1a;--gold:#ffc23d;--good:#3ddc84;--warn:#ffc23d;--bad:#ff5a5a;--blue:#3987e5;--ink:#1a0d02;
@@ -70,16 +69,16 @@ button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 a{color:var(--fire)}
 .num{font-variant-numeric:tabular-nums}
-h1{font:800 28px/1.15 var(--d);margin:4px 0 0}
+h1{font:700 28px/1.15 var(--d);margin:4px 0 0}
 .h1sub{color:var(--muted);font-size:14px;margin-top:-8px}
-h2{font:800 19px/1.2 var(--d);margin:0}
-h3{font:800 13px var(--d);letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin:0}
+h2{font:700 19px/1.2 var(--d);margin:0}
+h3{font:700 13px var(--d);letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin:0}
 .sub{color:var(--muted);font-size:13px}
 .card{background:var(--card);border:0;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.hd b.c{font:800 17px var(--d);color:var(--gold)}
+.hd b.c{font:700 17px var(--d);color:var(--gold)}
 .lnk{color:var(--fire);font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;background:var(--fire);color:var(--ink);font:800 17px var(--d);padding:12px 16px;text-align:center}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;background:var(--fire);color:var(--ink);font:700 17px var(--d);padding:12px 16px;text-align:center}
 .btn.sec{background:var(--card2);color:var(--text);font:700 15px var(--t);border:0}
 .btn.ghost{background:transparent;border:1px dashed rgba(255,255,255,.18);color:var(--text);font:700 15px var(--t)}
 .btn.gold{background:var(--gold)}
@@ -92,7 +91,7 @@ h3{font:800 13px var(--d);letter-spacing:.5px;text-transform:uppercase;color:var
 .chips button{min-height:40px;padding:8px 13px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:14px}
 .chips span.chip{min-height:40px;padding:8px 13px;border-radius:99px;background:var(--card2);font-size:14px;color:var(--muted)}
 .chips button[aria-pressed=true]{background:var(--fire);border-color:var(--fire);color:var(--ink);font-weight:700}
-.tag{display:inline-block;font:800 11px var(--d);letter-spacing:.3px;padding:3px 7px;border-radius:8px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);vertical-align:2px;margin-left:6px}
+.tag{display:inline-block;font:700 11px var(--d);letter-spacing:.3px;padding:3px 7px;border-radius:8px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);vertical-align:2px;margin-left:6px}
 .tag.fire{background:color-mix(in srgb,var(--fire) 16%,transparent);color:var(--fire)}
 .tag.good{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
 input,textarea,select{width:100%;font:16px var(--t);color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -116,7 +115,7 @@ body.notabs .tabbar{display:none}
 /* Шапка вложенного экрана */
 .top{display:flex;align-items:center;gap:8px;min-height:48px;position:sticky;top:0;z-index:10;background:var(--bg);margin:-12px -16px 0;padding:6px 16px}
 .top .back{min-width:44px;min-height:44px;color:var(--fire);font:700 15px var(--t);text-align:left}
-.top b{font:800 17px var(--d);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top b{font:700 17px var(--d);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Главная: утёнок */
 .hero{background:radial-gradient(120% 90% at 20% 30%,color-mix(in srgb,var(--fire) 18%,var(--bg)) 0%,color-mix(in srgb,var(--fire) 6%,var(--card)) 55%,var(--card) 100%);border:1px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -125,16 +124,16 @@ body.notabs .tabbar{display:none}
 .duck svg,.duck img{width:100%;height:100%;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .hero .st{flex:1;min-width:0}
-.hero .st .name{font:800 22px/1.1 var(--d);color:var(--gold);overflow-wrap:anywhere}
+.hero .st .name{font:700 22px/1.1 var(--d);color:var(--gold);overflow-wrap:anywhere}
 .pills{display:flex;gap:6px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:13px}
-.pill b{font:800 15px var(--d)}
+.pill b{font:700 15px var(--d)}
 .stages{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .stages button{aspect-ratio:1;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line);position:relative;display:grid;place-items:center;min-height:44px}
 .stages button svg{width:82%;height:82%}
 .stages button.locked svg{filter:brightness(.32) saturate(.5)}
 .stages button.cur{border:2px solid var(--gold);box-shadow:0 0 10px color-mix(in srgb,var(--gold) 45%,transparent)}
-.stages button span{position:absolute;left:4px;bottom:2px;font:800 10px var(--d);color:var(--muted)}
+.stages button span{position:absolute;left:4px;bottom:2px;font:700 10px var(--d);color:var(--muted)}
 /* Неделя против прошлой */
 .wk{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .htop{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -142,17 +141,17 @@ body.notabs .tabbar{display:none}
 .hgear{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--muted);flex:none}.hgear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
 .hright{display:flex;align-items:center;gap:10px}
 .ninfo{font:600 12px var(--t,inherit);color:var(--muted);margin-left:4px;text-decoration:underline dotted}
-.self section{display:flex;flex-direction:column;gap:10px}.self h3{margin:0;font:800 15px var(--d)}
+.self section{display:flex;flex-direction:column;gap:10px}.self h3{margin:0;font:700 15px var(--d)}
 .self textarea,.self select{width:100%;min-height:44px;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit}
 .self textarea{min-height:64px;resize:vertical}
 .mrow{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.mrow:first-of-type{border-top:0}.mrow span{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}.mrow button{color:var(--muted);font-size:18px;padding:0 6px;min-height:32px}
 .tg2{width:46px;height:28px;border-radius:99px;background:var(--card3);position:relative;flex:none}.tg2::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}.tg2[aria-pressed=true]{background:var(--good)}.tg2[aria-pressed=true]::after{left:21px}
-.nrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0}.nrow b{font:800 15px var(--d);font-variant-numeric:tabular-nums}.nrow.tot{border-top:1px solid var(--line);padding-top:10px}
+.nrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0}.nrow b{font:700 15px var(--d);font-variant-numeric:tabular-nums}.nrow.tot{border-top:1px solid var(--line);padding-top:10px}
 .tour{position:fixed;left:0;right:0;bottom:calc(var(--safe,0px) + 86px);z-index:60;display:flex;justify-content:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .tour div{max-width:420px;width:100%;background:var(--text);color:var(--bg);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.tour b{font:800 15px var(--d)}.tour small{opacity:.6}.tour button{align-self:flex-end;background:var(--bg);color:var(--text);border-radius:12px;padding:8px 14px;font-weight:700}
-.hst{min-height:44px;text-align:left;display:flex;align-items:center;gap:6px}.hst b{font:800 15px var(--d)}
-.hpill{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}.hpill b{font:800 17px var(--d);color:var(--text)}.hpill .fl{width:16px;height:18px}
+.tour b{font:700 15px var(--d)}.tour small{opacity:.6}.tour button{align-self:flex-end;background:var(--bg);color:var(--text);border-radius:12px;padding:8px 14px;font-weight:700}
+.hst{min-height:44px;text-align:left;display:flex;align-items:center;gap:6px}.hst b{font:700 15px var(--d)}
+.hpill{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}.hpill b{font:700 17px var(--d);color:var(--text)}.hpill .fl{width:16px;height:18px}
 .dhero{position:relative;margin-top:46px;padding:0 14px 14px;border-radius:26px;border:1px solid rgba(255,255,255,.07);
   background:radial-gradient(120% 90% at 78% 0%,var(--lit,color-mix(in srgb,var(--card2) 85%,#fff 4%)) 0%,var(--card) 62%);display:flex;flex-direction:column;gap:12px}
 .dfloor{position:absolute;left:0;right:0;top:92px;height:96px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.035) 45%,transparent);pointer-events:none}
@@ -215,46 +214,46 @@ body.notabs .tabbar{display:none}
 @keyframes dwaddle{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-6px)}}
 /* v2.11 */
 .shero{--lvbg:#3a2a24;background:radial-gradient(120% 90% at 50% 30%,var(--lvbg),#121214 62%,#0b0b0c)}
-.shero .dt{text-align:right;flex:none}.shero .dt b{display:block;color:#ff9f0a;font:800 15px var(--d)}.shero .dt small{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;font-weight:700;margin-top:3px}
+.shero .dt{text-align:right;flex:none}.shero .dt b{display:block;color:#ff9f0a;font:700 15px var(--d)}.shero .dt small{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;font-weight:700;margin-top:3px}
 .shero .who{text-align:center;color:var(--muted);font-weight:700;font-size:15px;margin-bottom:-6px}
 /* рост — маленьким справа от цифры, цифра остаётся по центру */
 .shero .volw{position:relative;align-self:center}.shero .grow2{position:absolute;left:100%;top:2px;margin-left:8px;white-space:nowrap}
-.shero .grow2 b{display:block;color:#30d158;font:800 17px var(--d)}.shero .grow2 small{color:var(--muted);font-size:11px;font-weight:700}
-.shero .chips2{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}.shero .grow{background:#0f3d1f;color:#30d158;border-radius:999px;padding:8px 14px;font:800 15px var(--d)}
+.shero .grow2 b{display:block;color:#30d158;font:700 17px var(--d)}.shero .grow2 small{color:var(--muted);font-size:11px;font-weight:700}
+.shero .chips2{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}.shero .grow{background:#0f3d1f;color:#30d158;border-radius:999px;padding:8px 14px;font:700 15px var(--d)}
 .shero .big{animation:heroIn .7s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes heroIn{0%{transform:translateY(18px) scale(.9);opacity:0}60%{transform:translateY(-6px) scale(1.03);opacity:1}100%{transform:none}}
 .wlad .wpin{animation:pinIn 1s .35s ease-out both}@keyframes pinIn{from{left:10%;opacity:0}}
 .wlad .wln b{animation:lnIn 1s .35s ease-out both}@keyframes lnIn{from{width:0}}
 .wlad{cursor:pointer}.wlad .more{display:block;text-align:center;color:var(--muted);font-size:12px;margin-top:4px}
 .lvl{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.lvl:first-of-type{border-top:0}.lvl img{width:44px;height:44px;object-fit:contain}
-.lvl span{flex:1}.lvl b{display:block;font-weight:800}.lvl small{color:var(--muted);font-size:12.5px}.lvl em{font-style:normal;font-size:12px;font-weight:800;color:var(--muted)}
+.lvl span{flex:1}.lvl b{display:block;font-weight:700}.lvl small{color:var(--muted);font-size:12.5px}.lvl em{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
 .lvl.done em{color:#30d158}.lvl.cur{background:color-mix(in srgb,#e8673f 14%,transparent);border-radius:14px;padding:8px 10px;border-top:0}.lvl.cur em{color:#ffd60a}.lvl.next img{opacity:.45}
 .recb{flex:none;width:28px;height:28px;border-radius:50%;background:#ffd60a;color:#000;display:grid;place-items:center;font-size:15px;line-height:1;box-shadow:0 0 0 4px rgba(255,214,10,.18)}
 .tlist .r .was{display:block;color:var(--muted);font-size:12px;margin-top:2px;text-align:right;font-weight:600}.tlist .r .was.up{color:#30d158}.tlist .r .was.dn{color:#ff9f0a}
 .tlist .r .rt{display:flex;align-items:center;gap:8px}
 .recs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.recs>div{background:var(--card2);border-radius:16px;padding:12px}.recs>div.now{background:#2a2410;border:1px solid rgba(255,214,10,.5)}
-.recs small{display:block;color:var(--muted);font-size:12px}.recs b{display:block;font:800 26px var(--d);margin-top:4px}.recs .now b{color:#ffd60a}.recs em{font-style:normal;color:var(--muted);font-size:12px}
+.recs small{display:block;color:var(--muted);font-size:12px}.recs b{display:block;font:700 26px var(--d);margin-top:4px}.recs .now b{color:#ffd60a}.recs em{font-style:normal;color:var(--muted);font-size:12px}
 .previmg{width:100%;border-radius:18px;aspect-ratio:9/16;object-fit:cover;background:var(--card2);display:grid;place-items:center;color:var(--muted)}
 /* v2.9 постер */
 .shero .top2{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.shero .side{text-align:right;color:var(--muted);font-size:12px;line-height:1.45;flex:none}
 .shero .side b{color:#ff9f0a;font-weight:700}
 .shero .big{display:block;width:min(320px,88%);aspect-ratio:1;margin:-14px auto -40px;filter:drop-shadow(0 10px 26px rgba(232,103,63,.42))}
-.shero .vol2{text-align:center;font:800 52px/1 var(--d);background:linear-gradient(90deg,#fff,#ffd9c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shero .vol2{text-align:center;font:700 52px/1 var(--d);background:linear-gradient(90deg,#fff,#ffd9c9);-webkit-background-clip:text;background-clip:text;color:transparent}
 .shero .vol2 i{font-style:normal;font-size:22px;margin-left:4px;color:var(--text);-webkit-text-fill-color:var(--text)}
-.shero .pill{align-self:center;background:#e8673f;color:#fff;border-radius:999px;padding:8px 16px;font:800 17px var(--d);margin-top:-2px}
+.shero .pill{align-self:center;background:#e8673f;color:#fff;border-radius:999px;padding:8px 16px;font:700 17px var(--d);margin-top:-2px}
 .shero .rec{align-self:center;display:flex;align-items:center;gap:8px;max-width:100%;background:#2a2410;border:1px solid rgba(255,214,10,.5);border-radius:18px;padding:6px 14px 6px 8px;color:#ffd60a;font-weight:700;font-size:13px}
 .shero .rec i{flex:none;width:20px;height:20px;border-radius:50%;background:#ffd60a;color:#000;display:grid;place-items:center;font-style:normal;font-size:12px}.shero .rec span{line-height:1.3}
-.wlad-t{text-align:center;font:800 11px var(--d);letter-spacing:1.6px;color:var(--muted);margin:6px 0 2px}
+.wlad-t{text-align:center;font:700 11px var(--d);letter-spacing:1.6px;color:var(--muted);margin:6px 0 2px}
 /* v2.8: герой как на карточке для сторис */
 .shero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 85% 25%,#3a2a24,#121214 60%,#0b0b0c);border-radius:26px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:12px}
-.shero .kick{font:800 12px var(--d);letter-spacing:1.5px;color:#ffd60a;text-transform:uppercase}
-.shero h2{margin:2px 0 0;font:800 24px/1.1 var(--d)}.shero .meta{color:var(--muted);font-size:13px;margin-top:3px}
+.shero .kick{font:700 12px var(--d);letter-spacing:1.5px;color:#ffd60a;text-transform:uppercase}
+.shero h2{margin:2px 0 0;font:700 24px/1.1 var(--d)}.shero .meta{color:var(--muted);font-size:13px;margin-top:3px}
 .shero .hrow{display:flex;align-items:flex-end;gap:4px;min-height:200px}.shero .hl{flex:1;min-width:0;padding-bottom:6px}
-.shero .hl small{display:block;font:800 11px var(--d);letter-spacing:1.5px;color:var(--muted)}
-.shero .vol{font:800 44px/1 var(--d);margin-top:4px;background:linear-gradient(90deg,#fff,#ffd9c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shero .hl small{display:block;font:700 11px var(--d);letter-spacing:1.5px;color:var(--muted)}
+.shero .vol{font:700 44px/1 var(--d);margin-top:4px;background:linear-gradient(90deg,#fff,#ffd9c9);-webkit-background-clip:text;background-clip:text;color:transparent}
 .shero .vol i{font-style:normal;font-size:20px;color:var(--text);-webkit-text-fill-color:var(--text);margin-left:4px}
-.shero .like{margin-top:12px;color:var(--muted);font-weight:700;font-size:13px}.shero .like b{display:block;font:800 38px/1 var(--d);color:#e8673f}
-.shero .like span{display:block;font:800 17px var(--d);color:var(--text);margin-top:2px}
+.shero .like{margin-top:12px;color:var(--muted);font-weight:700;font-size:13px}.shero .like b{display:block;font:700 38px/1 var(--d);color:#e8673f}
+.shero .like span{display:block;font:700 17px var(--d);color:var(--text);margin-top:2px}
 .shero .hi{width:52%;max-width:220px;aspect-ratio:1;flex:none;margin:-6px -8px 0 0;filter:drop-shadow(0 8px 18px rgba(232,103,63,.35))}
 .wlad{position:relative;padding-top:20px}.wlad .wrow{display:flex;justify-content:space-between;position:relative}
 .wlad .wst{display:flex;flex-direction:column;align-items:center;gap:6px;width:20%;position:relative;z-index:1}
@@ -263,20 +262,20 @@ body.notabs .tabbar{display:none}
 .wlad .wst small{font-size:11px;color:var(--muted)}.wlad .wst.on small{color:var(--text)}
 .wlad .wln{position:absolute;left:10%;right:10%;top:72px;height:4px;border-radius:2px;background:#2c2c2e}
 .wlad .wln b{display:block;height:100%;border-radius:2px;background:#e8673f}
-.wlad .wpin{position:absolute;top:0;transform:translateX(-50%);font:800 10px var(--d);letter-spacing:1px;color:#ffd60a;white-space:nowrap}
+.wlad .wpin{position:absolute;top:0;transform:translateX(-50%);font:700 10px var(--d);letter-spacing:1px;color:#ffd60a;white-space:nowrap}
 .wlad .wpin::after{content:"";display:block;margin:2px auto 0;width:0;height:0;border:6px solid transparent;border-top-color:#ffd60a;border-bottom:0}
 .wlad p{margin:10px 0 0;text-align:center;font-weight:700;font-size:14px}
 /* v2.7 экран «Тренировка»: сделано сегодня и что дальше */
 .tdone .thead{display:flex;align-items:center;gap:12px}.tdone .thead .duck{width:72px;height:72px;flex:none}
-.tdone .thead h2{font:800 20px/1.15 var(--d);margin:0}.tdone .thead .sub{margin:2px 0 0}
+.tdone .thead h2{font:700 20px/1.15 var(--d);margin:0}.tdone .thead .sub{margin:2px 0 0}
 .tsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tsum>div{background:var(--card2);border-radius:14px;padding:10px 8px;text-align:center}
-.tsum b{display:block;font:800 18px var(--d)}.tsum small{color:var(--muted);font-size:12px}
+.tsum b{display:block;font:700 18px var(--d)}.tsum small{color:var(--muted);font-size:12px}
 .tlist{display:flex;flex-direction:column}.tlist .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .tlist .r:first-child{border-top:0}.tlist .r span{min-width:0}.tlist .r b{display:block;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tlist .r small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}.tlist .r em{font:800 15px var(--d);font-style:normal;white-space:nowrap}
-.tnext .kick{font:800 12px var(--d);letter-spacing:1.2px;text-transform:uppercase;color:var(--fire)}.tnext h3{margin:0;font:800 22px var(--d);color:var(--text);text-transform:none;letter-spacing:0}
-.donechip{display:inline-flex;align-items:center;gap:6px;color:var(--good);font:800 14px var(--d)}
-.tnhead{display:flex;align-items:center;gap:10px;width:100%;text-align:left}.tnhead>span{flex:1;min-width:0}.tnhead b{display:block;font:800 20px var(--d);margin-top:2px}
+.tlist .r small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}.tlist .r em{font:700 15px var(--d);font-style:normal;white-space:nowrap}
+.tnext .kick{font:700 12px var(--d);letter-spacing:1.2px;text-transform:uppercase;color:var(--fire)}.tnext h3{margin:0;font:700 22px var(--d);color:var(--text);text-transform:none;letter-spacing:0}
+.donechip{display:inline-flex;align-items:center;gap:6px;color:var(--good);font:700 14px var(--d)}
+.tnhead{display:flex;align-items:center;gap:10px;width:100%;text-align:left}.tnhead>span{flex:1;min-width:0}.tnhead b{display:block;font:700 20px var(--d);margin-top:2px}
 .tnhead small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.tnhead .chev{flex:none;color:var(--muted);transition:transform .2s;transform:rotate(90deg);display:grid}.tnhead .chev.up{transform:rotate(-90deg)}
 .tnhead .chev svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .donechip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.donechip{white-space:nowrap}
@@ -295,9 +294,9 @@ body.notabs .tabbar{display:none}
 @keyframes shim{from{background-position:200% 0}to{background-position:-200% 0}}
 .dglass{position:relative;display:flex;flex-direction:column;gap:12px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:14px}
 .dleft{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%}
-.big2{font:800 52px/1 var(--d);letter-spacing:-.5px}.dleft .sub{font-size:14px;margin-top:6px}.pbar .bar.day{height:12px}
+.big2{font:700 52px/1 var(--d);letter-spacing:-.5px}.dleft .sub{font-size:14px;margin-top:6px}.pbar .bar.day{height:12px}
 .dscore{position:relative;width:58px;height:74px;flex:none;text-align:center}.dscore svg{display:block}
-.dscore b{position:absolute;left:0;right:0;top:17px;font:800 17px var(--d)}.dscore span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.dscore b{position:absolute;left:0;right:0;top:17px;font:700 17px var(--d)}.dscore span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .pbar{width:100%}.pbar .hd{font-size:14px;color:var(--muted);margin-bottom:8px}.pbar b{color:var(--text)}.pbar .bar{height:8px}
 .btn svg.i,.fb svg.i,.hw svg.i,.mi svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .feed{display:flex;flex-direction:column;gap:8px;margin-top:6px}
@@ -308,7 +307,7 @@ body.notabs .tabbar{display:none}
 .empty .fic{color:var(--dim);background:transparent;border:1px solid var(--line)}
 .ft{flex:1;min-width:0}.ft b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ft small{color:var(--muted);font-size:12.5px}
 .empty .ft b{color:var(--muted);font-weight:600}
-.fk{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.fk b{font:800 18px var(--d)}
+.fk{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.fk b{font:700 18px var(--d)}
 .sc{font:700 11.5px var(--t);color:var(--bg);border-radius:7px;padding:2px 6px}
 .fb{width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none;color:var(--text)}
 .fb.add{background:color-mix(in srgb,var(--fire) 16%,transparent);color:var(--fire)}
@@ -316,11 +315,11 @@ body.notabs .tabbar{display:none}
 .hw{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--muted);font-size:14px;text-align:left}.hw b{color:var(--text)}
 .fold{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .fold summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer}.fold summary::-webkit-details-marker{display:none}
-.fold summary b{flex:1}.fold summary em{font:800 15px var(--d);font-style:normal;color:var(--gold)}
+.fold summary b{flex:1}.fold summary em{font:700 15px var(--d);font-style:normal;color:var(--gold)}
 .fold summary::after{content:"›";color:var(--muted);font-size:20px;transition:transform .2s}.fold[open] summary::after{transform:rotate(90deg)}
 .fold .fin{padding-bottom:10px}
 .mtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mtiles div{background:var(--card2);border-radius:14px;padding:10px;text-align:center}
-.mtiles b{display:block;font:800 20px var(--d)}.mtiles small{color:var(--muted);font-size:12px}
+.mtiles b{display:block;font:700 20px var(--d)}.mtiles small{color:var(--muted);font-size:12px}
 .tipbox{display:flex;gap:10px;align-items:center;background:var(--card2);border-radius:14px;padding:10px 12px;font-size:14px}
 .tipbox svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .privacy{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:8px 4px}
@@ -338,7 +337,7 @@ body.notabs .tabbar{display:none}
 .opt .gi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--card2);color:var(--gold)}
 .opt .gi svg,.opt>svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.opt>svg{color:var(--dim)}
 .hist{display:flex;flex-direction:column}.hist .r{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-top:1px solid var(--line)}.hist .r:first-child{border-top:0}
-.hist .r small{display:block;color:var(--muted);font-size:12.5px}.hist .r b.num{font:800 16px var(--d);white-space:nowrap}
+.hist .r small{display:block;color:var(--muted);font-size:12.5px}.hist .r b.num{font:700 16px var(--d);white-space:nowrap}
 .wgoal{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
 .wgoal b{color:var(--text)}
 .wgoal .dots{display:flex;gap:5px;flex:none}
@@ -347,7 +346,7 @@ body.notabs .tabbar{display:none}
 .wgoal.ok span{color:var(--gold);font-weight:700}
 .wgoal.ok .dots i.on{background:var(--gold);border-color:var(--gold)}
 .wk div{background:var(--card2);border-radius:14px;padding:10px 12px;min-width:0}
-.wk b{display:block;font:800 24px/1.1 var(--d)}
+.wk b{display:block;font:700 24px/1.1 var(--d)}
 .wk small{display:block;color:var(--muted);font-size:12px}
 .wk em{font-style:normal;font-size:12.5px;font-weight:700}
 /* Задания */
@@ -364,7 +363,7 @@ body.notabs .tabbar{display:none}
 .rings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ring{position:relative;text-align:center}
 .ring svg{width:100%;max-width:132px;display:block;margin:0 auto}
-.ring .v{position:absolute;left:0;right:0;top:0;height:min(132px,100%);display:grid;place-items:center;font:800 21px var(--d);aspect-ratio:1;max-width:132px;margin:0 auto}
+.ring .v{position:absolute;left:0;right:0;top:0;height:min(132px,100%);display:grid;place-items:center;font:700 21px var(--d);aspect-ratio:1;max-width:132px;margin:0 auto}
 ul.list{list-style:none;margin:0;padding:0}
 ul.list li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 ul.list li:first-child{border-top:0}
@@ -373,34 +372,34 @@ ul.list li span:last-child{color:var(--muted);white-space:nowrap}
 /* Тренировка */
 .wbar{position:sticky;top:0;z-index:10;background:var(--bg);margin:-12px -16px 0;padding:8px 16px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .wbar .r1{display:flex;align-items:center;gap:8px}
-.wbar .r1 b{font:800 18px var(--d);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbar .r1 b{font:700 18px var(--d);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon{width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none}
 .icon svg{width:22px;height:22px;fill:none;stroke:var(--text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.wbar .fin{min-height:44px;padding:0 16px;border-radius:12px;background:var(--fire);color:var(--ink);font:800 15px var(--d)}
+.wbar .fin{min-height:44px;padding:0 16px;border-radius:12px;background:var(--fire);color:var(--ink);font:700 15px var(--d)}
 .stats{display:grid;grid-template-columns:1.25fr 1.25fr 1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 6px}
 .stats div{text-align:center;min-width:0}
 .stats small{display:block;color:var(--muted);font-size:11px}
-.stats b{font:800 16px var(--d);white-space:nowrap}
+.stats b{font:700 16px var(--d);white-space:nowrap}
 .stats .t{color:var(--gold)}
 .exc{background:var(--card);border:0;border-radius:22px;padding:14px 12px;display:flex;flex-direction:column;gap:8px;scroll-margin-top:130px;min-width:0}
 .exc.ss{border-left:4px solid var(--blue)}
 .exh{display:flex;align-items:center;gap:8px}
-.exh .nm{flex:1;min-width:0;font:800 16px/1.2 var(--d);text-align:left;min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
+.exh .nm{flex:1;min-width:0;font:700 16px/1.2 var(--d);text-align:left;min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
 .exh .more{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--fire);font-size:22px;flex:none;background:var(--card2)}
 .pin{background:color-mix(in srgb,var(--gold) 10%,transparent);border-radius:10px;padding:7px 10px;font-size:13px;color:var(--gold);overflow-wrap:anywhere}
 .hint{font-size:12.5px;color:var(--muted)}
 .hint b{color:var(--gold);font-weight:700}
 .tbl{display:flex;flex-direction:column;gap:5px}
 .tr{display:grid;grid-template-columns:40px minmax(0,1fr) 66px 58px 48px;gap:5px;align-items:center}
-.th{font:800 10.5px var(--d);color:var(--muted);text-transform:uppercase;letter-spacing:.3px;text-align:center;padding:2px 0}
+.th{font:700 10.5px var(--d);color:var(--muted);text-transform:uppercase;letter-spacing:.3px;text-align:center;padding:2px 0}
 .th:nth-child(2){text-align:left;padding-left:4px}
-.tr .no{height:44px;border-radius:10px;background:var(--card2);font:800 15px var(--d);color:var(--text)}
+.tr .no{height:44px;border-radius:10px;background:var(--card2);font:700 15px var(--d);color:var(--text)}
 .tr .no.k-warm{color:var(--gold)}.tr .no.k-drop{color:var(--blue)}.tr .no.k-fail{color:var(--bad)}
 .tr .pv{font-size:13.5px;color:var(--muted);text-align:left;padding:0 4px;min-height:44px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.tr input.cell{height:44px;padding:0 4px;text-align:center;font:800 17px var(--d);font-variant-numeric:tabular-nums;border-radius:10px;background:var(--card2);border:1px solid transparent}
+.tr input.cell{height:44px;padding:0 4px;text-align:center;font:700 17px var(--d);font-variant-numeric:tabular-nums;border-radius:10px;background:var(--card2);border:1px solid transparent}
 .tr input.cell::placeholder{color:var(--dim)}
 .tr input.cell:focus{border-color:var(--gold);outline:none}
-.tr .cv{height:44px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 17px/1 var(--d);font-variant-numeric:tabular-nums}
+.tr .cv{height:44px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 17px/1 var(--d);font-variant-numeric:tabular-nums}
 .tr .cv small{font:10px var(--t);color:var(--muted);margin-top:2px}
 .tr .ck{height:44px;border-radius:10px;background:var(--card3);display:grid;place-items:center}
 .tr .ck svg{width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -420,15 +419,15 @@ ul.list li span:last-child{color:var(--muted);white-space:nowrap}
 .restbar{position:fixed;left:12px;right:12px;bottom:calc(var(--tabh) + var(--safe) + 8px);z-index:25;max-width:496px;margin:0 auto;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);border:1px solid var(--fire);border-radius:18px;padding:8px 10px 8px 14px;display:flex;align-items:center;gap:8px}
 body.notabs .restbar{bottom:calc(var(--safe) + 12px)}
 .restbar[hidden]{display:none}
-.restbar .t{font:800 26px var(--d);color:var(--gold);min-width:70px;font-variant-numeric:tabular-nums}
+.restbar .t{font:700 26px var(--d);color:var(--gold);min-width:70px;font-variant-numeric:tabular-nums}
 .restbar .tx{flex:1;font-size:12.5px;color:var(--muted);min-width:0;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .restbar button{min-width:44px;min-height:44px;border-radius:12px;background:var(--card2);font-weight:700;font-size:13px;padding:0 6px}
 /* Всплывашки */
 .toast{position:fixed;left:16px;right:16px;top:12px;z-index:60;max-width:488px;margin:0 auto;background:#000e;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;text-align:center}
 .toast[hidden],.prpop[hidden]{display:none}
 .prpop{position:fixed;left:16px;right:16px;top:12px;z-index:61;max-width:488px;margin:0 auto;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 25%,var(--card)),color-mix(in srgb,var(--gold) 12%,var(--bg)));border:2px solid var(--gold);border-radius:20px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px color-mix(in srgb,var(--gold) 25%,transparent);animation:prin .45s cubic-bezier(.2,1.4,.4,1)}
-.prpop .md{width:52px;height:52px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font:800 15px var(--d);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 25%,transparent)}
-.prpop b{font:800 18px var(--d);color:var(--gold);display:block}
+.prpop .md{width:52px;height:52px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font:700 15px var(--d);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 25%,transparent)}
+.prpop b{font:700 18px var(--d);color:var(--gold);display:block}
 .prpop span{font-size:13.5px}
 @keyframes prin{from{transform:translateY(-40px) scale(.9);opacity:0}to{transform:none;opacity:1}}
 /* Шторка */
@@ -466,7 +465,7 @@ svg.body.mini{width:auto;height:46px}
 .photo{border:1.5px dashed rgba(255,255,255,.2);border-radius:16px;min-height:120px;display:grid;place-items:center;text-align:center;color:var(--muted);width:100%;overflow:hidden;position:relative}
 .photo img{width:100%;max-height:320px;object-fit:cover;display:block}
 .rpe{display:flex;flex-direction:column;align-items:center;gap:6px}
-.rpe b{font:800 44px/1 var(--d);color:var(--gold)}
+.rpe b{font:700 44px/1 var(--d);color:var(--gold)}
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;padding:0;border:0;height:44px}
 input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--good),var(--gold),var(--fire),var(--bad))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:#fff;margin-top:-11px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
@@ -478,14 +477,14 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .scard .duck{width:140px;height:124px}
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .sgrid div{background:rgba(0,0,0,.3);border-radius:14px;padding:10px}
-.sgrid b{display:block;font:800 24px var(--d)}
+.sgrid b{display:block;font:700 24px var(--d)}
 .sgrid small{color:var(--muted);font-size:12px}
 
 /* Прогресс */
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:0;z-index:9}
 .seg button{min-height:40px;border-radius:10px;color:var(--muted);font-weight:700;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--fire);color:var(--ink)}
-.big{font:800 36px/1 var(--d)}
+.big{font:700 36px/1 var(--d)}
 .big small{font:15px var(--t);color:var(--muted);margin-left:4px}
 .chart{position:relative;height:210px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
@@ -495,10 +494,10 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .chg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .chg div{background:var(--card2);border-radius:12px;padding:8px 2px;text-align:center;min-width:0}
 .chg small{display:block;color:var(--muted);font-size:11px}
-.chg b{font:800 14px var(--d);white-space:nowrap}
+.chg b{font:700 14px var(--d);white-space:nowrap}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .tile{background:var(--card2);border-radius:14px;padding:10px 12px;min-width:0;text-align:left;display:block;width:100%}
-.tile .v{font:800 22px var(--d)}
+.tile .v{font:700 22px var(--d)}
 .tile .v small{font:13px var(--t);color:var(--muted)}
 .tile em{font-style:normal;font-size:12px}
 .rec{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 12px}
@@ -524,9 +523,9 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .flame{display:flex;align-items:center;gap:14px}
 .flame .f{width:64px;height:72px;flex:none;position:relative;display:grid;place-items:center}
 .flame .f svg{position:absolute;inset:0;width:100%;height:100%}
-.flame .f b{position:relative;font:800 24px var(--d);color:#fff;margin-top:14px;text-shadow:0 2px 0 #000}
+.flame .f b{position:relative;font:700 24px var(--d);color:#fff;margin-top:14px;text-shadow:0 2px 0 #000}
 .goals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.goals button{min-height:56px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font:800 16px var(--d)}
+.goals button{min-height:56px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font:700 16px var(--d)}
 .goals button small{display:block;font:11px var(--t);color:var(--muted)}
 .goals button[aria-pressed=true]{border-color:var(--fire);background:color-mix(in srgb,var(--fire) 14%,var(--card))}
 .bodymap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -546,7 +545,7 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .mile::before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:2px;background:var(--card3)}
 .mile div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;position:relative;font-size:14px}
 .mile div::before{content:"";position:absolute;left:-20px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--card3);border:2px solid var(--bg)}
-.mile b{font:800 15px var(--d);font-variant-numeric:tabular-nums}
+.mile b{font:700 15px var(--d);font-variant-numeric:tabular-nums}
 .mile span{color:var(--muted)}
 .mile .g::before{background:var(--gold);box-shadow:0 0 8px color-mix(in srgb,var(--gold) 60%,transparent)}
 .mile .g b,.mile .g span{color:var(--gold)}
@@ -566,7 +565,7 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .ba .after{clip-path:inset(0 0 0 50%)}
 .ba .handle{position:absolute;top:0;bottom:0;left:50%;width:3px;background:var(--gold);transform:translateX(-50%)}
 .ba .handle::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:var(--gold);color:#000;display:grid;place-items:center;font-weight:700}
-.ba .lb{position:absolute;top:8px;font:800 12px var(--d);background:rgba(0,0,0,.6);padding:3px 8px;border-radius:8px}
+.ba .lb{position:absolute;top:8px;font:700 12px var(--d);background:rgba(0,0,0,.6);padding:3px 8px;border-radius:8px}
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 td,th{padding:5px 2px;text-align:right;border-top:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
 details summary{cursor:pointer;color:var(--muted);font-size:13px;min-height:36px;display:flex;align-items:center}
@@ -577,7 +576,7 @@ svg.hist{width:100%;height:auto;background:var(--card2);border-radius:14px}
 /* Программы */
 .prog{gap:12px}
 .prog .ph{display:flex;gap:12px;align-items:flex-start}
-.prog .pic{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--fire),var(--heatlo));display:grid;place-items:center;font:800 20px var(--d);color:var(--ink);flex:none}
+.prog .pic{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--fire),var(--heatlo));display:grid;place-items:center;font:700 20px var(--d);color:var(--ink);flex:none}
 .prog.recd{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
 .pday{display:flex;flex-direction:column;gap:6px}
 .pday>button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 12px;border-radius:12px;background:var(--card2);text-align:left}
@@ -599,7 +598,7 @@ code{font-size:12.5px;overflow-wrap:anywhere;user-select:all;background:var(--ca
 .startc{display:flex;flex-direction:column;gap:8px}
 .startc .btn{min-height:64px;font-size:20px}
 .startc .sub{text-align:center}
-.wbar .clk{font:800 34px/1 var(--d);font-variant-numeric:tabular-nums;color:var(--text)}
+.wbar .clk{font:700 34px/1 var(--d);font-variant-numeric:tabular-nums;color:var(--text)}
 .wbar .clkw{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .wbar .clkw small{color:var(--muted);font-size:13px}
 .restbar{flex-wrap:wrap;padding:10px 10px 12px 14px}
@@ -610,12 +609,12 @@ code{font-size:12.5px;overflow-wrap:anywhere;user-select:all;background:var(--ca
 .restbar.go .t{color:var(--good)}
 .myp .dlist{display:flex;flex-direction:column;gap:6px}
 .myp .dd{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:52px;padding:8px 12px;border-radius:14px;background:var(--card2)}
-.myp .dd .wk{font:800 12px var(--d);color:var(--muted);min-width:44px}
-.myp .dd b{font:800 15px var(--d)}
+.myp .dd .wk{font:700 12px var(--d);color:var(--muted);min-width:44px}
+.myp .dd b{font:700 15px var(--d)}
 .myp .dd small{display:block;color:var(--muted);font-size:12px}
 .myp .dd.ok{opacity:.65}
 .myp .dd.nx{background:color-mix(in srgb,var(--fire) 18%,var(--card2));border:1px solid var(--fire)}
-.myp .dd i.st{margin-left:auto;font-style:normal;color:var(--muted);font-weight:800}
+.myp .dd i.st{margin-left:auto;font-style:normal;color:var(--muted);font-weight:700}
 .myp .dd.ok i.st{color:var(--good)}
 .myp .dex button{display:flex;align-items:center;gap:10px;font-size:14px;text-align:left;width:100%;min-height:48px}
 .myp .dex{display:flex;flex-direction:column;gap:6px;padding:4px 0 6px 12px}
@@ -628,9 +627,48 @@ main{position:relative}
 .langb{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:21px;line-height:1;flex:none}
 .langf{position:absolute;top:10px;right:16px;z-index:5}
 .langs{display:flex;flex-direction:column;gap:8px}
-.langs button{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:16px;background:var(--card2);font:800 17px var(--d);text-align:left}
+.langs button{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:16px;background:var(--card2);font:700 17px var(--d);text-align:left}
 .langs button[aria-pressed="true"]{outline:2px solid var(--fire)}
 .langs button span{font-size:24px}
+html,body{touch-action:manipulation;overscroll-behavior:none}
+#app.fadein>*{animation:fin .28s ease-out both}
+@keyframes fin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#app.fadein>*{animation:none}}
+.dstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:2px}
+.dstrip button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;border-radius:12px;min-height:52px}
+.dstrip button small{font-size:11px;color:var(--muted);text-transform:lowercase}
+.dstrip button b{font:600 16px var(--d)}
+.dstrip button i{width:4px;height:4px;border-radius:50%;background:transparent}
+.dstrip button i.on{background:var(--good)}
+.dstrip button[aria-pressed="true"]{background:rgba(255,255,255,.1)}
+.karc{position:relative;display:flex;flex-direction:column;align-items:center;margin:0 auto;padding:0;min-width:0}
+.karc svg{display:block;max-width:100%}
+.karc .kv{position:absolute;top:44px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.karc .kv b{font:700 34px/1 var(--d);letter-spacing:-.5px}
+.karc .kv small{font-size:12.5px;color:var(--muted)}
+.karc .kl{font-size:13.5px;color:var(--muted);margin-top:2px}
+.karc .kl.dn{color:var(--bad)}
+.dleft{position:relative;justify-content:center}
+.dleft .dscore{position:absolute;right:0;top:0;transform:scale(.82);transform-origin:top right}
+.mtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mtile{background:rgba(255,255,255,.05);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.mtile b{font:700 16px var(--d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtile b small{font-size:11.5px;font-weight:500;color:var(--muted)}
+.mtile span{font-size:12px;color:var(--muted)}
+.mtile i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.mtile i em{display:block;height:100%;border-radius:3px}
+.hpast{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--muted);font-size:14px}
+.hpast b{color:var(--text)}
+.hpast .lnk{margin-left:auto}
+.wellc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:60px;padding:10px 14px;background:var(--card);border-radius:18px}
+.wellc .gi{width:36px;height:36px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none}
+.wellc b{font:700 15px var(--d);display:block}
+.wellc small{color:var(--muted);font-size:12.5px}
+.wellc>svg:last-child,.wellc>i:last-child{margin-left:auto}
+.wellc.done .gi{color:var(--good)}
+.wchips{display:flex;flex-wrap:wrap;gap:8px}
+.wchips button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--card2);font-weight:600}
+.wchips button[aria-pressed="true"]{background:var(--fire);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -651,6 +689,11 @@ main{position:relative}
 const API = "https://pfdiblftrpeqjabuppcw.supabase.co/functions/v1/app";
 const tg = window.Telegram?.WebApp;
 try { tg?.ready(); tg?.expand(); } catch {}
+// v2.16 (как у AIWA): свайп вниз по содержимому не закрывает и не сворачивает приложение — только крестик или шапка
+try { tg?.disableVerticalSwipes?.(); tg?.setHeaderColor?.("#000000"); tg?.setBackgroundColor?.("#000000"); } catch {}
+// Без масштаба щипком и двойным тапом (iOS не слушает user-scalable=no)
+["gesturestart", "gesturechange"].forEach((e) => document.addEventListener(e, (ev) => ev.preventDefault(), { passive: false }));
+document.addEventListener("touchmove", (ev) => { if (ev.touches.length > 1) ev.preventDefault(); }, { passive: false });
 const QS = new URLSearchParams(location.search);
 const MOCK = QS.get("mock");
 // Палитра: ?palette=… для просмотра, иначе сохранённая, иначе «Графит» (выбор Азамата 30.11.2026). Цвета для SVG и графиков — из CSS-переменных
@@ -1067,6 +1110,7 @@ const IC = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   scale: '<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0L13 12"/>',
   dumbbell: '<path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
@@ -1174,7 +1218,9 @@ function loadExMedia() { fetch("ex/ru.json?v=1").then((r) => r.ok ? r.json() : {
 // ---------- v2.14: узбекский язык (01.12.2026) ----------
 // Ссылка из бота приходит с &l=uz. Текст на экране переводим по словарю i18n/uz.json (готовый) + чего нет — спрашиваем сервер (action i18n)
 // и храним на телефоне. Числа заменяем метками ⟦a⟧, ⟦b⟧ — «3 подхода» и «5 подходов» переводятся один раз. Менять вместе с _shared/i18n.ts.
-const LANG = QS.get("l") === "uz" ? "uz" : "ru";
+// v2.16: язык помним на телефоне; кнопка меню Telegram открывает без &l=uz, поэтому берём сохранённый, а сервер (R.lang) — главный
+// Порядок: ссылка (&l=) → сохранённый на телефоне → язык Telegram (узбекский → uz) → русский. Сервер (R.lang) потом поправит
+let LANG = QS.get("l") === "uz" ? "uz" : QS.get("l") === "ru" ? "ru" : (() => { try { const v = localStorage.getItem("ud_lang"); if (v === "uz" || v === "ru") return v; } catch {} return String(tg?.initDataUnsafe?.user?.language_code || "").startsWith("uz") ? "uz" : "ru"; })();
 let UZ = {}; const UZMISS = new Set(); let uzT = null, uzRaf = 0;
 window.__uzMiss = new Set(); // для сборки словаря в демо
 const uzNorm = (s) => { const nums = []; const k = s.replace(/\d+(?:[.,]\d+)*/g, (m) => { nums.push(m); return `⟦${String.fromCharCode(97 + nums.length - 1)}⟧`; }); return { k, nums }; };
@@ -1200,8 +1246,9 @@ function uzFlush() {
     try { const r = await post({ action: "i18n", texts: list }); if (r?.map) { for (const [k, v] of Object.entries(r.map)) if (v && !/[а-яё]{3,}/i.test(v)) UZ[k] = v; ls.set("ud_uz", UZ); uzWalk(document.body); } } catch {}
   }, 500);
 }
+let uzOn = false;
 async function uzInit() {
-  if (LANG !== "uz") return;
+  if (LANG !== "uz" || uzOn) return; uzOn = true;
   document.documentElement.lang = "uz";
   UZ = ls.get("ud_uz", {}) || {};
   try { const r = await fetch("i18n/uz.json?v=1"); if (r.ok) UZ = { ...(await r.json()), ...UZ }; } catch {}
@@ -1214,8 +1261,15 @@ const fmtSet = (s) => (s[0] > 0 ? nw(s[0]) + "×" : "") + s[1];
 const fmtSets = (a) => { const w = a.filter(isWarm).length, r = a.filter((x) => !isWarm(x)).map(fmtSet).join(", "); return (w ? "разминка " + w + (r ? " · " : "") : "") + r; };
 
 // ---------- отрисовка ----------
+// Графики нужны только в «Прогрессе» и на странице упражнения — библиотеку (~200 КБ) грузим, когда туда зашли
+let chartP = null;
+function needChart() {
+  if (window.Chart || chartP) return;
+  chartP = new Promise((ok) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"; sc.onload = () => { ok(); render(); }; sc.onerror = () => { chartP = null; ok(); }; document.head.appendChild(sc); });
+}
 function render() {
   if (!R || !G) return;
+  if (S.tab === "progress" || S.sub.at(-1)?.v === "info") needChart();
   const top = S.sub.at(-1);
   document.body.classList.toggle("notabs", !!top);
   let h = "";
@@ -1247,7 +1301,7 @@ function normRows(n) {
   return `<div class="nrow"><span>Обмен веса в покое<small class="sub" style="display:block">столько тело тратит, просто живя</small></span><b>${n0(n.bmr)}</b></div>
     <div class="nrow"><span>Обычная активность<small class="sub" style="display:block">${esc(n.activity_label)}</small></span><b>${sg(n.activity)}</b></div>
     <div class="nrow"><span>Под цель</span><b>${sg(n.goal_adjust)}</b></div>
-    <div class="nrow tot"><span><b style="font:800 15px var(--d)">Норма на день</b>${n.train_plus ? `<small class="sub" style="display:block">в день зала +${n0(n.train_plus)}</small>` : ""}</span><b>${n0(n.rest)}</b></div>
+    <div class="nrow tot"><span><b style="font:700 15px var(--d)">Норма на день</b>${n.train_plus ? `<small class="sub" style="display:block">в день зала +${n0(n.train_plus)}</small>` : ""}</span><b>${n0(n.rest)}</b></div>
     ${n.manual ? `<div class="sub">Норму настроили вручную, поэтому она отличается от расчёта.</div>` : ""}
     <div class="sub">Обмен — по формуле Миффлина–Сан Жеора из роста, веса и возраста. Белок ${n0(n.protein)} г — чтобы уходил жир, а не мышцы.</div>`;
 }
@@ -1302,7 +1356,8 @@ function vHome() {
   const kcal = +day.kcal || 0, prot = +day.protein || 0, left = Math.round(kT - kcal), pLeft = Math.max(0, Math.round(pT - prot));
   const close = Math.round(100 * (Math.min(1, kcal / kT) * .5 + Math.min(1, prot / pT) * .5));
   const act = active(), gymDay = !G.session && (act || (G.trains !== false && R.workout?.date === G.today && R.workout.items?.length) || (G.trains !== false && G.day_plan?.date === G.today && G.day_plan.ids?.length));
-  const ds = R.day_score, C = 2 * Math.PI * 46;
+  const hd = S.hday && S.hday !== R.today ? (R.days || []).find((r) => r.date === S.hday) || { date: S.hday, kcal: 0, protein: 0, fat: 0, carbs: 0, meals: 0 } : null;
+  const ds = hd ? null : R.day_score, C = 2 * Math.PI * 46;
   const qd = (R.quests || []).filter((q) => q.done).length;
   const slots = {}; (R.meals_today || []).forEach((m) => { slots[slotOf(m)] = 1; });
   HC = { left, close, pLeft, kcal, slots, trainedToday: !!G.session && !act, gymDay: !!gymDay };
@@ -1325,19 +1380,50 @@ function vHome() {
     <div class="dfloor"></div>
     <div class="dduck" data-a="duckTap" role="button" tabindex="0" aria-label="Утёнок. Нажми — он что-то скажет">${duckArt(duckMood(HC), st.n)}${duckMood(HC) === "base" && !reduceMotion() ? `<video class="duckloop" autoplay loop muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture><source src="duck/idle.mov?v=1" type='video/mp4; codecs="hvc1"'><source src="duck/idle.webm?v=1" type="video/webm"></video>` : ""}</div>
     <div class="dglass">
+    ${dayStrip()}
     <div class="dleft">
-      <div><div class="big2 num ${left < 0 ? "dn" : ""}">${n0(Math.abs(left))}</div><div class="sub">${left >= 0 ? "ккал осталось" : "ккал сверх нормы"}<button class="ninfo" data-a="normInfo" aria-label="Откуда норма">ⓘ</button></div></div>
+      ${kArc(hd ? +hd.kcal || 0 : kcal, hd ? (hd.kcal_target || kT) : kT)}
       ${ds != null ? `<button class="dscore" data-a="scoreInfo" aria-label="Польза дня ${nw(ds)} из 10. Подробнее"><svg viewBox="0 0 100 100" width="58" height="58"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--card2)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${scoreCol(ds)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${2 * Math.PI * 42}" stroke-dashoffset="${2 * Math.PI * 42 * (1 - ds / 10)}" transform="rotate(-90 50 50)"/></svg><b class="num">${nw(Math.round(ds * 10) / 10)}</b><span>польза ⓘ</span></button>` : ""}</div>
-    <div class="pbar" role="img" aria-label="День закрыт на ${close}%"><div class="hd"><span>День закрыт</span><span class="num"><b>${close}%</b></span></div><div class="bar day"><i style="width:${Math.min(100, close)}%;background:var(--fire)"></i></div></div>
-    <div class="pbar"><div class="hd"><span>Белок</span><span class="num"><b>${n0(prot)}</b> / ${n0(pT)} г${pLeft ? ` · ещё ${pLeft}` : " ✓"}</span></div><div class="bar"><i style="width:${Math.min(100, prot / pT * 100)}%;background:linear-gradient(90deg,color-mix(in srgb,var(--prot) 70%,var(--bg)),var(--prot))"></i></div></div>
+    ${macroTiles(hd || day, hd ? (hd.kcal_target || kT) : kT, pT, t.fat_max_g || 70)}
     </div>
   </section>
   ${main}
   ${gctx}
-  <section class="feed" aria-label="Лента дня">${feed()}</section>
+  ${hd ? `<div class="hpast"><b>${esc(dayName(hd.date))}</b> · ${hd.meals || 0} ${plural(hd.meals || 0, "приём", "приёма", "приёмов")} еды${hd.trained ? " · тренировка" : ""}${hd.weighed ? " · взвешивание" : ""}<button class="lnk" data-a="hday" data-v="">к сегодня ›</button></div>` : `<section class="feed" aria-label="Лента дня">${feed()}</section>`}
+  ${hd ? "" : wellCard()}
   ${R.next_weigh_days != null ? `<div class="hline">${R.next_weigh_days != null ? `<button class="hw" data-a="toBody">${ico("scale")}<span>${R.next_weigh_days === 0 ? "<b>Взвешивание сегодня</b>" : `Взвешивание <b>через ${R.next_weigh_days} ${plural(R.next_weigh_days, "день", "дня", "дней")}</b>`}</span></button>` : ""}</div>` : ""}
   ${(R.quests || []).length ? `<details class="fold"><summary><b>Задания на сегодня</b><em class="num">${qd}/${R.quests.length}</em></summary>
     <div class="fin">${R.quests.map((q) => `<div class="quest ${q.done ? "done" : q.fail ? "fail" : ""}"><div class="ic">${q.emoji}</div><div class="t">${esc(q.title)}${q.target ? `<small class="num">${n0(q.value)} / ${n0(q.target)}</small>` : ""}</div><div class="ok">${q.done ? "✓" : q.fail ? "✕" : ""}</div></div>`).join("")}</div></details>` : ""}`;
+}
+// v2.16 (как у AIWA): калории дугой — съел из нормы; под ней «осталось». Зелёная в норме, жёлтая у 95–105%, красная сверх
+function kArc(eat, target) {
+  const r = 70, L = Math.PI * r, k = target > 0 ? eat / target : 0, f = Math.min(1, k), col = k > 1.05 ? "var(--bad)" : k > .95 ? "var(--warn)" : "var(--good)", left = Math.round(target - eat);
+  return `<button class="karc" data-a="normInfo" aria-label="Съедено ${n0(eat)} из ${n0(target)} ккал. Откуда норма">
+    <svg viewBox="0 0 180 100" width="200" height="112" aria-hidden="true"><path d="M20 92 A70 70 0 0 1 160 92" fill="none" stroke="var(--card2)" stroke-width="13" stroke-linecap="round"/>
+    <path d="M20 92 A70 70 0 0 1 160 92" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${(L * f).toFixed(1)} ${L.toFixed(1)}" style="transition:stroke-dasharray .6s ease"/></svg>
+    <span class="kv"><b class="num">${n0(eat)}</b><small>из ${n0(target)} ккал</small></span>
+    <span class="kl ${left < 0 ? "dn" : ""}">${left >= 0 ? `осталось ${n0(left)}` : `сверх нормы ${n0(-left)}`} ⓘ</span></button>`;
+}
+function macroTiles(d, kT, pT, fT) {
+  const cT = Math.max(50, Math.round((kT - pT * 4 - fT * 9) / 4));
+  const tile = (name, v, t, col, max) => `<div class="mtile"><b class="num">${n0(v)}<small>/${n0(t)}</small></b><span>${name}, г</span><i><em style="width:${Math.min(100, t ? v / t * 100 : 0).toFixed(0)}%;background:${max && v > t ? "var(--bad)" : col}"></em></i></div>`;
+  return `<div class="mtiles">${tile("Белок", +d.protein || 0, pT, "var(--prot)")}${tile("Жиры", +d.fat || 0, fT, "var(--fat)", true)}${tile("Углеводы", +d.carbs || 0, cT, "var(--carb)")}</div>`;
+}
+// Лента дат: последние 7 дней, точка — день с записями. Прошлый день показывает свои калории и Б/Ж/У
+function dayStrip() {
+  const days = []; for (let i = 6; i >= 0; i--) days.push(new Date(Date.parse(R.today + "T12:00:00Z") - i * 864e5).toISOString().slice(0, 10));
+  const cur = S.hday || R.today, by = Object.fromEntries((R.days || []).map((r) => [r.date, r]));
+  return `<div class="dstrip" role="group" aria-label="День">${days.map((d) => { const dt = new Date(d + "T12:00:00Z"), r = by[d];
+    return `<button data-a="hday" data-v="${d === R.today ? "" : d}" aria-pressed="${d === cur}"><small>${dt.toLocaleDateString("ru-RU", { weekday: "short", timeZone: "UTC" })}</small><b class="num">${dt.getUTCDate()}</b><i class="${r && (r.meals > 0 || r.trained) ? "on" : ""}"></i></button>`; }).join("")}</div>`;
+}
+// Журнал самочувствия (как у AIWA): энергия, настроение, симптомы — в 3 тапа; тренер учитывает в плане
+const WELL = { energy: [["low", "Низкая"], ["mid", "Средняя"], ["high", "Высокая"]], mood: [["bad", "Плохое"], ["ok", "Нормальное"], ["good", "Хорошее"]],
+  sym: [["tired", "Усталость"], ["stress", "Стресс"], ["sleep", "Плохой сон"], ["doms", "Крепатура"], ["head", "Голова"], ["sick", "Простыл"]] };
+const wLabel = (k, v) => (WELL[k].find((x) => x[0] === v) || [])[1] || "";
+function wellCard() {
+  const w = R.wellbeing_today;
+  return w ? `<button class="wellc done" data-a="wellOpen"><span class="gi">${ico("check")}</span><span><b>Самочувствие отмечено</b><small>энергия ${esc(wLabel("energy", w.energy).toLowerCase())} · настроение ${esc(wLabel("mood", w.mood).toLowerCase())}${(w.symptoms || []).length ? " · " + w.symptoms.map((x) => wLabel("sym", x) || x).join(", ").toLowerCase() : ""}</small></span>${ico("chev", "i")}</button>`
+    : `<button class="wellc" data-a="wellOpen"><span class="gi">${ico("heart")}</span><span><b>Как ты сегодня?</b><small>энергия, настроение, сон — 3 тапа, тренер учтёт в плане</small></span>${ico("chev", "i")}</button>`;
 }
 const scoreCol = (v) => v >= 8 ? P.good : v >= 5 ? P.warn : P.bad;
 const scoreChip = (v) => v == null ? "" : `<span class="sc" style="background:${scoreCol(v)}">${nw(Math.round(v))}/10</span>`;
@@ -1377,7 +1463,7 @@ function homeSoft() { const act = active(); return `
 `; }
 function homeCoach() { const act = active(), cw = R.workout, cwToday = cw && cw.date === G.today && cw.items?.length; return `
   ${cw ? `<section class="card"><div class="hd"><h3>План тренера</h3><span class="tag">${cwToday ? "СЕГОДНЯ" : esc(dayName(cw.date)).toUpperCase()}</span></div>
-    <b style="font:800 18px var(--d)">${esc(cw.title)}</b>${cw.note ? `<div class="sub">${esc(cw.note)}</div>` : ""}
+    <b style="font:700 18px var(--d)">${esc(cw.title)}</b>${cw.note ? `<div class="sub">${esc(cw.note)}</div>` : ""}
     <ul class="list">${cw.items.map((it) => `<li><span>${esc(it.exercise)}</span><span class="num">${esc(it.sets)} · ${wLab(it)}</span></li>`).join("")}</ul>
     ${cwToday && !act ? `<button class="btn sec" data-a="startCoach">Начать по плану тренера</button>` : cwToday ? "" : `<div class="sub">Отмечать подходы можно в день тренировки.</div>`}</section>` : ""}
 
@@ -1666,7 +1752,7 @@ function vInfo(top) {
     body = !ss.length ? `<div class="empty">Ещё нет подходов. Сделай упражнение — тут появятся графики.</div>`
       : b ? card("cxR", "Лучший подход", Math.max(...ss.map((x) => x.r)), "повт.") + card("cxN", "Повторов за тренировку", ss.at(-1).reps, "повт.")
       : card("cxE", "Расчётный максимум на 1 раз", n1(Math.max(...ss.map((x) => x.e1))), "кг") + card("cxW", "Лучший вес", nw(Math.max(...ss.map((x) => x.w))), "кг") + card("cxV", "Объём за тренировку", n0(ss.at(-1).vol), "кг");
-    if (lv) body = `<section class="card"><h3>Уровень силы</h3><b style="font:800 20px var(--d);color:var(--gold)">${esc(lv.level)}</b><div class="sub">сильнее ${lv.pct}% тех, кто ходит в зал${lv.next_kg ? ` · до «${esc(lv.next_level)}» нужно ${nw(lv.next_kg)} кг` : ""}</div></section>` + body;
+    if (lv) body = `<section class="card"><h3>Уровень силы</h3><b style="font:700 20px var(--d);color:var(--gold)">${esc(lv.level)}</b><div class="sub">сильнее ${lv.pct}% тех, кто ходит в зал${lv.next_kg ? ` · до «${esc(lv.next_level)}» нужно ${nw(lv.next_kg)} кг` : ""}</div></section>` + body;
   } else if (tab === "hist") {
     body = H.length ? H.slice().reverse().map((x) => `<section class="card" style="gap:6px"><div class="hd"><b>${esc(dayName(x.date))}</b><span class="sub">${x.sets.length} ${plural(x.sets.length, "подход", "подхода", "подходов")}</span></div>
       <ul class="list">${x.sets.map((t, i) => `<li><span>${isWarm(t) ? "Р" : i + 1 - x.sets.slice(0, i).filter(isWarm).length}. ${t[0] > 0 ? nw(t[0]) + " кг × " : ""}${t[1]}${t[0] > 0 ? "" : " раз"}</span><span>${isWarm(t) ? "разминка" : t[0] > 0 ? "≈ " + n1(e1rm(+t[0], +t[1])) + " кг" : ""}</span></li>`).join("")}</ul></section>`).join("") : `<div class="empty">История пуста.</div>`;
@@ -1703,16 +1789,16 @@ function vFinish() {
 function vDone() {
   const d = S.done || {}, st = R.stage?.n || 1;
   const goal = G.streak_goal, wks = G.streak_weeks || 0;
-  return `<div class="center" style="padding-top:8px"><div class="sub" style="color:var(--good);font:800 15px var(--d)">Молодец!</div><h1>Тренировка №${d.number || "—"}</h1></div>
+  return `<div class="center" style="padding-top:8px"><div class="sub" style="color:var(--good);font:700 15px var(--d)">Молодец!</div><h1>Тренировка №${d.number || "—"}</h1></div>
   ${shareHero({ kg: d.volume || 0, no: d.number || G.session_no, title: G.session?.name || S.fin?.name, sets: d.sets || 0, rec: recLine2(), recId: todayRecs()[0]?.id, name: G.me_name?.name, female: G.me_name?.female, prev: G.prev_session?.volume || 0,
     date: new Date(G.today + "T12:00:00Z").toLocaleDateString("ru-RU", { day: "numeric", month: "long" }), streak: G.streak_weeks || 0 })}
   <section class="scard" style="display:none"><div class="duck">${duckArt("base", st)}</div>
     <div class="sgrid"><div><b class="num">${ton(d.volume || 0)}</b><small>поднято</small></div><div><b class="num">${d.minutes ? d.minutes + " мин" : "—"}</b><small>длительность</small></div>
       <div><b class="num">${d.sets || 0}</b><small>подходов</small></div><div><b class="num" style="color:${d.records ? "var(--gold)" : "inherit"}">${d.records ? "🏆 " + d.records : 0}</b><small>${plural(d.records || 0, "рекорд", "рекорда", "рекордов")}</small></div></div>
     ${(d.muscles || []).length ? `<div class="chips" style="justify-content:center">${d.muscles.map((m) => `<span class="tag fire" style="margin:0">${esc(MUSCLE_RU[m] || m)}</span>`).join("")}</div>` : ""}
-    <div style="font:800 14px var(--d);color:var(--muted);letter-spacing:1px">UGLY DUCK</div></section>
+    <div style="font:700 14px var(--d);color:var(--muted);letter-spacing:1px">UGLY DUCK</div></section>
   <button class="btn" data-a="sharePrev">Поделиться результатом в Stories</button>
-  <section class="card"><div class="flame"><div class="f">${FLAME}<b class="num">${wks}</b></div><div><b style="font:800 17px var(--d)">Серия недель</b><div class="sub">Хотя бы одна тренировка в неделю — и серия живёт.${goal ? ` Цель: ${goal} ${plural(goal, "неделя", "недели", "недель")}.` : ""}</div></div></div>
+  <section class="card"><div class="flame"><div class="f">${FLAME}<b class="num">${wks}</b></div><div><b style="font:700 17px var(--d)">Серия недель</b><div class="sub">Хотя бы одна тренировка в неделю — и серия живёт.${goal ? ` Цель: ${goal} ${plural(goal, "неделя", "недели", "недель")}.` : ""}</div></div></div>
     ${goal ? "" : `<div class="sub">Выбери цель серии:</div>${goalBtns(goal)}`}</section>
   <button class="btn ghost" data-a="close">Вернуться в чат</button><button class="btn sec" data-a="doneHome">На главную</button>`;
 }
@@ -1730,7 +1816,7 @@ function vProgress() {
 function pOverview() {
   const goal = G.streak_goal, wks = G.streak_weeks || 0, achDone = (R.achievements || []).filter((a) => a.done).length;
   return `
-  <section class="card"><div class="flame"><div class="f">${FLAME}<b class="num">${wks}</b></div><div style="flex:1;min-width:0"><b style="font:800 17px var(--d)">${wks} ${plural(wks, "неделя", "недели", "недель")} подряд с залом</b>
+  <section class="card"><div class="flame"><div class="f">${FLAME}<b class="num">${wks}</b></div><div style="flex:1;min-width:0"><b style="font:700 17px var(--d)">${wks} ${plural(wks, "неделя", "недели", "недель")} подряд с залом</b>
     <div class="sub">Хотя бы одна тренировка в неделю — и серия живёт. Текущая неделя серию не рвёт.</div></div></div>
     ${goal ? `<div class="hd sub"><span>Цель ${goal} ${plural(goal, "неделя", "недели", "недель")}</span><span class="num">${Math.min(wks, goal)}/${goal}</span></div><div class="bar"><i style="width:${Math.min(100, wks / goal * 100)}%"></i></div>` : `<div class="sub">Выбери цель серии:</div>`}
     ${goalBtns(goal)}</section>
@@ -1757,7 +1843,7 @@ function recoveryCard() {
   const avg = rec.length ? Math.round(rec.reduce((a, x) => a + x.pct, 0) / rec.length) : 100, C = 2 * Math.PI * 42;
   const tired = rec.filter((m) => m.pct < 100).sort((a, b) => a.pct - b.pct), fresh = rec.filter((m) => m.pct >= 100);
   return `<section class="card"><div class="hd" style="align-items:center"><div><h3>Восстановление мышц</h3><div class="sub" style="margin-top:4px">Какие мышцы готовы к тренировке</div></div>
-    <svg viewBox="0 0 100 100" width="68" height="68" role="img" aria-label="В среднем ${avg}%"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--card2)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${recCol(avg)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - avg / 100)}" transform="rotate(-90 50 50)"/><text x="50" y="58" text-anchor="middle" fill="${P.text}" font-size="24" font-family=ui-rounded,-apple-system,system-ui>${avg}%</text></svg></div>
+    <svg viewBox="0 0 100 100" width="68" height="68" role="img" aria-label="В среднем ${avg}%"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--card2)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${recCol(avg)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - avg / 100)}" transform="rotate(-90 50 50)"/><text x="50" y="58" text-anchor="middle" fill="${P.text}" font-size="24" font-family=-apple-system,system-ui>${avg}%</text></svg></div>
     ${bodyPair((k) => by[k] ? recCol(by[k].pct) : null, (k) => by[k] ? `${by[k].name}: ${by[k].pct}%` : "")}
     <div class="dots3"><span><i style="background:var(--bad)"></i>устала, меньше 50%</span><span><i style="background:var(--warn)"></i>восстанавливается</span><span><i style="background:var(--good)"></i>готова</span></div>
     ${tired.length ? `<div class="rlist">${tired.map((m) => `<div><span>${esc(m.name)}</span><b style="color:${recCol(m.pct)}">${m.pct}%</b><small>${readyIn(m)}</small></div>`).join("")}</div>` : `<div class="sub">Все мышцы свежие — можно грузить любую группу.</div>`}
@@ -1928,7 +2014,7 @@ function vCatalog() {
   const cur = G.current, recId = G.recommended_program;
   const progs = (G.programs || []).slice().sort((a, b) => (b.id === recId) - (a.id === recId));
   return topBar("Каталог программ") + progs.map((p) => { const isCur = cur?.id === p.id, isRec = p.id === recId;
-    return `<section class="card prog ${isRec ? "recd" : ""}"><div class="ph"><div class="pic">${p.perWeek}×</div><div style="flex:1;min-width:0"><b style="font:800 17px/1.2 var(--d)">${esc(p.title)}</b>${isRec ? `<span class="tag">⭐ рекомендую</span>` : ""}${isCur ? `<span class="tag fire">сейчас</span>` : ""}<div class="sub" style="margin-top:4px">${esc(p.who)}</div></div></div>
+    return `<section class="card prog ${isRec ? "recd" : ""}"><div class="ph"><div class="pic">${p.perWeek}×</div><div style="flex:1;min-width:0"><b style="font:700 17px/1.2 var(--d)">${esc(p.title)}</b>${isRec ? `<span class="tag">⭐ рекомендую</span>` : ""}${isCur ? `<span class="tag fire">сейчас</span>` : ""}<div class="sub" style="margin-top:4px">${esc(p.who)}</div></div></div>
       <div class="pday">${p.days.map((d, i) => { const k = p.id + i, open = S.openDay[k], mins = d.minutes || d.ids.length * 8;
         return `<button data-a="day" data-v="${k}" aria-expanded="${!!open}"><span>${esc(d.name)}</span><small>${d.ids.length} упр. · ≈${mins} мин ${open ? "▴" : "▾"}</small></button>${open ? `<div class="myp"><div class="dex">${d.ids.map((id) => ex(id)).filter(Boolean).map((e) => `<button data-a="info" data-id="${e.id}">${exThumb(e) || `<span class="mus">${fig(e.group, e.muscles)}</span>`}<span>${esc(e.name)}</span></button>`).join("")}</div></div>` : ""}`; }).join("")}</div>
       ${isCur ? "" : `<button class="btn ${isRec && !cur ? "" : "sec"} sm" data-a="progSet" data-v="${p.id}" ${S.busy ? "disabled" : ""}>Выбрать программу</button>`}</section>`; }).join("")
@@ -1943,7 +2029,7 @@ function vProgEdit() {
   const pe = S.pe, ok = pe.days.some((d) => d.ids.length);
   return topBar("Своя программа") + `<section class="card pedit"><h3>Название</h3><input data-pe="title" value="${esc(pe.title)}" maxlength="40" aria-label="Название программы">
     <h3>Сколько раз в неделю</h3><div class="chips">${[2, 3, 4, 5].map((n) => `<button data-a="peWeek" data-v="${n}" aria-pressed="${pe.perWeek === n}">${n}</button>`).join("")}</div></section>
-  ${pe.days.map((d, i) => `<section class="card pedit"><div class="pday2"><input data-pe="day" data-i="${i}" value="${esc(d.name)}" maxlength="30" aria-label="Название дня" style="font:800 16px var(--d)">
+  ${pe.days.map((d, i) => `<section class="card pedit"><div class="pday2"><input data-pe="day" data-i="${i}" value="${esc(d.name)}" maxlength="30" aria-label="Название дня" style="font:700 16px var(--d)">
     ${d.ids.map((id) => ex(id)).filter(Boolean).map((e, j) => `<div class="pex">${exThumb(e) || `<span class="mus">${fig(e.group, e.muscles)}</span>`}<span>${esc(e.name)}<small class="sub" style="display:block">${esc(e.group)}</small></span><button data-a="peDel" data-i="${i}" data-v="${j}" aria-label="Убрать">✕</button></div>`).join("")}
     <button class="btn sec sm" data-a="peAdd" data-i="${i}">${ico("plus")}Упражнения</button>
     ${pe.days.length > 1 ? `<button class="lnk" data-a="peDayDel" data-i="${i}" style="align-self:flex-start;color:var(--muted)">Убрать день</button>` : ""}</div></section>`).join("")}
@@ -2002,8 +2088,8 @@ function renderSheet() {
   if (sh.t === "idea") h = `<h2>Предложить идею</h2><div class="sub">Чего не хватает? Что мешает? Читаю всё сам.</div><textarea id="ideaIn" maxlength="1000" placeholder="Например: хочу видеть воду за день" aria-label="Твоя идея"></textarea><button class="btn" data-a="ideaSend" ${S.busy ? "disabled" : ""}>${S.busy ? "Отправляю…" : "Отправить"}</button>`;
   if (sh.t === "edit") { const e = ex(sh.id);
     h = `<h2>Подход ${sh.i + 1}</h2><div class="sub">${esc(e.name)}</div>
-      <div class="tiles"><label class="tile"><div class="sub">Вес, кг</div><input id="eW" inputmode="decimal" value="${esc(sh.w)}" aria-label="Вес, кг" style="font:800 22px var(--d);margin-top:4px"></label>
-        <label class="tile"><div class="sub">Повторы</div><input id="eR" inputmode="numeric" value="${esc(sh.r)}" aria-label="Повторы" style="font:800 22px var(--d);margin-top:4px"></label></div>
+      <div class="tiles"><label class="tile"><div class="sub">Вес, кг</div><input id="eW" inputmode="decimal" value="${esc(sh.w)}" aria-label="Вес, кг" style="font:700 22px var(--d);margin-top:4px"></label>
+        <label class="tile"><div class="sub">Повторы</div><input id="eR" inputmode="numeric" value="${esc(sh.r)}" aria-label="Повторы" style="font:700 22px var(--d);margin-top:4px"></label></div>
       <h3>Тип</h3><div class="chips">${[["work", "Рабочий"], ["warm", "Разминка"], ["drop", "Дроп-сет"], ["fail", "До отказа"]].map(([k, l]) => `<button data-a="eKind" data-v="${k}" aria-pressed="${sh.kind === k}">${l}</button>`).join("")}</div>
       <h3>Запас повторов</h3><div class="chips">${["0", "1", "2", "3"].map((v) => `<button data-a="eRir" data-v="${v}" aria-pressed="${String(sh.rir) === v}" ${sh.kind === "fail" ? "disabled" : ""}>${v === "3" ? "3+" : v}</button>`).join("")}</div>
       <button class="btn" data-a="eSave" ${S.busy ? "disabled" : ""}>Сохранить</button>
@@ -2019,6 +2105,12 @@ function renderSheet() {
     h = `<h2>Заметка к упражнению</h2><div class="sub">${esc(e.name)} — будет закреплена над таблицей.</div><textarea id="noteIn" maxlength="300" placeholder="Сиденье на 4, хват шире плеч…">${esc(e.pinned_note || "")}</textarea>
       <button class="btn" data-a="noteSave" data-id="${e.id}" ${S.busy ? "disabled" : ""}>Сохранить</button>${e.pinned_note ? `<button class="btn sec" data-a="noteSave" data-id="${e.id}" data-v="clear">Убрать заметку</button>` : ""}`; }
   // v2.15: язык (01.12.2026) — подписи на двух языках, не переводим
+  if (sh.t === "well") {
+    const w = S.well || {}, row = (k, title, multi) => `<h3>${title}</h3><div class="wchips">${WELL[k].map(([v, l]) => `<button data-a="wellPick" data-v="${k}:${v}" aria-pressed="${multi ? (w.symptoms || []).includes(v) : w[k] === v}">${l}</button>`).join("")}</div>`;
+    h = `<h2>Как ты сегодня?</h2>${row("energy", "Энергия")}${row("mood", "Настроение")}${row("sym", "Что беспокоит", true)}
+      <input id="wNote" placeholder="Своё: например, болит колено" maxlength="120" value="${esc(w.note || "")}" aria-label="Свой симптом">
+      <button class="btn" data-a="wellSave" ${w.energy && w.mood ? "" : "disabled"}>Сохранить</button>`;
+  }
   if (sh.t === "lang") {
     h = `<h2 translate="no">Til · Язык</h2><div class="langs" translate="no">${[["uz", "🇺🇿", "O'zbekcha"], ["ru", "🇷🇺", "Русский"]].map(([k, f, l]) => `<button data-a="langSet" data-v="${k}" aria-pressed="${LANG === k}"><span>${f}</span>${l}</button>`).join("")}</div>`;
   }
@@ -2286,6 +2378,7 @@ document.addEventListener("input", (ev) => {
   const t = ev.target;
   if (S.sheet?.t === "edit" && (t.id === "eW" || t.id === "eR")) S.sheet[t.id === "eW" ? "w" : "r"] = t.value;
   if (t.dataset.inp) { const k = t.dataset.id + "_" + t.dataset.i; (S.inp[k] ||= {})[t.dataset.inp] = t.value; }
+  if (t.id === "wNote" && S.well) { S.well.note = t.value; return; }
   if (t.dataset.pe && S.pe) { if (t.dataset.pe === "title") S.pe.title = t.value; else S.pe.days[+t.dataset.i].name = t.value; return; }
   if (t.dataset.fin) { if (t.dataset.fin === "rpe") { S.fin.rpe = +t.value; $("#rpeV").textContent = nw(t.value); $("#rpeL").textContent = rpeLabel(+t.value); } else S.fin[t.dataset.fin] = t.value; }
 });
@@ -2429,7 +2522,12 @@ document.addEventListener("click", async (ev) => {
     case "progSet": { const r = await send({ action: "set_program", id: v || null }); if (r) { toast(v ? "Программа выбрана" : "Программа снята"); if (S.sub.at(-1)?.v === "catalog") S.sub.pop(); if (!MOCK) { try { G = await get("gym"); applyQueue(); } catch {} } } break; }
     case "day": S.openDay[v] = !S.openDay[v]; break;
     case "langOpen": S.sheet = { t: "lang" }; break;
-    case "langSet": { if (v === LANG) { S.sheet = null; break; } await send({ action: "set_lang", lang: v }, { quiet: true }); const u = new URL(location.href); if (v === "uz") u.searchParams.set("l", "uz"); else u.searchParams.delete("l"); location.replace(u.toString()); return; }
+    case "hday": S.hday = v || null; break;
+    case "wellOpen": { const w = R.wellbeing_today; S.well = w ? { ...w, symptoms: [...(w.symptoms || [])] } : { symptoms: [] }; S.sheet = { t: "well" }; break; }
+    case "wellPick": { const [k, val] = v.split(":"); if (k === "sym") { const a = S.well.symptoms; const i2 = a.indexOf(val); if (i2 >= 0) a.splice(i2, 1); else a.push(val); } else S.well[k] = val; try { tg?.HapticFeedback?.selectionChanged(); } catch {} break; }
+    case "wellSave": { const note = ($("#wNote")?.value || "").trim().slice(0, 120); const body = { energy: S.well.energy, mood: S.well.mood, symptoms: S.well.symptoms, note: note || null };
+      const r = await send({ action: "wellbeing", ...body }); if (r) { R.wellbeing_today = body; cachePut(); S.sheet = null; toast("Записал. Учту в плане"); } break; }
+    case "langSet": { if (v === LANG) { S.sheet = null; break; } await send({ action: "set_lang", lang: v }, { quiet: true }); try { localStorage.setItem("ud_lang", v); } catch {} const u = new URL(location.href); u.searchParams.set("l", v); location.replace(u.toString()); return; }
     case "catalog": S.sub.push({ v: "catalog" }); window.scrollTo(0, 0); break;
     case "progEdit": peInit(); S.sub.push({ v: "progEdit" }); window.scrollTo(0, 0); break;
     case "peWeek": S.pe.perWeek = +v; break;
@@ -2459,18 +2557,46 @@ function stub() {
     <button class="btn" data-stub style="max-width:320px">Пройти анкету в чате</button></div>`;
   document.querySelector("[data-stub]").onclick = () => { try { tg?.close ? tg.close() : history.back(); } catch {} };
 }
+// v2.16: прошлые данные с телефона — показываем сразу, свежие с сервера подменяют их, когда придут
+const CK = () => "ud_cache_" + (tg?.initDataUnsafe?.user?.id || "x");
+const todayTash = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+function cacheGet() { if (MOCK) return null; try { const c = JSON.parse(localStorage.getItem(CK()) || "null"); return c && c.R?.today === todayTash() ? c : null; } catch { return null; } }
+function cachePut() { if (MOCK) return; try { localStorage.setItem(CK(), JSON.stringify({ R, G, at: Date.now() })); } catch { try { localStorage.removeItem(CK()); } catch {} } }
+let booted = false;
+function boot(fresh) {
+  G.workout ||= []; G.exercises ||= []; R.hero = R.hero || [];
+  if (R.lang && R.lang !== LANG && fresh) {
+    try { localStorage.setItem("ud_lang", R.lang); } catch {}
+    if (R.lang === "uz") { LANG = "uz"; uzInit(); } else if (!QS.get("l")) { location.reload(); return false; }
+  }
+  if (!booted) { loadPlan(); loadExMedia(); uzInit(); }
+  return true;
+}
 (async () => {
   try {
-    [R, G] = await Promise.all([get(), get("gym")]);
-    G.workout ||= []; G.exercises ||= []; R.hero = [];
-    loadPlan(); loadExMedia(); uzInit();
+    const c = cacheGet();
+    if (c) { R = c.R; G = c.G; if (boot(false)) { booted = true; APP.classList.add("fadein"); render(); setTimeout(() => APP.classList.remove("fadein"), 400); } }
+    const [r0, g0] = await Promise.all([get(), get("gym")]);
+    const wasBooted = booted;
+    R = r0; G = g0; R.hero = [];
+    if (!boot(true)) return;
+    cachePut();
+    if (wasBooted) {
+      // уже показали прошлое — тихо обновляем, не мешая вводу
+      const dp = G.day_plan;
+      if (dp && dp.date === G.today && !S.plan.length) { S.plan = (dp.ids || []).filter((id) => ex(id)); }
+      applyQueue();
+      if (!document.activeElement?.dataset?.inp && !document.activeElement?.dataset?.fin && !document.activeElement?.dataset?.pe) render();
+      loadSelf(); return;
+    }
+    booted = true;
     const dp = G.day_plan;   // план дня с сервера важнее телефона; телефон — запасной вариант без связи
     if (dp && dp.date === G.today) { S.plan = (dp.ids || []).filter((id) => ex(id)); S.ss = Object.fromEntries(Object.entries(dp.ss || {}).map(([k, v]) => [k, +v])); if (dp.started_at) S.start = Date.parse(dp.started_at); }
     planSent = JSON.stringify(planBody());
     applyQueue();
     if (S.tab !== "home" || active()) { /* бот может вести сразу на трекер: app.html#train */ }
     if (!ls.get("ud_tour", 0)) S.tour = 0; // три подсказки при первом входе
-    render(); flush();
+    APP.classList.add("fadein"); render(); setTimeout(() => APP.classList.remove("fadein"), 400); flush();
     loadSelf(); // экран «Я», норма и неделя — в фоне
     clockTimer = setInterval(tickClock, 1000);
     try { const seen = +localStorage.getItem("stage_seen") || 1; if (R.stage.n > seen) { note("success"); document.querySelector(".hero .duck svg")?.animate([{ filter: "brightness(3)" }, { filter: "brightness(1)" }], 1200); toast(`Новая стадия: ${R.stage.name} 🦢`); } localStorage.setItem("stage_seen", R.stage.n); } catch {}
