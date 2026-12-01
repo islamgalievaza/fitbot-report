@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <!--
+  v2.3 (01.12.2026): 12 эмоций утёнка (настроения дня hungry/happy/strong/party/sleep, на тап — другая эмоция на 3 секунды).
   v2.2 (30.11.2026): экран «Я» (аллергии, ограничения, память, напоминания, утро, взвешивание, откуда норма, дефицит недели, соль/сахар), ⓘ у нормы на главной, тур из 3 подсказок, БЖУ цветом, оранжевый огонь серии. Ugly Duck — единое мини-приложение. v2.1 (30.11.2026): удаление тренировок и подходов — история открывается шторкой (подходы по упражнениям, удалить подход или всю тренировку), «Удалить тренировку» у сегодняшней. v2.0 (30.11.2026): живой утёнок — настроение по дню, тап = прыжок и реплика, праздник с конфетти при закрытом дне, свет карточки по времени суток (Ташкент), подсказка к баллу пользы, серые заготовки при загрузке. v1.9: главная «А» — утёнок стоит в карточке и выходит за её край, свет справа и тень влево, без линии пола, яркие зелёный и жёлтый как в iOS, цифры на тёмной плашке; «Графит» без цветного акцента (кнопки белые, как Apple Fitness). v1.8: палитра «Графит» по умолчанию (чёрный, серые карточки, коралловый акцент), главная «Б»: большой утёнок в центре, прогресс дня полоской. v1.7: фон «Риштан» как у утёнка (#1f358e), шрифт Apple (SF Pro), подпись кольца без наезда. v1.6: новый коралловый утёнок картинками (duck/*.webp). v1.5: палитра по умолчанию «Риштан». v1.4: все цвета в CSS-переменных, 4 палитры (data-palette на <html>, просмотр ?palette=fire|pond|rishtan|swan), экраны в стиле новой главной, тренировка на главной по контексту.
  v1.3 (30.11.2026): Главная «утёнок + лента дня» (выбор владельца, В2+В3), карточка еды, полезность дня, БЖУ-столбики, взвешивание, экран приватности фото, «Предложить идею».
  v1.2 (30.11.2026): Главная для тех, кто не ходит в зал (trains), цель недели, правка и удаление любого подхода, план дня на сервере (save_plan).
@@ -537,7 +538,9 @@ function duck(stageN, cls = "") {
 }
 // Новый фирменный коралловый утёнок (картинки из Higgsfield, 30.11.2026): duck/<настроение>.webp.
 // Пока есть base (обычный) и overate (объелся); остальные настроения добавим по мере рисования. Не загрузилось — рисуем прежнего SVG.
-const DUCK_ART = { base: "duck/base.webp?v=1", overate: "duck/overate.webp?v=1" };
+// 01.12.2026: 12 эмоций из Higgsfield (фон вырезан). В настроениях дня — hungry, happy, strong, party, sleep; остальные — для тапа по утёнку
+const DUCK_ART = { base: "duck/base.webp?v=1", overate: "duck/overate.webp?v=1", hungry: "duck/hungry.webp?v=1", happy: "duck/happy.webp?v=1", strong: "duck/strong.webp?v=1", party: "duck/party.webp?v=1", sleep: "duck/sleep.webp?v=1",
+  photo: "duck/photo.webp?v=1", chew: "duck/chew.webp?v=1", lift: "duck/lift.webp?v=1", joy: "duck/joy.webp?v=1", sus: "duck/sus.webp?v=1", detective: "duck/detective.webp?v=1", shock: "duck/shock.webp?v=1" };
 function duckArt(mood = "base", stageN = 1) {
   const src = DUCK_ART[mood] || DUCK_ART.base;
   return `<img class="duckart" src="${src}" alt="" draggable="false" onerror="this.outerHTML=duckFallback(${+stageN || 1})">`;
@@ -581,7 +584,10 @@ function duckTap(el, text) {
   el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");
   let b = el.querySelector(".dsay"); if (!b) { b = document.createElement("div"); b.className = "dsay"; b.setAttribute("role", "status"); el.appendChild(b); }
   b.textContent = t; b.style.animation = "none"; void b.offsetWidth; b.style.animation = "";
-  clearTimeout(sayT); sayT = setTimeout(() => b.remove(), 3600);
+  // Тап — на пару секунд другая эмоция утёнка (01.12.2026), потом обратно
+  const img = el.querySelector("img.duckart");
+  if (img) { img.dataset.src0 ||= img.getAttribute("src"); const fun = ["sus", "chew", "joy", "detective", "happy", "lift"]; img.src = DUCK_ART[fun[sayI % fun.length]]; }
+  clearTimeout(sayT); sayT = setTimeout(() => { b.remove(); if (img?.dataset.src0) img.src = img.dataset.src0; }, 3600);
   try { tg?.HapticFeedback?.impactOccurred("light"); } catch {}
 }
 function party() {
