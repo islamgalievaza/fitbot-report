@@ -706,6 +706,13 @@ html,body{touch-action:manipulation;overscroll-behavior:none}
 .shop label.on span{text-decoration:line-through;color:var(--muted)}
 .shop small{display:block;color:var(--muted);font-size:12px}
 .mload{display:flex;flex-direction:column;gap:10px;align-items:center;padding:30px 0;color:var(--muted)}
+.snack{position:fixed;left:16px;right:16px;bottom:calc(var(--tabh) + var(--safe) + 12px);z-index:61;max-width:488px;margin:0 auto;background:var(--card2);border:1px solid color-mix(in srgb,var(--good) 45%,transparent);border-radius:16px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;font-size:14.5px;box-shadow:0 8px 30px rgba(0,0,0,.45);animation:snk .25s ease-out}
+.snack[hidden]{display:none}
+.snack b{color:var(--good)}
+.snack span{flex:1;min-width:0}
+.snack button{min-height:40px;padding:0 14px;border-radius:12px;background:var(--text);color:var(--bg);font:600 14px var(--d);flex:none}
+body.notabs .snack{bottom:calc(var(--safe) + 12px)}
+@keyframes snk{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -719,6 +726,7 @@ html,body{touch-action:manipulation;overscroll-behavior:none}
 <div class="toast" id="toast" hidden role="status"></div>
 <div class="prpop" id="pr" hidden role="status"></div>
 <div id="sheet"></div>
+<div class="snack" id="snack" hidden role="status"></div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 <input type="file" id="ppIn" accept="image/*" hidden>
 <script>
@@ -1759,7 +1767,7 @@ function vTrainFinished() {
   ${shareHero({ kg: volume(), no: G.session_no, title: s.name, sets: sets.length, rec: recLine2(), recId: todayRecs()[0]?.id, name: G.me_name?.name, female: G.me_name?.female, prev: G.prev_session?.volume || 0,
     date: new Date(G.today + "T12:00:00Z").toLocaleDateString("ru-RU", { day: "numeric", month: "long" }), streak: G.streak_weeks || 0 })}
   <button class="btn" data-a="reopen">${ico("plus")}Ещё подходы сегодня</button>
-  <button class="btn sec" data-a="sharePrev">Поделиться результатом в Stories</button>
+  <button class="btn sec" data-a="sharePrev" ${S.busy ? "disabled" : ""}>${S.busy ? "Отправляю в чат…" : "Поделиться результатом в Stories"}</button>
   ${s.note ? `<div class="sub center">«${esc(s.note)}»</div>` : ""}
   ${s.photo ? `<img src="${esc(s.photo)}" alt="Фото тренировки" style="width:100%;border-radius:14px;max-height:280px;object-fit:cover">` : ""}
   ${L.length ? `<section class="card"><div class="hd"><h3>Что сделано</h3><span class="sub">${L.length} ${plural(L.length, "упражнение", "упражнения", "упражнений")}</span></div>
@@ -1895,7 +1903,7 @@ function vDone() {
       <div><b class="num">${d.sets || 0}</b><small>подходов</small></div><div><b class="num" style="color:${d.records ? "var(--gold)" : "inherit"}">${d.records ? "🏆 " + d.records : 0}</b><small>${plural(d.records || 0, "рекорд", "рекорда", "рекордов")}</small></div></div>
     ${(d.muscles || []).length ? `<div class="chips" style="justify-content:center">${d.muscles.map((m) => `<span class="tag fire" style="margin:0">${esc(MUSCLE_RU[m] || m)}</span>`).join("")}</div>` : ""}
     <div style="font:700 14px var(--d);color:var(--muted);letter-spacing:1px">UGLY DUCK</div></section>
-  <button class="btn" data-a="sharePrev">Поделиться результатом в Stories</button>
+  <button class="btn" data-a="sharePrev" ${S.busy ? "disabled" : ""}>${S.busy ? "Отправляю в чат…" : "Поделиться результатом в Stories"}</button>
   <section class="card"><div class="flame"><div class="f">${FLAME}<b class="num">${wks}</b></div><div><b style="font:700 17px var(--d)">Серия недель</b><div class="sub">Хотя бы одна тренировка в неделю — и серия живёт.${goal ? ` Цель: ${goal} ${plural(goal, "неделя", "недели", "недель")}.` : ""}</div></div></div>
     ${goal ? "" : `<div class="sub">Выбери цель серии:</div>${goalBtns(goal)}`}</section>
   <button class="btn ghost" data-a="close">Вернуться в чат</button><button class="btn sec" data-a="doneHome">На главную</button>`;
@@ -2308,6 +2316,13 @@ function initBA() {
 
 // ---------- всплывашки, отдых, звук ----------
 let toastT = null;
+// Уведомление внизу с кнопкой (01.12.2026: «Отправил в чат — проверь»)
+let snackT = null;
+function snack(html, btn, ms = 5000) {
+  const el = $("#snack"); if (!el) return;
+  el.innerHTML = `<span>${html}</span>${btn ? `<button data-a="${btn.a}">${btn.t}</button>` : ""}`; el.hidden = false;
+  clearTimeout(snackT); snackT = setTimeout(() => (el.hidden = true), ms);
+}
 function toast(t, ms = 3200) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, ms); }
 function showPR(pr, e) {
   const el = $("#pr");
@@ -2608,8 +2623,9 @@ document.addEventListener("click", async (ev) => {
     case "card": { const r = await send({ action: "session_card", date: G.today, kind: v }); if (r) { toast("Картинка в чате. Сохрани и выложи в Stories.", 4500); if (S.sheet?.t === "share") S.sheet = null; } break; }
     case "recInfo": S.sheet = { t: "rec", id: b.dataset.id ? +b.dataset.id : null }; break;
     case "levels": S.sheet = { t: "levels" }; break;
-    case "sharePrev": { S.sheet = { t: "share", png: null }; render(); const r = await send({ action: "session_card", date: G.today, kind: "card", preview: true }, { quiet: true });
-      if (S.sheet?.t !== "share") return; if (r?.png) S.sheet.png = "data:image/png;base64," + r.png; else S.sheet.err = r?.error || "Не получилось нарисовать. Попробуй ещё раз."; break; }
+    // v2.18 (01.12.2026, Азамат): без превью — картинка сразу уходит в чат, как раньше
+    case "sharePrev": { const r = await send({ action: "session_card", date: G.today, kind: "card" }); if (r) { note("success"); snack("<b>✓ Отправил в чат</b> — проверь и выложи в Stories", tg?.close ? { a: "toChat", t: "Открыть чат" } : null, 6000); } break; }
+    case "toChat": $("#snack").hidden = true; try { tg?.close(); } catch {} return;
     case "nextToggle": S.nextOpen = !S.nextOpen; try { tg?.HapticFeedback?.selectionChanged(); } catch {} break;
     case "close": try { tg?.close(); } catch {} return;
     case "doneHome": S.sub = []; S.done = null; S.tab = "home"; setHash(); window.scrollTo(0, 0); break;
