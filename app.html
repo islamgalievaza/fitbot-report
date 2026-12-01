@@ -1500,13 +1500,15 @@ function vMenu() {
   let body = "";
   if (seg === "cook") body = (m.cook || []).map((x, i) => `<button class="rcard" data-a="mRecipe" data-v="${i}"><img src="${picSrc(x.pic)}" alt="" loading="lazy"><span><b>${esc(x.title)}</b><small>${x.kcal} ккал · Б ${x.protein} г · ${x.minutes} мин</small><em>${esc(x.why || "")}</em></span></button>`).join("") || `<div class="empty">Рецептов не нашлось — попробуй «Другие варианты».</div>`;
   else if (seg === "buy") {
-    const it = m.buy?.items || [];
-    body = it.map((x, i) => `<div class="bitem"><div class="r1"><b>${esc(x.name)}</b><span class="num">${x.portion_g ? x.portion_g + " г" : ""}${x.kcal != null ? " · " + Math.round(x.kcal) + " ккал" : ""}</span></div>
-      ${x.price ? `<span class="num" style="text-align:left">${x.pack ? esc(x.pack) + " · " : ""}~${n0(x.price)} сум</span>` : ""}${x.alt ? `<span class="alt">Нет на полке → ${esc(x.alt)}</span>` : ""}
-      <button class="lnk nf" data-a="mNf" data-v="${i}">Не нашёл в магазине</button></div>`).join("")
-      + (it.length ? `<div class="btot"><span>Итого ${m.buy.kcal} ккал · Б ${m.buy.protein} г</span><span>${m.buy.price ? "~" + n0(m.buy.price) + " сум" : ""}</span></div>${m.buy.note ? `<div class="sub">${esc(m.buy.note)}</div>` : ""}
-      <button class="btn" data-a="mLog" data-v="buy:0">✓ Съел(а) это — записать</button><div class="sub center">Цены и наличие примерные, по каталогу Яндекс Лавки</div>` : `<div class="empty">Пока нечего предложить из магазина.</div>`);
-  } else body = (m.cafe || []).map((x, i) => `<div class="bitem"><div class="r1"><b>${esc(x.dish)}</b><span class="num">${x.kcal} ккал · Б ${x.protein} г</span></div><span class="sub">${esc(x.why || "")}</span><button class="btn sec sm" data-a="mLog" data-v="cafe:${i}">✓ Заказал(а) — записать</button></div>`).join("") || `<div class="empty">Подходящих блюд кафе нет.</div>`;
+    // 01.12.2026: 3 корзинки, общие названия без брендов, примерная цена; без «записать» и «не нашёл» — человек купит и запишет сам
+    const opts = m.buy?.options || [];
+    body = opts.map((o) => `<section class="bitem"><div class="r1"><b>${esc(o.title)}</b><span class="num">~${o.kcal} ккал · Б ${o.protein} г</span></div>
+      ${(o.items || []).map((x) => `<div class="r1" style="font-size:14px"><span>${esc(x.name)}</span><span class="num">${x.portion_g ? x.portion_g + " г" : ""}</span></div>${x.alt ? `<span class="alt">нет → ${esc(x.alt)}</span>` : ""}`).join("")}
+      ${o.price ? `<span class="num" style="text-align:left">≈ ${n0(o.price)} сум ${esc(o.where || "")}</span>` : ""}${o.note ? `<span class="sub">${esc(o.note)}</span>` : ""}
+      ${o.go ? `<button class="btn sec sm" data-a="kzGo" data-v="${esc(o.go)}">🛒 Открыть в Korzinka Go</button>` : ""}</section>`).join("")
+      + ((m.buy?.promo || []).length ? `<section class="bitem"><b>🔥 Сейчас по акции в Корзинке</b>${m.buy.promo.slice(0, 6).map((x) => `<div class="r1" style="font-size:14px"><span>${esc(x.name)}</span><span class="num">${n0(x.price)} <s style="opacity:.6">${n0(x.old)}</s></span></div>`).join("")}</section>` : "")
+      + (opts.length ? `<div class="sub center">Цены примерные. Купишь — сфоткай или напиши, что съел, запишу точно.</div>` : `<div class="empty">Пока нечего предложить из магазина.</div>`);
+  } else body = (m.cafe || []).map((x, i) => `<div class="bitem"><div class="r1"><b>${esc(x.dish)}</b><span class="num">${x.kcal} ккал · Б ${x.protein} г</span></div><span class="sub">${esc(x.why || "")}</span>${x.price ? `<span class="num" style="text-align:left">≈ ${n0(x.price)} сум${x.place_note ? " · " + esc(x.place_note) : ""}</span>` : ""}</div>`).join("") || `<div class="empty">Подходящих блюд кафе нет.</div>`;
   return topBar("Что съесть") + head + `<div class="mhead"><b>${SLOT_RU[m.slot] || ""}: осталось ${n0(Math.max(0, b.kcal || 0))} ккал</b><small>белка добрать ${Math.max(0, b.protein || 0)} г · жира до ${Math.max(0, b.fat || 0)} г · учитываю твои ограничения</small></div>
     <div class="mseg" role="group">${[["cook", "Приготовить"], ["buy", "Купить"], ["cafe", "Кафе"]].map(([k, l]) => `<button data-a="mSeg" data-v="${k}" aria-pressed="${seg === k}">${l}</button>`).join("")}</div>
     ${body}
@@ -1519,9 +1521,7 @@ function vRecipe(top) {
     <div class="rkb"><div><b class="num">${x.kcal}</b><small>ккал</small></div><div><b class="num">${x.protein}</b><small>белки</small></div><div><b class="num">${x.fat}</b><small>жиры</small></div><div><b class="num">${x.carbs}</b><small>углев.</small></div></div>
     <h3>Что нужно</h3><div class="ring">${(x.ingredients || []).map((g, j) => `<div><span>${esc(g.name)}</span><span class="num">${Math.round(g.grams)} г</span></div>`).join("")}</div>
     <h3>Как готовить</h3><ol class="rsteps">${(x.steps || []).map((st) => `<li>${esc(st)}</li>`).join("")}</ol>
-    <button class="btn" data-a="mLog" data-v="cook:${top.i}">✓ Приготовил(а) — записать</button>
-    <div class="chips">${(x.ingredients || []).slice(0, 6).map((g) => `<button data-a="mNfName" data-v="${esc(g.name)}">нет: ${esc(g.name)}</button>`).join("")}</div>
-    <div class="sub">Чего-то нет — нажми, подберу замену и больше не предложу.</div>`;
+    <div class="sub center">Приготовишь — сфоткай тарелку или напиши, запишу точно.</div>`;
 }
 function vPlanM(top) {
   const days = top.days, p = MENU.plan[days];
@@ -2637,6 +2637,7 @@ document.addEventListener("click", async (ev) => {
     case "progSet": { const r = await send({ action: "set_program", id: v || null }); if (r) { toast(v ? "Программа выбрана" : "Программа снята"); if (S.sub.at(-1)?.v === "catalog") S.sub.pop(); if (!MOCK) { try { G = await get("gym"); applyQueue(); } catch {} } } break; }
     case "day": S.openDay[v] = !S.openDay[v]; break;
     case "langOpen": S.sheet = { t: "lang" }; break;
+    case "kzGo": try { tg?.openLink ? tg.openLink(v) : window.open(v, "_blank"); } catch {} return;
     case "menuOpen": S.sub.push({ v: "menu" }); window.scrollTo(0, 0); if (!MENU.data || MENU.slot !== slotNow()) loadMenu(slotNow()); break;
     case "mSlot": loadMenu(v); return;
     case "mSeg": MENU.seg = v; break;
