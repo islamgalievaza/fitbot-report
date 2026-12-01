@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <!--
+  v2.12 (01.12.2026): во вкладке «Тренировка» главная кнопка — «Ещё подходы сегодня» (как «Сфоткать еду» на главной), «Поделиться» — второй; «подберём вес» вместо «свой вес» у штанги и тренажёров.
   v2.11 (01.12.2026): постер — дата текстом и огонёк серии справа, «Азамат поднял», «+12% к прошлой», фон по уровню, анимация при открытии (цифра набегает, утёнок подпрыгивает, метка «ты здесь» доезжает); предпросмотр картинки перед отправкой; тап по лестнице — все 15 уровней; в «Что сделано» — «было 45 × 12 ↑»; звёздочка рекорда у упражнений с раскрытием «было → стало».
   v2.10 (01.12.2026): в постере вкладки — без столбика даты/подходов/тяжести/серии, без надписи «Уровень тренировки», с рекордом дня.
   v2.9 (01.12.2026): постер (вариант «В»): утёнок с предметом крупно по центру, объём и плашка «это как …» под ним; лестница «Уровень тренировки» Утёнок → Бегемот → Носорог → Слон → Автобус → КамАЗ → Самолёт → Кит с подсказкой «примерно N подходов».
@@ -1290,7 +1291,7 @@ function homeSoft() { const act = active(); return `
 function homeCoach() { const act = active(), cw = R.workout, cwToday = cw && cw.date === G.today && cw.items?.length; return `
   ${cw ? `<section class="card"><div class="hd"><h3>План тренера</h3><span class="tag">${cwToday ? "СЕГОДНЯ" : esc(dayName(cw.date)).toUpperCase()}</span></div>
     <b style="font:800 18px var(--d)">${esc(cw.title)}</b>${cw.note ? `<div class="sub">${esc(cw.note)}</div>` : ""}
-    <ul class="list">${cw.items.map((it) => `<li><span>${esc(it.exercise)}</span><span class="num">${esc(it.sets)} · ${it.weight > 0 ? nw(it.weight) + " кг" : "свой вес"}</span></li>`).join("")}</ul>
+    <ul class="list">${cw.items.map((it) => `<li><span>${esc(it.exercise)}</span><span class="num">${esc(it.sets)} · ${wLab(it)}</span></li>`).join("")}</ul>
     ${cwToday && !act ? `<button class="btn sec" data-a="startCoach">Начать по плану тренера</button>` : cwToday ? "" : `<div class="sub">Отмечать подходы можно в день тренировки.</div>`}</section>` : ""}
 
 `; }
@@ -1442,6 +1443,8 @@ function heroCount() {
   const step = (t) => { const k = Math.min(1, (t - t0) / dur), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.innerHTML = n0(v) + u; if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
+// Вес в плане: 0 у штанги и тренажёра — не «свой вес», а «подберём вес» (новичок, веса ещё не знаем) — 01.12.2026
+const wLab = (it) => it.weight > 0 ? nw(it.weight) + " кг" : ex(it.exercise_id)?.equip === "body" ? "свой вес" : "подберём вес";
 // Когда ближайшая тренировка: «завтра», «послезавтра», «в чт, 3 декабря»
 function relDay(d) {
   const n = Math.round((Date.parse(d + "T12:00:00Z") - Date.parse(G.today + "T12:00:00Z")) / 864e5);
@@ -1464,7 +1467,7 @@ function nextCard() {
   const n = G.next_plan; if (!n || !n.items?.length) return "";
   const open = !!S.nextOpen, title = n.title[0].toUpperCase() + n.title.slice(1), when = relDay(n.date);
   return `<section class="card tnext"><button class="tnhead" data-a="nextToggle" aria-expanded="${open}"><span><span class="kick">${esc(when[0].toUpperCase() + when.slice(1))}</span><b>${esc(title)}</b><small>${n.items.length} ${plural(n.items.length, "упражнение", "упражнения", "упражнений")} · ≈${n.items.length * 8} мин</small></span><i class="chev${open ? " up" : ""}">${ico("chev")}</i></button>
-    ${open ? `<div class="tlist">${n.items.map((x) => `<div class="r"><span><b>${esc(x.name)}</b><small>${esc(String(x.sets).replace("×", " × "))}</small></span><em>${x.weight > 0 ? nw(x.weight) + " кг" : ""}</em></div>`).join("")}</div>` : ""}</section>`;
+    ${open ? `<div class="tlist">${n.items.map((x) => `<div class="r"><span><b>${esc(x.name)}</b><small>${esc(String(x.sets).replace("×", " × "))}</small></span><em>${wLab({ weight: x.weight, exercise_id: x.id })}</em></div>`).join("")}</div>` : ""}</section>`;
 }
 function vTrainFinished() {
   const s = G.session, sets = allSets().filter((x) => !isWarm(x)), L = todayList();
@@ -1472,13 +1475,13 @@ function vTrainFinished() {
   return `<h1>Тренировка</h1>
   ${shareHero({ kg: volume(), no: G.session_no, title: s.name, sets: sets.length, rec: recLine2(), recId: todayRecs()[0]?.id, name: G.me_name?.name, female: G.me_name?.female, prev: G.prev_session?.volume || 0,
     date: new Date(G.today + "T12:00:00Z").toLocaleDateString("ru-RU", { day: "numeric", month: "long" }), streak: G.streak_weeks || 0 })}
-  <button class="btn" data-a="sharePrev">Поделиться результатом в Stories</button>
+  <button class="btn" data-a="reopen">${ico("plus")}Ещё подходы сегодня</button>
+  <button class="btn sec" data-a="sharePrev">Поделиться результатом в Stories</button>
   ${s.note ? `<div class="sub center">«${esc(s.note)}»</div>` : ""}
   ${s.photo ? `<img src="${esc(s.photo)}" alt="Фото тренировки" style="width:100%;border-radius:14px;max-height:280px;object-fit:cover">` : ""}
   ${L.length ? `<section class="card"><div class="hd"><h3>Что сделано</h3><span class="sub">${L.length} ${plural(L.length, "упражнение", "упражнения", "упражнений")}</span></div>
     <div class="tlist">${L.map((x) => `<div class="r"><span><b>${esc(x.name)}</b><small>${x.n} ${plural(x.n, "подход", "подхода", "подходов")}</small></span><span class="rt">${x.rec ? `<button class="recb" data-a="recInfo" data-id="${x.id}" aria-label="Рекорд: подробнее">★</button>` : ""}<span><em>${esc(x.best)}</em>${x.was ? `<small class="was ${x.was.c}">${x.was.c === "up" ? "↑ " : x.was.c === "dn" ? "↓ " : ""}${esc(x.was.t)}</small>` : ""}</span></span></div>`).join("")}</div></section>` : ""}
   ${nextCard()}
-  <button class="btn ghost" data-a="reopen">Ещё подходы сегодня</button>
   <button class="lnk" data-a="sessOpen" data-v="${G.today}" style="align-self:center;color:var(--muted)">Подходы и удаление</button>`;
 }
 function suggest(id, i) {
@@ -2195,7 +2198,7 @@ document.addEventListener("click", async (ev) => {
     case "wDelGo": if (!S.sheet.cw) { S.sheet.cw = true; break; } return delWorkout(S.sheet.date);
     case "startEmpty": if (!S.start) S.start = Date.now(); savePlan(); S.tab = "train"; S.reopen = !!G.session; S.sel = []; S.q = ""; S.sub = [{ v: "pick", mode: "add" }]; markTip("start"); window.scrollTo(0, 0); break;
     case "startProg": startWith(G.current.next.ids, { name: G.current.next.name }); break;
-    case "startCoach": { const w = R.workout; startWith(w.items.map((it) => it.exercise_id), { name: w.title, target: Object.fromEntries(w.items.map((it) => [it.exercise_id, it.n_sets])), hintW: Object.fromEntries(w.items.map((it) => [it.exercise_id, { w: +it.weight, r: it.rep_max, txt: `${it.sets} · ${it.weight > 0 ? nw(it.weight) + " кг" : "свой вес"}` }])) }); break; }
+    case "startCoach": { const w = R.workout; startWith(w.items.map((it) => it.exercise_id), { name: w.title, target: Object.fromEntries(w.items.map((it) => [it.exercise_id, it.n_sets])), hintW: Object.fromEntries(w.items.map((it) => [it.exercise_id, { w: +it.weight, r: it.rep_max, txt: `${it.sets} · ${wLab(it)}` }])) }); break; }
     case "repeat": startWith(G.sessions[0].ids); break;
     case "reopen": S.reopen = true; break;
     case "addEx": S.sel = []; S.q = ""; S.sub.push({ v: "pick", mode: "add" }); window.scrollTo(0, 0); break;
@@ -2249,7 +2252,7 @@ document.addEventListener("click", async (ev) => {
     case "toBody": S.tab = "progress"; S.pseg = "body"; setHash(); window.scrollTo(0, 0); break;
     case "idea": S.sheet = { t: "idea" }; break;
     case "ideaSend": { const text = ($("#ideaIn")?.value || "").trim(); if (text.length < 3) { toast("Напиши хотя бы пару слов"); return; } const r = await send({ action: "idea", text }); if (r) { S.sheet = null; toast("Спасибо, передал 💡", 3500); } break; }
-    case "startHomeGym": { if (R.workout?.date === G.today && R.workout.items?.length) { const w = R.workout; startWith(w.items.map((it) => it.exercise_id), { name: w.title, target: Object.fromEntries(w.items.map((it) => [it.exercise_id, it.n_sets])), hintW: Object.fromEntries(w.items.map((it) => [it.exercise_id, { w: +it.weight, r: it.rep_max, txt: `${it.sets} · ${it.weight > 0 ? nw(it.weight) + " кг" : "свой вес"}` }])) }); } else if (G.current?.next?.ids?.length) startWith(G.current.next.ids, { name: G.current.next.name }); else { S.tab = "train"; setHash(); } break; }
+    case "startHomeGym": { if (R.workout?.date === G.today && R.workout.items?.length) { const w = R.workout; startWith(w.items.map((it) => it.exercise_id), { name: w.title, target: Object.fromEntries(w.items.map((it) => [it.exercise_id, it.n_sets])), hintW: Object.fromEntries(w.items.map((it) => [it.exercise_id, { w: +it.weight, r: it.rep_max, txt: `${it.sets} · ${wLab(it)}` }])) }); } else if (G.current?.next?.ids?.length) startWith(G.current.next.ids, { name: G.current.next.name }); else { S.tab = "train"; setHash(); } break; }
     case "itab": S.itab = v; break;
     case "mileAll": S.mileAll = true; break;
     case "photoClear": S.fin.photo = null; break;
