@@ -669,6 +669,43 @@ html,body{touch-action:manipulation;overscroll-behavior:none}
 .wchips{display:flex;flex-wrap:wrap;gap:8px}
 .wchips button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--card2);font-weight:600}
 .wchips button[aria-pressed="true"]{background:var(--fire);color:var(--ink)}
+.mcta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border-radius:14px;background:rgba(255,255,255,.08);font:600 14px var(--d)}
+.mslots{display:flex;gap:6px;overflow-x:auto}
+.mslots button{flex:none;min-height:36px;padding:0 14px;border-radius:18px;background:var(--card2);font-size:13.5px}
+.mslots button[aria-pressed="true"]{background:var(--text);color:var(--bg);font-weight:600}
+.mseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border-radius:14px;padding:4px}
+.mseg button{min-height:40px;border-radius:10px;font:600 14px var(--d);color:var(--muted)}
+.mseg button[aria-pressed="true"]{background:var(--card2);color:var(--text)}
+.mhead{display:flex;flex-direction:column;gap:2px}
+.mhead b{font:700 20px var(--d)}
+.mhead small{color:var(--muted);font-size:13px}
+.rcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border-radius:18px;padding:10px;min-height:88px}
+.rcard img{width:72px;height:72px;border-radius:14px;object-fit:cover;background:var(--card2);flex:none}
+.rcard b{font:700 15px/1.25 var(--d);display:block}
+.rcard small{color:var(--muted);font-size:12.5px;display:block;margin-top:3px}
+.rcard em{font-style:normal;color:var(--good);font-size:12px}
+.bitem{background:var(--card);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.bitem .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.bitem b{font:600 15px var(--d)}
+.bitem .num{font-size:13px;color:var(--muted);white-space:nowrap}
+.bitem .alt{font-size:12.5px;color:var(--warn)}
+.bitem .nf{align-self:flex-start;font-size:12.5px;color:var(--muted);min-height:32px;padding:0}
+.btot{display:flex;justify-content:space-between;font:600 14px var(--d);padding:4px 2px}
+.mtools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mtools button{min-height:48px;border-radius:14px;background:var(--card);font:600 13.5px var(--d);word-spacing:2px;padding:0 8px}
+.rhero{width:100%;max-width:360px;aspect-ratio:4/3;border-radius:20px;object-fit:cover;background:var(--card2);align-self:center}
+.rkb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rkb div{background:var(--card);border-radius:12px;padding:8px;text-align:center}
+.rkb b{font:700 16px var(--d);display:block}
+.rkb small{color:var(--muted);font-size:11.5px}
+.ring{display:flex;flex-direction:column;gap:6px}
+.ring div{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;background:var(--card);border-radius:12px;font-size:14px}
+.rsteps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.shop label{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;background:var(--card);border-radius:12px;font-size:14px}
+.shop input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--good)}
+.shop label.on span{text-decoration:line-through;color:var(--muted)}
+.shop small{display:block;color:var(--muted);font-size:12px}
+.mload{display:flex;flex-direction:column;gap:10px;align-items:center;padding:30px 0;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1152,6 +1189,12 @@ function savePlan() { pushPlan(); ls.set(PK(), { plan: S.plan, ss: S.ss, start: 
 function loadPlan() { const p = ls.get(PK(), null); if (p) Object.assign(S, { plan: p.plan || [], ss: p.ss || {}, start: p.start || null, extra: p.extra || {}, target: p.target || {}, hintW: p.hintW || {}, progDay: p.progDay || null, prs: p.prs || 0 }); }
 
 // ---------- сеть ----------
+async function getQ(qs) {
+  if (MOCK) { const f = qs.startsWith("view=plan") ? "plan1.json" : "menu.json"; const r = await fetch(MOCK.replace(/\/$/, "") + "/" + f); if (!r.ok) throw new Error("Нет файла заглушки"); return r.json(); }
+  const r = await fetch(API + "?" + qs, { headers: { "x-tg-init-data": tg.initData } });
+  if (!r.ok) throw new Error("Сервер не ответил. Попробуй ещё раз.");
+  return r.json();
+}
 async function get(view) {
   if (MOCK) { const r = await fetch(MOCK.replace(/\/$/, "") + "/" + (view === "gym" ? "gym_v2.json" : "report_v2.json")); if (!r.ok) throw new Error("Нет файла заглушки"); return r.json(); }
   if (!tg?.initData) throw new Error("Открой приложение из бота: кнопка «📊 Отчёт» или слово «трекер».");
@@ -1273,7 +1316,7 @@ function render() {
   const top = S.sub.at(-1);
   document.body.classList.toggle("notabs", !!top);
   let h = "";
-  if (top) h = ({ pick: vPick, finish: vFinish, done: vDone, info: vInfo, self: vSelf, catalog: vCatalog, progEdit: vProgEdit })[top.v](top);
+  if (top) h = ({ pick: vPick, finish: vFinish, done: vDone, info: vInfo, self: vSelf, catalog: vCatalog, progEdit: vProgEdit, menu: vMenu, recipe: vRecipe, mplan: vPlanM })[top.v](top);
   else h = ({ home: vHome, train: vTrain, progress: vProgress, programs: vPrograms })[S.tab]();
   const flag = !top && S.tab !== "home" && !(S.tab === "train" && active());
   APP.innerHTML = (S.err ? `<div class="err" role="alert">${esc(S.err)}</div>` : "") + (flag ? `<button class="langb langf" data-a="langOpen" aria-label="Язык · Til">${LANG === "uz" ? "🇺🇿" : "🇷🇺"}</button>` : "") + h;
@@ -1385,6 +1428,7 @@ function vHome() {
       ${kArc(hd ? +hd.kcal || 0 : kcal, hd ? (hd.kcal_target || kT) : kT)}
       ${ds != null ? `<button class="dscore" data-a="scoreInfo" aria-label="Польза дня ${nw(ds)} из 10. Подробнее"><svg viewBox="0 0 100 100" width="58" height="58"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--card2)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${scoreCol(ds)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${2 * Math.PI * 42}" stroke-dashoffset="${2 * Math.PI * 42 * (1 - ds / 10)}" transform="rotate(-90 50 50)"/></svg><b class="num">${nw(Math.round(ds * 10) / 10)}</b><span>польза ⓘ</span></button>` : ""}</div>
     ${macroTiles(hd || day, hd ? (hd.kcal_target || kT) : kT, pT, t.fat_max_g || 70)}
+    ${hd ? "" : `<button class="mcta" data-a="menuOpen">🍽 ${left > 0 ? `Чем закрыть ${n0(left)} ккал?` : "Что съесть дальше?"}</button>`}
     </div>
   </section>
   ${main}
@@ -1424,6 +1468,60 @@ function wellCard() {
   const w = R.wellbeing_today;
   return w ? `<button class="wellc done" data-a="wellOpen"><span class="gi">${ico("check")}</span><span><b>Самочувствие отмечено</b><small>энергия ${esc(wLabel("energy", w.energy).toLowerCase())} · настроение ${esc(wLabel("mood", w.mood).toLowerCase())}${(w.symptoms || []).length ? " · " + w.symptoms.map((x) => wLabel("sym", x) || x).join(", ").toLowerCase() : ""}</small></span>${ico("chev", "i")}</button>`
     : `<button class="wellc" data-a="wellOpen"><span class="gi">${ico("heart")}</span><span><b>Как ты сегодня?</b><small>энергия, настроение, сон — 3 тапа, тренер учтёт в плане</small></span>${ico("chev", "i")}</button>`;
+}
+// ---------- v2.17: «Меню на сегодня» — приготовить / купить реальные товары / кафе под остаток ----------
+const SLOT_RU = { breakfast: "Завтрак", lunch: "Обед", snack: "Перекус", dinner: "Ужин" };
+const slotNow = () => { const h = new Date(Date.now() + 5 * 3600e3).getUTCHours(); return h < 11 ? "breakfast" : h < 16 ? "lunch" : h < 18 ? "snack" : "dinner"; };
+const MENU = { data: null, slot: null, seg: "cook", loading: false, err: "", plan: {}, planLoading: 0 };
+const picSrc = (p) => `menu/${p || "salad_chicken"}.webp?v=1`;
+async function loadMenu(slot, fresh) {
+  MENU.loading = true; MENU.err = ""; MENU.slot = slot || MENU.slot || slotNow(); render();
+  try { MENU.data = await getQ(`view=menu&slot=${MENU.slot}${fresh ? "&fresh=1" : ""}`); } catch (e) { MENU.err = e.message || "Не получилось"; }
+  MENU.loading = false; render();
+}
+async function loadMenuPlan(days) {
+  MENU.planLoading = days; render();
+  try { MENU.plan[days] = await getQ(`view=plan&days=${days}`); } catch (e) { toast(e.message || "Не получилось"); }
+  MENU.planLoading = 0; render();
+}
+function vMenu() {
+  const m = MENU.data, sl = MENU.slot || slotNow();
+  const head = `<div class="mslots" role="group" aria-label="Приём пищи">${Object.entries(SLOT_RU).map(([k, l]) => `<button data-a="mSlot" data-v="${k}" aria-pressed="${sl === k}">${l}</button>`).join("")}</div>`;
+  if (MENU.loading || !m) return topBar("Что съесть") + head + (MENU.err ? `<div class="err">${esc(MENU.err)}</div><button class="btn sec" data-a="mFresh">Попробовать ещё раз</button>` : `<div class="mload"><div class="skel" style="width:100%"><div class="sk" style="height:88px"></div><div class="sk" style="height:88px"></div><div class="sk" style="height:88px"></div></div><span>Подбираю под твой остаток — около 20 секунд</span></div>`);
+  const b = m.budget || {}, seg = MENU.seg;
+  let body = "";
+  if (seg === "cook") body = (m.cook || []).map((x, i) => `<button class="rcard" data-a="mRecipe" data-v="${i}"><img src="${picSrc(x.pic)}" alt="" loading="lazy"><span><b>${esc(x.title)}</b><small>${x.kcal} ккал · Б ${x.protein} г · ${x.minutes} мин</small><em>${esc(x.why || "")}</em></span></button>`).join("") || `<div class="empty">Рецептов не нашлось — попробуй «Другие варианты».</div>`;
+  else if (seg === "buy") {
+    const it = m.buy?.items || [];
+    body = it.map((x, i) => `<div class="bitem"><div class="r1"><b>${esc(x.name)}</b><span class="num">${x.portion_g ? x.portion_g + " г" : ""}${x.kcal != null ? " · " + Math.round(x.kcal) + " ккал" : ""}</span></div>
+      ${x.price ? `<span class="num" style="text-align:left">${x.pack ? esc(x.pack) + " · " : ""}~${n0(x.price)} сум</span>` : ""}${x.alt ? `<span class="alt">Нет на полке → ${esc(x.alt)}</span>` : ""}
+      <button class="lnk nf" data-a="mNf" data-v="${i}">Не нашёл в магазине</button></div>`).join("")
+      + (it.length ? `<div class="btot"><span>Итого ${m.buy.kcal} ккал · Б ${m.buy.protein} г</span><span>${m.buy.price ? "~" + n0(m.buy.price) + " сум" : ""}</span></div>${m.buy.note ? `<div class="sub">${esc(m.buy.note)}</div>` : ""}
+      <button class="btn" data-a="mLog" data-v="buy:0">✓ Съел(а) это — записать</button><div class="sub center">Цены и наличие примерные, по каталогу Яндекс Лавки</div>` : `<div class="empty">Пока нечего предложить из магазина.</div>`);
+  } else body = (m.cafe || []).map((x, i) => `<div class="bitem"><div class="r1"><b>${esc(x.dish)}</b><span class="num">${x.kcal} ккал · Б ${x.protein} г</span></div><span class="sub">${esc(x.why || "")}</span><button class="btn sec sm" data-a="mLog" data-v="cafe:${i}">✓ Заказал(а) — записать</button></div>`).join("") || `<div class="empty">Подходящих блюд кафе нет.</div>`;
+  return topBar("Что съесть") + head + `<div class="mhead"><b>${SLOT_RU[m.slot] || ""}: осталось ${n0(Math.max(0, b.kcal || 0))} ккал</b><small>белка добрать ${Math.max(0, b.protein || 0)} г · жира до ${Math.max(0, b.fat || 0)} г · учитываю твои ограничения</small></div>
+    <div class="mseg" role="group">${[["cook", "Приготовить"], ["buy", "Купить"], ["cafe", "Кафе"]].map(([k, l]) => `<button data-a="mSeg" data-v="${k}" aria-pressed="${seg === k}">${l}</button>`).join("")}</div>
+    ${body}
+    <div class="mtools"><button data-a="mFresh">🔄&nbsp; Другие варианты</button><button data-a="mShelf">📷&nbsp; Сфоткать полку</button><button data-a="mPlan" data-v="1">🗓&nbsp; Меню на день</button><button data-a="mPlan" data-v="7">🛒&nbsp; Меню на неделю</button></div>`;
+}
+function vRecipe(top) {
+  const x = MENU.data?.cook?.[top.i]; if (!x) return topBar("Рецепт");
+  return topBar("Рецепт") + `<img class="rhero" src="${picSrc(x.pic)}" alt="">
+    <div class="mhead"><b>${esc(x.title)}</b><small>${x.minutes} минут · ${esc(x.why || "")}</small></div>
+    <div class="rkb"><div><b class="num">${x.kcal}</b><small>ккал</small></div><div><b class="num">${x.protein}</b><small>белки</small></div><div><b class="num">${x.fat}</b><small>жиры</small></div><div><b class="num">${x.carbs}</b><small>углев.</small></div></div>
+    <h3>Что нужно</h3><div class="ring">${(x.ingredients || []).map((g, j) => `<div><span>${esc(g.name)}</span><span class="num">${Math.round(g.grams)} г</span></div>`).join("")}</div>
+    <h3>Как готовить</h3><ol class="rsteps">${(x.steps || []).map((st) => `<li>${esc(st)}</li>`).join("")}</ol>
+    <button class="btn" data-a="mLog" data-v="cook:${top.i}">✓ Приготовил(а) — записать</button>
+    <div class="chips">${(x.ingredients || []).slice(0, 6).map((g) => `<button data-a="mNfName" data-v="${esc(g.name)}">нет: ${esc(g.name)}</button>`).join("")}</div>
+    <div class="sub">Чего-то нет — нажми, подберу замену и больше не предложу.</div>`;
+}
+function vPlanM(top) {
+  const days = top.days, p = MENU.plan[days];
+  if (!p) return topBar(days === 7 ? "Меню на неделю" : "Меню на день") + `<div class="mload"><div class="skel" style="width:100%"><div class="sk" style="height:120px"></div><div class="sk" style="height:120px"></div></div><span>${days === 7 ? "Собираю неделю и список покупок — около минуты" : "Собираю меню — около 20 секунд"}</span></div>`;
+  const got = ls.get("ud_shop_" + days, {});
+  return topBar(days === 7 ? "Меню на неделю" : "Меню на день") + (p.days || []).map((d) => `<section class="card"><h3>${esc(d.day)}</h3>${(d.meals || []).map((x) => `<div class="nrow"><span><b>${SLOT_RU[x.slot] || x.slot}: ${esc(x.title)}</b><small class="sub" style="display:block">${esc(x.how || "")}</small></span><b class="num">${Math.round(x.kcal)}</b></div>`).join("")}</section>`).join("")
+    + `<h3>Список покупок</h3><div class="shop" style="display:flex;flex-direction:column;gap:6px">${(p.shopping || []).map((x, i) => `<label class="${got[i] ? "on" : ""}"><input type="checkbox" data-shop="${days}:${i}" ${got[i] ? "checked" : ""}><span>${esc(x.name)} — ${esc(x.amount)}${x.product ? `<small>${esc(x.product)}${x.price ? " · ~" + n0(x.price) + " сум" : ""}</small>` : ""}</span></label>`).join("")}</div>
+    ${p.total ? `<div class="sub center">По каталогу Лавки примерно ${n0(p.total)} сум</div>` : ""}`;
 }
 const scoreCol = (v) => v >= 8 ? P.good : v >= 5 ? P.warn : P.bad;
 const scoreChip = (v) => v == null ? "" : `<span class="sc" style="background:${scoreCol(v)}">${nw(Math.round(v))}/10</span>`;
@@ -2378,6 +2476,7 @@ document.addEventListener("input", (ev) => {
   const t = ev.target;
   if (S.sheet?.t === "edit" && (t.id === "eW" || t.id === "eR")) S.sheet[t.id === "eW" ? "w" : "r"] = t.value;
   if (t.dataset.inp) { const k = t.dataset.id + "_" + t.dataset.i; (S.inp[k] ||= {})[t.dataset.inp] = t.value; }
+  if (t.dataset.shop) { const [d, i] = t.dataset.shop.split(":"), g = ls.get("ud_shop_" + d, {}); g[i] = t.checked; ls.set("ud_shop_" + d, g); t.closest("label")?.classList.toggle("on", t.checked); return; }
   if (t.id === "wNote" && S.well) { S.well.note = t.value; return; }
   if (t.dataset.pe && S.pe) { if (t.dataset.pe === "title") S.pe.title = t.value; else S.pe.days[+t.dataset.i].name = t.value; return; }
   if (t.dataset.fin) { if (t.dataset.fin === "rpe") { S.fin.rpe = +t.value; $("#rpeV").textContent = nw(t.value); $("#rpeL").textContent = rpeLabel(+t.value); } else S.fin[t.dataset.fin] = t.value; }
@@ -2522,6 +2621,16 @@ document.addEventListener("click", async (ev) => {
     case "progSet": { const r = await send({ action: "set_program", id: v || null }); if (r) { toast(v ? "Программа выбрана" : "Программа снята"); if (S.sub.at(-1)?.v === "catalog") S.sub.pop(); if (!MOCK) { try { G = await get("gym"); applyQueue(); } catch {} } } break; }
     case "day": S.openDay[v] = !S.openDay[v]; break;
     case "langOpen": S.sheet = { t: "lang" }; break;
+    case "menuOpen": S.sub.push({ v: "menu" }); window.scrollTo(0, 0); if (!MENU.data || MENU.slot !== slotNow()) loadMenu(slotNow()); break;
+    case "mSlot": loadMenu(v); return;
+    case "mSeg": MENU.seg = v; break;
+    case "mFresh": loadMenu(MENU.slot, true); return;
+    case "mRecipe": S.sub.push({ v: "recipe", i: +v }); window.scrollTo(0, 0); break;
+    case "mPlan": S.sub.push({ v: "mplan", days: +v }); window.scrollTo(0, 0); if (!MENU.plan[+v]) loadMenuPlan(+v); break;
+    case "mLog": { const [k, ix] = v.split(":"); const r = await send({ action: "menu_log", kind: k, idx: +ix }); if (r?.ok) { toast(`Записал: ${r.kcal} ккал`); if (!MOCK) { try { R = await get(); cachePut(); } catch {} } S.sub = []; S.tab = "home"; } break; }
+    case "mNf": { const it = MENU.data?.buy?.items?.[+v]; if (!it) break; await send({ action: "menu_notfound", name: it.name, product_id: it.product_id }, { quiet: true }); toast(it.alt ? "Тогда: " + it.alt : "Запомнил. Подберу другое"); loadMenu(MENU.slot, true); return; }
+    case "mNfName": { await send({ action: "menu_notfound", name: v }, { quiet: true }); toast("Запомнил — подберу без этого"); S.sub.pop(); loadMenu(MENU.slot, true); return; }
+    case "mShelf": { await send({ action: "shelf_mode" }, { quiet: true }); toast("Пришли боту фото полки — выберу лучшее"); setTimeout(() => { try { tg?.close(); } catch {} }, 900); break; }
     case "hday": S.hday = v || null; break;
     case "wellOpen": { const w = R.wellbeing_today; S.well = w ? { ...w, symptoms: [...(w.symptoms || [])] } : { symptoms: [] }; S.sheet = { t: "well" }; break; }
     case "wellPick": { const [k, val] = v.split(":"); if (k === "sym") { const a = S.well.symptoms; const i2 = a.indexOf(val); if (i2 >= 0) a.splice(i2, 1); else a.push(val); } else S.well[k] = val; try { tg?.HapticFeedback?.selectionChanged(); } catch {} break; }
@@ -2596,6 +2705,7 @@ function boot(fresh) {
     applyQueue();
     if (S.tab !== "home" || active()) { /* бот может вести сразу на трекер: app.html#train */ }
     if (!ls.get("ud_tour", 0)) S.tour = 0; // три подсказки при первом входе
+    if (location.hash === "#menu") { S.tab = "home"; S.sub = [{ v: "menu" }]; loadMenu(slotNow()); }
     APP.classList.add("fadein"); render(); setTimeout(() => APP.classList.remove("fadein"), 400); flush();
     loadSelf(); // экран «Я», норма и неделя — в фоне
     clockTimer = setInterval(tickClock, 1000);
