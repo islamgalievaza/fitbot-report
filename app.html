@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <!--
+  v2.10 (01.12.2026): в постере вкладки — без столбика даты/подходов/тяжести/серии, без надписи «Уровень тренировки», с рекордом дня.
   v2.9 (01.12.2026): постер (вариант «В»): утёнок с предметом крупно по центру, объём и плашка «это как …» под ним; лестница «Уровень тренировки» Утёнок → Бегемот → Носорог → Слон → Автобус → КамАЗ → Самолёт → Кит с подсказкой «примерно N подходов».
   v2.8 (01.12.2026): наверху экрана «Тренировка» — то же, что на карточке для сторис (утка поднимает предмет, «это как N Нексий», лестница «ты здесь»); кнопка «Поделиться результатом в Stories», стикер убран.
   v2.7 (01.12.2026): экран «Тренировка» после тренировки — итог как раньше, сразу кнопки в сторис, ниже что сделано (упражнения, подходы, лучший подход) и кнопка «Завтра · Ноги + бицепс» — по тапу раскрывается план; без тренировки сегодня — тоже показываем ближайшую.
@@ -217,7 +218,8 @@ body.notabs .tabbar{display:none}
 .shero .vol2{text-align:center;font:800 52px/1 var(--d);background:linear-gradient(90deg,#fff,#ffd9c9);-webkit-background-clip:text;background-clip:text;color:transparent}
 .shero .vol2 i{font-style:normal;font-size:22px;margin-left:4px;color:var(--text);-webkit-text-fill-color:var(--text)}
 .shero .pill{align-self:center;background:#e8673f;color:#fff;border-radius:999px;padding:8px 16px;font:800 17px var(--d);margin-top:-2px}
-.shero .rec{text-align:center;color:#ffd60a;font-weight:700;font-size:13px}
+.shero .rec{align-self:center;display:flex;align-items:center;gap:8px;max-width:100%;background:#2a2410;border:1px solid rgba(255,214,10,.5);border-radius:18px;padding:6px 14px 6px 8px;color:#ffd60a;font-weight:700;font-size:13px}
+.shero .rec i{flex:none;width:20px;height:20px;border-radius:50%;background:#ffd60a;color:#000;display:grid;place-items:center;font-style:normal;font-size:12px}.shero .rec span{line-height:1.3}
 .wlad-t{text-align:center;font:800 11px var(--d);letter-spacing:1.6px;color:var(--muted);margin:6px 0 2px}
 /* v2.8: герой как на карточке для сторис */
 .shero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 85% 25%,#3a2a24,#121214 60%,#0b0b0c);border-radius:26px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:12px}
@@ -1377,18 +1379,20 @@ function levelInfo(kg, sets = 0) {
 function ladderHtml(kg, sets) {
   const L = levelInfo(kg, sets), from = Math.max(0, Math.min(L.i - 1, LEVELS.length - 5)), win = LEVELS.slice(from, from + 5);
   const frac = L.next ? (kg - L.cur.kg) / (L.next.kg - L.cur.kg) : 0, pos = Math.min(1, (L.i - from + Math.max(0, Math.min(1, frac))) / (win.length - 1));
-  return `<div class="wlad-t">УРОВЕНЬ ТРЕНИРОВКИ</div><div class="wlad"><div class="wpin" style="left:${(10 + pos * 80).toFixed(1)}%">ТЫ ЗДЕСЬ</div><div class="wln"><b style="width:${(pos * 100).toFixed(1)}%"></b></div>
+  return `<div class="wlad"><div class="wpin" style="left:${(10 + pos * 80).toFixed(1)}%">ТЫ ЗДЕСЬ</div><div class="wln"><b style="width:${(pos * 100).toFixed(1)}%"></b></div>
     <div class="wrow">${win.map((o, k) => `<div class="wst ${from + k <= L.i ? "on" : "off"}"><img src="${o.k === "duck" ? DUCK_ART.happy : `duck/thing_${o.k}.webp?v=1`}" alt="${esc(o.name)}"><i></i><small>${o.kg ? kgT(o.kg) : "старт"}</small></div>`).join("")}</div><p>${esc(L.text)}</p></div>`;
 }
+// Рекорды сегодня — как на картинке: «Рекорд: Махи в стороны 7,5 × 10 · ещё 1»
+const recLine = (r) => r?.length ? `Рекорд: ${r[0].name} ${nw(r[0].weight)}\u00a0×\u00a0${r[0].reps}${r.length > 1 ? ` · ещё\u00a0${r.length - 1}` : ""}` : "";
 // Герой экрана после тренировки — один в один с карточкой для сторис
 function shareHero(o) {
   const t = volumeThing(o.kg, o.no || 0), img = t ? `duck/lift_${t.k}.webp?v=1` : DUCK_ART.strong;
   return `<section class="shero"><div class="top2"><div><div class="kick">Тренировка${o.no ? " №" + o.no : ""}</div><h2>${esc(o.title || "Тренировка")}</h2></div>
-      <div class="side">${(o.side || []).filter(Boolean).map((x) => /подряд/.test(x) ? `<b>${esc(x)}</b>` : esc(x)).join("<br>")}</div></div>
+</div>
     <img class="big" src="${img}" alt="${t ? "Утёнок поднимает: " + esc(t.word) : "Утёнок"}">
     <div class="vol2 num">${n0(o.kg)}<i>кг</i></div>
     ${t ? `<div class="pill">это как ${n1(t.n)} ${esc(t.word)}</div>` : ""}
-    ${o.rec ? `<div class="rec">${esc(o.rec)}</div>` : ""}
+    ${o.rec ? `<div class="rec"><i>★</i><span>${esc(o.rec)}</span></div>` : ""}
     ${o.kg > 0 ? ladderHtml(o.kg, o.sets || 0) : ""}</section>`;
 }
 // Когда ближайшая тренировка: «завтра», «послезавтра», «в чт, 3 декабря»
@@ -1417,7 +1421,7 @@ function vTrainFinished() {
   const s = G.session, sets = allSets().filter((x) => !isWarm(x)), L = todayList();
   const meta = [new Date(G.today + "T12:00:00Z").toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" }), `${sets.length} ${plural(sets.length, "подход", "подхода", "подходов")}`, s.rpe ? `тяжесть ${nw(s.rpe)}/10` : ""].filter(Boolean).join(" · ");
   return `<h1>Тренировка</h1>
-  ${shareHero({ kg: volume(), no: G.session_no, title: s.name, sets: sets.length, side: [new Date(G.today + "T12:00:00Z").toLocaleDateString("ru-RU", { day: "numeric", month: "long" }), `${sets.length} ${plural(sets.length, "подход", "подхода", "подходов")}`, s.rpe ? `тяжесть ${nw(s.rpe)}` : "", G.streak_weeks > 1 ? `${G.streak_weeks} ${plural(G.streak_weeks, "неделя", "недели", "недель")} подряд` : ""] })}
+  ${shareHero({ kg: volume(), no: G.session_no, title: s.name, sets: sets.length, rec: recLine(G.records_today), side: [new Date(G.today + "T12:00:00Z").toLocaleDateString("ru-RU", { day: "numeric", month: "long" }), `${sets.length} ${plural(sets.length, "подход", "подхода", "подходов")}`, s.rpe ? `тяжесть ${nw(s.rpe)}` : "", G.streak_weeks > 1 ? `${G.streak_weeks} ${plural(G.streak_weeks, "неделя", "недели", "недель")} подряд` : ""] })}
   <button class="btn" data-a="card" data-v="card" ${S.busy ? "disabled" : ""}>${S.busy ? "Готовлю картинку…" : "Поделиться результатом в Stories"}</button>
   <div class="sub center">Пришлю эту картинку в чат — сохрани и выложи.</div>
   ${s.note ? `<div class="sub center">«${esc(s.note)}»</div>` : ""}
@@ -1546,7 +1550,7 @@ function vDone() {
   const d = S.done || {}, st = R.stage?.n || 1;
   const goal = G.streak_goal, wks = G.streak_weeks || 0;
   return `<div class="center" style="padding-top:8px"><div class="sub" style="color:var(--good);font:800 15px var(--d)">Молодец!</div><h1>Тренировка №${d.number || "—"}</h1></div>
-  ${shareHero({ kg: d.volume || 0, no: d.number || G.session_no, title: G.session?.name || S.fin?.name, sets: d.sets || 0, rec: d.records ? `${d.records} ${plural(d.records, "личный рекорд", "личных рекорда", "личных рекордов")}` : "", side: [d.minutes ? d.minutes + " мин" : "", `${d.sets || 0} ${plural(d.sets || 0, "подход", "подхода", "подходов")}`, "", G.streak_weeks > 1 ? `${G.streak_weeks} ${plural(G.streak_weeks, "неделя", "недели", "недель")} подряд` : ""] })}
+  ${shareHero({ kg: d.volume || 0, no: d.number || G.session_no, title: G.session?.name || S.fin?.name, sets: d.sets || 0, rec: recLine(G.records_today) || (d.records ? `${d.records} ${plural(d.records, "личный рекорд", "личных рекорда", "личных рекордов")}` : ""), side: [d.minutes ? d.minutes + " мин" : "", `${d.sets || 0} ${plural(d.sets || 0, "подход", "подхода", "подходов")}`, "", G.streak_weeks > 1 ? `${G.streak_weeks} ${plural(G.streak_weeks, "неделя", "недели", "недель")} подряд` : ""] })}
   <section class="scard" style="display:none"><div class="duck">${duckArt("base", st)}</div>
     <div class="sgrid"><div><b class="num">${ton(d.volume || 0)}</b><small>поднято</small></div><div><b class="num">${d.minutes ? d.minutes + " мин" : "—"}</b><small>длительность</small></div>
       <div><b class="num">${d.sets || 0}</b><small>подходов</small></div><div><b class="num" style="color:${d.records ? "var(--gold)" : "inherit"}">${d.records ? "🏆 " + d.records : 0}</b><small>${plural(d.records || 0, "рекорд", "рекорда", "рекордов")}</small></div></div>
