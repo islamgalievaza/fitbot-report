@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <!--
+  v2.7 (01.12.2026): экран «Тренировка» после тренировки — итог как раньше, сразу кнопки в сторис, ниже что сделано (упражнения, подходы, лучший подход) и кнопка «Завтра · Ноги + бицепс» — по тапу раскрывается план; без тренировки сегодня — тоже показываем ближайшую.
   v2.6 (01.12.2026, пробник): в покое утёнок — видео-петля с прозрачным фоном (duck/idle.mov для iPhone, idle.webm для Android): дышит, моргает, косится; на тап и прогулку — картинки.
   v2.5 (01.12.2026): утёнок-NPC — сам ходит по карточке вразвалку, разворачивается, садится, чешет голову, моргает; на тап останавливается и поворачивается к человеку.
   v2.4 (01.12.2026): живой утёнок — 10 новых эмоций (злой, кружится, гладят, обиделся, машет, хохочет, потягивается, вздрогнул, грустит, танцует), анимации, лестница тапов, поглаживание, приветствие при открытии, движения в покое, реплики по тону тренера.
@@ -207,6 +208,20 @@ body.notabs .tabbar{display:none}
 .dduck.face-l>img{scale:-1 1}
 .dduck.walking>img{animation:dwaddle .42s ease-in-out infinite}
 @keyframes dwaddle{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-6px)}}
+/* v2.7 экран «Тренировка»: сделано сегодня и что дальше */
+.tdone .thead{display:flex;align-items:center;gap:12px}.tdone .thead .duck{width:72px;height:72px;flex:none}
+.tdone .thead h2{font:800 20px/1.15 var(--d);margin:0}.tdone .thead .sub{margin:2px 0 0}
+.tsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tsum>div{background:var(--card2);border-radius:14px;padding:10px 8px;text-align:center}
+.tsum b{display:block;font:800 18px var(--d)}.tsum small{color:var(--muted);font-size:12px}
+.tlist{display:flex;flex-direction:column}.tlist .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.tlist .r:first-child{border-top:0}.tlist .r span{min-width:0}.tlist .r b{display:block;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tlist .r small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}.tlist .r em{font:800 15px var(--d);font-style:normal;white-space:nowrap}
+.tnext .kick{font:800 12px var(--d);letter-spacing:1.2px;text-transform:uppercase;color:var(--fire)}.tnext h3{margin:0;font:800 22px var(--d);color:var(--text);text-transform:none;letter-spacing:0}
+.donechip{display:inline-flex;align-items:center;gap:6px;color:var(--good);font:800 14px var(--d)}
+.tnhead{display:flex;align-items:center;gap:10px;width:100%;text-align:left}.tnhead>span{flex:1;min-width:0}.tnhead b{display:block;font:800 20px var(--d);margin-top:2px}
+.tnhead small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.tnhead .chev{flex:none;color:var(--muted);transition:transform .2s;transform:rotate(90deg);display:grid}.tnhead .chev.up{transform:rotate(-90deg)}
+.tnhead .chev svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.donechip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.donechip{white-space:nowrap}
 /* v2.6: видео-петля в покое поверх картинки; видна, только когда утёнок стоит в обычной позе */
 .dduck>video.duckloop{position:absolute;z-index:1;left:50%;top:0;height:100%;aspect-ratio:1;translate:-50% 0;opacity:0;pointer-events:none;transition:opacity .12s}
 .dduck.loop>video.duckloop{opacity:1}.dduck.loop>img{opacity:0}
@@ -1301,18 +1316,45 @@ function vTrainEmpty() {
   <button class="btn" data-a="startEmpty">${ico("plus")}Начать тренировку</button>
   ${tip("start", "Нажми, чтобы выбрать упражнения. Можно сразу несколько — отметь галочками.")}
   ${opts.length ? `<section class="card" style="padding:6px 14px">${opts.join("")}</section>` : ""}
+  ${!(cw && cw.date === G.today && cw.items?.length) ? nextCard() : ""}
   ${(G.sessions || []).length ? `<h3 style="margin-top:8px">Прошлые тренировки</h3><div class="hist">${G.sessions.map((x) => `<button class="r" data-a="sessOpen" data-v="${x.date}" style="width:100%;text-align:left"><span>${esc(dayName(x.date))}<small>${x.ids.map((i) => ex(i)?.name).filter(Boolean).slice(0, 3).map(esc).join(", ")}${x.ids.length > 3 ? " и ещё " + (x.ids.length - 3) : ""}</small></span><b class="num">${x.sets} подх. ›</b></button>`).join("")}</div>` : `<div class="empty">После первой тренировки здесь будет история.</div>`}
   <p class="sub">Переезд из Lyfta, Hevy или Strong: пришли боту CSV — подходы перенесутся.</p>`;
 }
+// Когда ближайшая тренировка: «завтра», «послезавтра», «в чт, 3 декабря»
+function relDay(d) {
+  const n = Math.round((Date.parse(d + "T12:00:00Z") - Date.parse(G.today + "T12:00:00Z")) / 864e5);
+  if (n === 0) return "сегодня"; if (n === 1) return "завтра"; if (n === 2) return "послезавтра";
+  return "в " + new Date(d + "T12:00:00Z").toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "long" });
+}
+// Упражнения сегодня: подходы и лучший подход (по весу, при равном — по повторам)
+function todayList() {
+  return G.workout.map((w) => {
+    const work = w.sets.filter((x) => !isWarm(x)); if (!work.length) return null;
+    const best = work.reduce((m, x) => (+x[0] > +m[0] || (+x[0] === +m[0] && +x[1] > +m[1]) ? x : m), work[0]);
+    const e = ex(w.id);
+    return { name: e?.name || "Упражнение", n: work.length, best: +best[0] > 0 ? `${nw(best[0])} × ${best[1]}` : `${best[1]} повт.` };
+  }).filter(Boolean);
+}
+// Карточка «Дальше»: ближайшая тренировка по плану. Свёрнута в кнопку «Завтра · Ноги + бицепс», по тапу раскрывается
+function nextCard() {
+  const n = G.next_plan; if (!n || !n.items?.length) return "";
+  const open = !!S.nextOpen, title = n.title[0].toUpperCase() + n.title.slice(1), when = relDay(n.date);
+  return `<section class="card tnext"><button class="tnhead" data-a="nextToggle" aria-expanded="${open}"><span><span class="kick">${esc(when[0].toUpperCase() + when.slice(1))}</span><b>${esc(title)}</b><small>${n.items.length} ${plural(n.items.length, "упражнение", "упражнения", "упражнений")} · ≈${n.items.length * 8} мин</small></span><i class="chev${open ? " up" : ""}">${ico("chev")}</i></button>
+    ${open ? `<div class="tlist">${n.items.map((x) => `<div class="r"><span><b>${esc(x.name)}</b><small>${esc(String(x.sets).replace("×", " × "))}</small></span><em>${x.weight > 0 ? nw(x.weight) + " кг" : ""}</em></div>`).join("")}</div>` : ""}</section>`;
+}
 function vTrainFinished() {
-  const s = G.session, sets = allSets();
+  const s = G.session, sets = allSets(), L = todayList();
   return `<h1>Тренировка</h1>
-  <section class="scard"><div class="duck">${duckArt("base", R.stage?.n || 1)}</div><h2>${esc(s.name || "Тренировка сегодня")}</h2>
-    <div class="sgrid"><div><b class="num">${ton(volume())}</b><small>поднято</small></div><div><b class="num">${sets.length}</b><small>подходов</small></div></div>
+  <section class="scard"><div class="duck">${duckArt("strong", R.stage?.n || 1)}</div><h2>${esc(s.name || "Тренировка сегодня")}</h2>
+    <div class="sgrid"><div><b class="num">${ton(volume())}</b><small>поднято</small></div><div><b class="num">${sets.filter((x) => !isWarm(x)).length}</b><small>подходов</small></div></div>
     ${s.rpe ? `<div class="sub">Тяжесть: ${nw(s.rpe)} из 10 · ${rpeLabel(s.rpe)}</div>` : ""}${s.note ? `<div class="sub">${esc(s.note)}</div>` : ""}
     ${s.photo ? `<img src="${esc(s.photo)}" alt="Фото тренировки" style="width:100%;border-radius:14px;max-height:280px;object-fit:cover">` : ""}</section>
   <button class="btn" data-a="card" data-v="card" ${S.busy ? "disabled" : ""}>Карточка в сторис</button>
   <button class="btn sec" data-a="card" data-v="sticker" ${S.busy ? "disabled" : ""}>Стикер на своё фото</button>
+  <div class="sub center">Пришлю в чат — сохрани и выложи.</div>
+  ${L.length ? `<section class="card"><div class="hd"><h3>Что сделано</h3><span class="sub">${L.length} ${plural(L.length, "упражнение", "упражнения", "упражнений")}</span></div>
+    <div class="tlist">${L.map((x) => `<div class="r"><span><b>${esc(x.name)}</b><small>${x.n} ${plural(x.n, "подход", "подхода", "подходов")}</small></span><em>${esc(x.best)}</em></div>`).join("")}</div></section>` : ""}
+  ${nextCard()}
   <button class="btn ghost" data-a="reopen">Ещё подходы сегодня</button>
   <button class="lnk" data-a="sessOpen" data-v="${G.today}" style="align-self:center;color:var(--muted)">Подходы и удаление</button>`;
 }
@@ -2084,6 +2126,7 @@ document.addEventListener("click", async (ev) => {
       S.plan = []; S.ss = {}; S.extra = {}; S.target = {}; S.hintW = {}; S.progDay = null; S.prs = 0; S.start = null; S.reopen = false; S.fin = { name: "", note: "", rpe: null, photo: null }; S.inp = {}; S.meta = {}; savePlan();
       S.sub = [{ v: "done" }]; window.scrollTo(0, 0); break; }
     case "card": { const r = await send({ action: "session_card", date: G.today, kind: v }); if (r) toast(v === "sticker" ? "Стикер в чате. Сохрани и наклей на своё фото в сторис." : "Карточка в чате. Сохрани и выложи в сторис.", 4500); break; }
+    case "nextToggle": S.nextOpen = !S.nextOpen; try { tg?.HapticFeedback?.selectionChanged(); } catch {} break;
     case "close": try { tg?.close(); } catch {} return;
     case "doneHome": S.sub = []; S.done = null; S.tab = "home"; setHash(); window.scrollTo(0, 0); break;
     case "goal": { const old = G.streak_goal; G.streak_goal = +v; render(); const r = await send({ action: "streak_goal", weeks: +v }, { quiet: true }); if (!r) G.streak_goal = old; else toast(`Цель серии: ${v} ${plural(+v, "неделя", "недели", "недель")}. Погнали 🔥`); break; }
