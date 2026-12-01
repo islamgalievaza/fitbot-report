@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <!--
+  v2.6 (01.12.2026, пробник): в покое утёнок — видео-петля с прозрачным фоном (duck/idle.mov для iPhone, idle.webm для Android): дышит, моргает, косится; на тап и прогулку — картинки.
+  v2.5 (01.12.2026): утёнок-NPC — сам ходит по карточке вразвалку, разворачивается, садится, чешет голову, моргает; на тап останавливается и поворачивается к человеку.
+  v2.4 (01.12.2026): живой утёнок — 10 новых эмоций (злой, кружится, гладят, обиделся, машет, хохочет, потягивается, вздрогнул, грустит, танцует), анимации, лестница тапов, поглаживание, приветствие при открытии, движения в покое, реплики по тону тренера.
   v2.3 (01.12.2026): 12 эмоций утёнка (настроения дня hungry/happy/strong/party/sleep, на тап — другая эмоция на 3 секунды).
   v2.2 (30.11.2026): экран «Я» (аллергии, ограничения, память, напоминания, утро, взвешивание, откуда норма, дефицит недели, соль/сахар), ⓘ у нормы на главной, тур из 3 подсказок, БЖУ цветом, оранжевый огонь серии. Ugly Duck — единое мини-приложение. v2.1 (30.11.2026): удаление тренировок и подходов — история открывается шторкой (подходы по упражнениям, удалить подход или всю тренировку), «Удалить тренировку» у сегодняшней. v2.0 (30.11.2026): живой утёнок — настроение по дню, тап = прыжок и реплика, праздник с конфетти при закрытом дне, свет карточки по времени суток (Ташкент), подсказка к баллу пользы, серые заготовки при загрузке. v1.9: главная «А» — утёнок стоит в карточке и выходит за её край, свет справа и тень влево, без линии пола, яркие зелёный и жёлтый как в iOS, цифры на тёмной плашке; «Графит» без цветного акцента (кнопки белые, как Apple Fitness). v1.8: палитра «Графит» по умолчанию (чёрный, серые карточки, коралловый акцент), главная «Б»: большой утёнок в центре, прогресс дня полоской. v1.7: фон «Риштан» как у утёнка (#1f358e), шрифт Apple (SF Pro), подпись кольца без наезда. v1.6: новый коралловый утёнок картинками (duck/*.webp). v1.5: палитра по умолчанию «Риштан». v1.4: все цвета в CSS-переменных, 4 палитры (data-palette на <html>, просмотр ?palette=fire|pond|rishtan|swan), экраны в стиле новой главной, тренировка на главной по контексту.
  v1.3 (30.11.2026): Главная «утёнок + лента дня» (выбор владельца, В2+В3), карточка еды, полезность дня, БЖУ-столбики, взвешивание, экран приватности фото, «Предложить идею».
@@ -161,6 +164,55 @@ body.notabs .tabbar{display:none}
 .dduck.hop>img,.dduck.hop>svg{animation:hop .6s cubic-bezier(.3,1.4,.5,1)}
 @keyframes hop{0%{transform:none}30%{transform:translateY(-20px) scaleY(1.04)}55%{transform:translateY(0) scale(1.04,.93)}75%{transform:translateY(-5px)}100%{transform:none}}
 .dsay{position:absolute;z-index:3;right:0;top:4px;max-width:46%;background:#f5f5f7;color:#000;font:600 13px/1.3 var(--t);padding:8px 11px;border-radius:16px 16px 4px 16px;box-shadow:0 6px 16px rgba(0,0,0,.4);animation:pop .22s ease}
+/* Живой утёнок v3 (01.12.2026): движения на тап, приветствие и покой */
+.dduck{touch-action:manipulation;-webkit-touch-callout:none}
+.dduck>img{will-change:transform}
+.dduck.a-hop>img{animation:hop .6s cubic-bezier(.3,1.4,.5,1)}
+.dduck.a-flinch>img{animation:dflinch .5s cubic-bezier(.2,1.6,.4,1)}
+.dduck.a-shake>img{animation:dshake .5s ease-in-out}
+.dduck.a-rage>img{animation:drage .7s ease-in-out;filter:drop-shadow(0 0 14px rgba(255,59,48,.75)) saturate(1.3)}
+.dduck.a-spin>img{animation:dspin 1.1s cubic-bezier(.3,.1,.3,1)}
+.dduck.a-wobble>img{animation:dwobble 1.4s ease-in-out}
+.dduck.a-turn>img{animation:dturn .5s ease forwards;transform:scaleX(-1)}
+.dduck.a-stretch>img{animation:dstretch 1.3s ease-in-out}
+.dduck.a-dance>img{animation:ddance .5s ease-in-out 6}
+.dduck.a-love>img{animation:dlove .8s ease-in-out 3}
+.dduck.a-sad>img{animation:dsad 2s ease forwards}
+.dduck.a-wave>img{animation:dwave .7s ease-in-out 2}
+.dduck.a-laugh>img{animation:dlaugh .18s ease-in-out 8}
+.dduck.a-chew>img{animation:dchew .3s ease-in-out 6}
+.dduck.a-flex>img{animation:dflex .9s cubic-bezier(.3,1.5,.5,1)}
+.dduck.a-peek>img{animation:dpeek 1.6s ease-in-out}
+.dduck.a-nod>img{animation:dnod 1.6s ease-in-out}
+@keyframes dflinch{0%{transform:none}25%{transform:translateY(-26px) scale(.94,1.08)}55%{transform:translateY(0) scale(1.08,.9)}80%{transform:translateY(-4px)}100%{transform:none}}
+@keyframes dshake{0%,100%{transform:none}20%{transform:translateX(-9px) rotate(-5deg)}40%{transform:translateX(9px) rotate(5deg)}60%{transform:translateX(-7px) rotate(-3deg)}80%{transform:translateX(5px) rotate(2deg)}}
+@keyframes drage{0%,100%{transform:none}10%,30%,50%,70%{transform:translateX(-7px) scale(1.06,.96)}20%,40%,60%,80%{transform:translateX(7px) scale(1.06,.96)}90%{transform:translateY(-10px)}}
+@keyframes dspin{0%{transform:none}70%{transform:rotate(700deg) scale(.9)}85%{transform:rotate(735deg) scale(1.05)}100%{transform:rotate(720deg)}}
+@keyframes dwobble{0%,100%{transform:none}20%{transform:rotate(-10deg) translateX(-6px)}40%{transform:rotate(8deg) translateX(5px)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+@keyframes dturn{0%{transform:none}50%{transform:scaleX(.1) translateY(-6px)}100%{transform:scaleX(-1)}}
+@keyframes dstretch{0%,100%{transform:none}35%{transform:scale(.94,1.14)}55%{transform:scale(.96,1.1)}80%{transform:scale(1.05,.95)}}
+@keyframes ddance{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-9deg) translateY(-12px)}50%{transform:rotate(0) translateY(0) scale(1.04,.95)}75%{transform:rotate(9deg) translateY(-12px)}}
+@keyframes dlove{0%,100%{transform:none}50%{transform:scale(1.07) rotate(-3deg)}}
+@keyframes dsad{0%{transform:none}100%{transform:translateY(8px) scale(1.02,.95)}}
+@keyframes dwave{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg) translateY(-4px)}70%{transform:rotate(5deg)}}
+@keyframes dlaugh{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) scale(1.02,.98)}}
+@keyframes dchew{0%,100%{transform:scale(1)}50%{transform:scale(1.05,.95)}}
+@keyframes dflex{0%{transform:none}40%{transform:scale(1.16)}60%{transform:scale(1.08)}100%{transform:none}}
+@keyframes dpeek{0%,100%{transform:none}25%,45%{transform:scaleX(-1) rotate(-3deg)}70%{transform:rotate(4deg) translateX(4px)}}
+@keyframes dnod{0%,100%{transform:none}40%{transform:rotate(-6deg) translateY(4px)}60%{transform:rotate(-4deg) translateY(5px)}}
+
+/* Утёнок-NPC v2.5: ходит по карточке (сдвигаем весь блок вместе с тенью), пузырь реплики стоит на месте */
+.dduck{--x:0px;translate:var(--x) 0;transition:translate var(--walk,0s) linear}
+.dduck .dsay{translate:calc(var(--x) * -1) 0;transition:translate var(--walk,0s) linear}
+.dduck.face-l>img{scale:-1 1}
+.dduck.walking>img{animation:dwaddle .42s ease-in-out infinite}
+@keyframes dwaddle{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-6px)}}
+/* v2.6: видео-петля в покое поверх картинки; видна, только когда утёнок стоит в обычной позе */
+.dduck>video.duckloop{position:absolute;z-index:1;left:50%;top:0;height:100%;aspect-ratio:1;translate:-50% 0;opacity:0;pointer-events:none;transition:opacity .12s}
+.dduck.loop>video.duckloop{opacity:1}.dduck.loop>img{opacity:0}
+.dduck.face-l>video.duckloop{scale:-1 1}
+.dfx{position:absolute;z-index:4;font-style:normal;font-size:22px;pointer-events:none;animation:dfx 1.6s ease-out forwards}
+@keyframes dfx{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1;transform:translate(calc(var(--dx)*.2),-14px) scale(1.1)}100%{transform:translate(var(--dx),-110px) scale(.8);opacity:0}}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(108vh) rotate(760deg)}}
@@ -540,7 +592,10 @@ function duck(stageN, cls = "") {
 // Пока есть base (обычный) и overate (объелся); остальные настроения добавим по мере рисования. Не загрузилось — рисуем прежнего SVG.
 // 01.12.2026: 12 эмоций из Higgsfield (фон вырезан). В настроениях дня — hungry, happy, strong, party, sleep; остальные — для тапа по утёнку
 const DUCK_ART = { base: "duck/base.webp?v=1", overate: "duck/overate.webp?v=1", hungry: "duck/hungry.webp?v=1", happy: "duck/happy.webp?v=1", strong: "duck/strong.webp?v=1", party: "duck/party.webp?v=1", sleep: "duck/sleep.webp?v=1",
-  photo: "duck/photo.webp?v=1", chew: "duck/chew.webp?v=1", lift: "duck/lift.webp?v=1", joy: "duck/joy.webp?v=1", sus: "duck/sus.webp?v=1", detective: "duck/detective.webp?v=1", shock: "duck/shock.webp?v=1" };
+  photo: "duck/photo.webp?v=1", chew: "duck/chew.webp?v=1", lift: "duck/lift.webp?v=1", joy: "duck/joy.webp?v=1", sus: "duck/sus.webp?v=1", detective: "duck/detective.webp?v=1", shock: "duck/shock.webp?v=1",
+  angry: "duck/angry.webp?v=1", dizzy: "duck/dizzy.webp?v=1", love: "duck/love.webp?v=1", offended: "duck/offended.webp?v=1", wave: "duck/wave.webp?v=1", laugh: "duck/laugh.webp?v=1",
+  stretch: "duck/stretch.webp?v=1", flinch: "duck/flinch.webp?v=1", sad: "duck/sad.webp?v=1", dance: "duck/dance.webp?v=1",
+  blink: "duck/blink.webp?v=1", sit: "duck/sit.webp?v=1", walk: "duck/walk.webp?v=1", scratch: "duck/scratch.webp?v=1" };
 function duckArt(mood = "base", stageN = 1) {
   const src = DUCK_ART[mood] || DUCK_ART.base;
   return `<img class="duckart" src="${src}" alt="" draggable="false" onerror="this.outerHTML=duckFallback(${+stageN || 1})">`;
@@ -578,18 +633,221 @@ function duckLines(c) {
   L.push("Кря.", "Не тыкай, я думаю", "Из гадкого утёнка — в лебедя");
   return L;
 }
-let sayT = 0, sayI = 0;
-function duckTap(el, text) {
-  const L = duckLines(HC), t = text || L[sayI++ % L.length];
-  el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");
+// ---- Живой утёнок v3 (01.12.2026): анимации, лестница тапов, поглаживание, приветствие при открытии, движения в покое, реплики по тону тренера
+// Тап 1 — реакция по дню; 2–3 подряд — веселится; 4–6 — «не тыкай»; 7–9 — злится; 10–13 — кружится голова; 14+ — обиделся и отвернулся.
+// Долгое нажатие — гладишь (сердечки). Тон берём из R.tone (hard / friend / calm), его отдаёт сервер.
+const DUCK_ANIM = ["hop", "shake", "rage", "spin", "wobble", "turn", "stretch", "dance", "love", "flinch", "sad", "wave", "laugh", "chew", "flex", "peek", "nod"];
+const DUCK_SAY = {
+  hard: {
+    poke: ["Чё надо?", "Ну?", "Кря, блядь", "Я тут, я тут"],
+    play: ["Хе-хе, щекотно", "Ещё раз — и я в ахуе", "Ладно, это смешно"],
+    annoyed: ["Не тыкай меня", "Хватит тыкать, бля", "Заебал тыкать", "Палец убрал"],
+    angry: ["Ты охуел?!", "Ещё раз ткнёшь — клюну", "Я тебе не кнопка, сука", "Иди лучше белок добери"],
+    dizzy: ["Всё плывёт нахуй…", "Где я… кто я…", "Меня сейчас стошнит"],
+    offended: ["Всё. Я обиделся", "Не разговариваю с тобой", "Иди нахуй. Ласково"],
+    sulk: ["Я сказал — обиделся", "…", "Даже не начинай"],
+    forgive: ["Ладно, прощаю. Но запомнил", "Хуй с тобой, мир"],
+    love: ["Ммм… вот так норм", "Ещё… чуть левее", "Вот это я понимаю сервис"],
+    sleep: ["Я сплю, блядь", "Ночь. Отъебись. Спокойной", "Zzz… бля, разбудил"],
+  },
+  friend: {
+    poke: ["Привет!", "Кря)", "Я тут", "Чего?"],
+    play: ["Хи-хи, щекотно", "Ещё!", "Ты чего такой игривый"],
+    annoyed: ["Эй, не тыкай)", "Ну хватит", "Щекотно же, ну"],
+    angry: ["Да хватит уже!", "Я сейчас клюну!", "Ну всё, я злой"],
+    dizzy: ["Голова кружится…", "Ой, всё плывёт", "Где верх?"],
+    offended: ["Всё, обиделся", "Не разговариваю", "Хмф"],
+    sulk: ["Я обиделся, между прочим", "…"],
+    forgive: ["Ладно, мир", "Прощаю, но больше так не делай"],
+    love: ["Ммм, приятно", "Ещё погладь", "Обожаю тебя"],
+    sleep: ["Я сплю…", "Тсс, ночь", "Пять минуточек ещё…"],
+  },
+  calm: {
+    poke: ["Привет", "Я здесь", "Кря"],
+    play: ["Щекотно", "Хорошо играем"],
+    annoyed: ["Давай чуть нежнее", "Мне хватит тапов"],
+    angry: ["Мне неприятно", "Давай сделаем паузу"],
+    dizzy: ["Немного кружится голова", "Мне нужно присесть"],
+    offended: ["Я немного обиделся", "Дай мне минутку"],
+    sulk: ["Ещё минутку, пожалуйста"],
+    forgive: ["Всё хорошо, я снова тут", "Мир"],
+    love: ["Спасибо, приятно", "Как спокойно"],
+    sleep: ["Уже ночь, я сплю", "Отдыхай тоже"],
+  },
+};
+let lastSay = "";
+const sayOf = (k) => { const T = DUCK_SAY[R?.tone] || DUCK_SAY.hard, L = T[k] || DUCK_SAY.friend[k] || ["Кря."]; let t = L[Math.random() * L.length | 0]; if (t === lastSay && L.length > 1) t = L[(L.indexOf(t) + 1) % L.length]; return (lastSay = t); };
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DK = { taps: [], sulkTill: 0, busyTill: 0, idleT: 0, pressT: 0, pressed: false, greeted: false, backT: 0, sayT: 0, sayI: 0 };
+// Все картинки грузим заранее — смена эмоции без мигания
+function duckPreload() { if (DK.pre) return; DK.pre = true; for (const s of Object.values(DUCK_ART)) { const i = new Image(); i.src = s; } }
+function duckEl() { return document.querySelector(".dduck"); }
+function duckSay(el, t, ms = 3200) {
   let b = el.querySelector(".dsay"); if (!b) { b = document.createElement("div"); b.className = "dsay"; b.setAttribute("role", "status"); el.appendChild(b); }
   b.textContent = t; b.style.animation = "none"; void b.offsetWidth; b.style.animation = "";
-  // Тап — на пару секунд другая эмоция утёнка (01.12.2026), потом обратно
-  const img = el.querySelector("img.duckart");
-  if (img) { img.dataset.src0 ||= img.getAttribute("src"); const fun = ["sus", "chew", "joy", "detective", "happy", "lift"]; img.src = DUCK_ART[fun[sayI % fun.length]]; }
-  clearTimeout(sayT); sayT = setTimeout(() => { b.remove(); if (img?.dataset.src0) img.src = img.dataset.src0; }, 3600);
-  try { tg?.HapticFeedback?.impactOccurred("light"); } catch {}
+  clearTimeout(DK.sayT); DK.sayT = setTimeout(() => b.remove(), ms);
 }
+// Частицы над головой: сердечки, звёзды, злость, ноты, Zzz
+function duckFx(el, kind, n = 6) {
+  if (reduceMotion()) return;
+  const set = { love: ["❤️", "💗", "💕"], dizzy: ["⭐", "✨", "💫"], angry: ["💢", "💢", "💨"], music: ["🎵", "🎶"], sleep: ["💤"], sweat: ["💦"], party: ["🎉", "✨", "⭐"], tear: ["💧"] }[kind] || ["✨"];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("i"); s.className = "dfx"; s.textContent = set[i % set.length];
+    s.style.left = (30 + Math.random() * 40) + "%"; s.style.top = (20 + Math.random() * 30) + "%";
+    s.style.setProperty("--dx", ((Math.random() - .5) * 120).toFixed(0) + "px"); s.style.animationDelay = (i * 0.08).toFixed(2) + "s";
+    el.appendChild(s); setTimeout(() => s.remove(), 1800);
+  }
+}
+// Одно действие: эмоция-картинка + движение + реплика + вибрация, потом назад к настроению дня
+function duckLoopSync(el = duckEl()) {
+  const v = el?.querySelector("video.duckloop"), img = el?.querySelector("img.duckart"); if (!v || !img) return;
+  const on = img.getAttribute("src") === DUCK_ART.base && !el.classList.contains("walking") && !DUCK_ANIM.some((a) => el.classList.contains("a-" + a)) && Date.now() > DK.sulkTill;
+  el.classList.toggle("loop", on && v.readyState >= 2); if (on) v.play().catch(() => {});
+}
+document.addEventListener("loadeddata", (e) => { if (e.target.matches?.("video.duckloop")) duckLoopSync(); }, true);
+function duckDo(el, { art, anim, say, fx, fxN, hold = 2600, haptic = "light" }) {
+  el = el || duckEl(); if (!el) return;
+  const img = el.querySelector("img.duckart");
+  if (img) { img.dataset.src0 ||= img.getAttribute("src"); if (art && DUCK_ART[art]) img.src = DUCK_ART[art]; }
+  if (anim && !reduceMotion()) { for (const a of DUCK_ANIM) el.classList.remove("a-" + a); void el.offsetWidth; el.classList.add("a-" + anim); }
+  duckLoopSync(el);
+  if (say) duckSay(el, say, Math.max(hold + 600, 2600));
+  if (fx) duckFx(el, fx, fxN);
+  try { haptic === "heavy" || haptic === "medium" || haptic === "light" ? tg?.HapticFeedback?.impactOccurred(haptic) : haptic && tg?.HapticFeedback?.notificationOccurred(haptic); } catch {}
+  clearTimeout(DK.backT);
+  DK.busyTill = Date.now() + hold;
+  DK.backT = setTimeout(() => {
+    const e = duckEl(); if (!e) return; const im = e.querySelector("img.duckart");
+    if (Date.now() < DK.sulkTill) return; // обиженный так и стоит спиной
+    for (const a of DUCK_ANIM) e.classList.remove("a-" + a);
+    if (im?.dataset.src0) im.src = im.dataset.src0;
+    duckLoopSync(e);
+  }, hold);
+}
+// Реакция на одиночный тап — по дню и времени суток
+function duckSingle(el) {
+  const h = tzH(), c = HC;
+  if (h >= 23 || h < 5) return duckDo(el, { art: "sleep", anim: "nod", say: sayOf("sleep"), fx: "sleep", fxN: 3 });
+  const L = duckLines(c), line = L[DK.sayI++ % L.length];
+  const pick = c?.left < 0 ? { art: "overate", anim: "wobble" } : c?.close >= 100 ? { art: "dance", anim: "dance", fx: "music" } : c?.trainedToday ? { art: "lift", anim: "flex" } :
+    c?.kcal === 0 && h >= 10 ? { art: "hungry", anim: "sad" } : [{ art: "joy", anim: "hop" }, { art: "flinch", anim: "flinch" }, { art: "sus", anim: "peek" }, { art: "wave", anim: "wave" }, { art: "laugh", anim: "laugh" }][DK.sayI % 5];
+  duckDo(el, { ...pick, say: DK.sayI % 3 === 0 ? sayOf("poke") : line });
+}
+function duckTap(el, text) {
+  duckStop(el);
+  if (text) return duckDo(el, { art: "dance", anim: "dance", say: text, fx: "party", fxN: 8, hold: 3200, haptic: "success" });
+  duckPreload();
+  const now = Date.now();
+  if (now < DK.sulkTill) { // обиделся: 3 тапа подряд во время обиды — прощает, иначе бурчит
+    DK.taps = DK.taps.filter((t) => now - t < 2500); DK.taps.push(now);
+    if (DK.taps.length >= 3) { DK.sulkTill = 0; DK.taps = []; return duckDo(el, { art: "love", anim: "love", say: sayOf("forgive"), fx: "love", fxN: 5, haptic: "success" }); }
+    return duckDo(el, { art: "offended", anim: "turn", say: sayOf("sulk"), hold: DK.sulkTill - now });
+  }
+  DK.taps = DK.taps.filter((t) => now - t < 4000); DK.taps.push(now);
+  const n = DK.taps.length;
+  if (n === 1) return duckSingle(el);
+  if (n <= 3) return duckDo(el, { art: n === 2 ? "laugh" : "flinch", anim: n === 2 ? "laugh" : "flinch", say: sayOf("play"), fx: "sweat", fxN: 2 });
+  if (n <= 6) return duckDo(el, { art: "sus", anim: "shake", say: sayOf("annoyed"), haptic: "medium" });
+  if (n <= 9) return duckDo(el, { art: "angry", anim: "rage", say: sayOf("angry"), fx: "angry", fxN: 5, haptic: "heavy" });
+  if (n <= 13) return duckDo(el, { art: "dizzy", anim: "spin", say: sayOf("dizzy"), fx: "dizzy", fxN: 6, haptic: "heavy", hold: 2200 });
+  DK.taps = []; DK.sulkTill = now + 9000;
+  duckDo(el, { art: "offended", anim: "turn", say: sayOf("offended"), haptic: "error", hold: 9000 });
+}
+// Долгое нажатие = гладишь
+function duckPet(el) {
+  duckStop(el);
+  DK.taps = [];
+  if (Date.now() < DK.sulkTill) { DK.sulkTill = 0; return duckDo(el, { art: "love", anim: "love", say: sayOf("forgive"), fx: "love", fxN: 6, haptic: "success" }); }
+  duckDo(el, { art: "love", anim: "love", say: sayOf("love"), fx: "love", fxN: 7, hold: 3000, haptic: "success" });
+}
+// Приветствие при открытии: утро — потягивается, давно не был — грустит и машет, поел с прошлого раза — жуёт, был в зале — мышцы
+function duckGreet() {
+  if (DK.greeted || reduceMotion()) return; const el = duckEl(); if (!el || !HC) return; DK.greeted = true; duckPreload();
+  const h = tzH(), last = ls.get("ud_last_open", 0), lastK = ls.get("ud_last_kcal", { d: "", k: 0 }), away = last ? (Date.now() - last) / 864e5 : 0;
+  ls.set("ud_last_open", Date.now()); ls.set("ud_last_kcal", { d: R.today, k: HC.kcal });
+  const T = R?.tone || "hard";
+  let g;
+  if (away >= 2) g = { art: "sad", anim: "sad", say: T === "hard" ? "Где тебя носило, блядь? Я скучал" : T === "calm" ? "Я рад, что ты вернулся" : "Где ты был? Я скучал!", fx: "tear", fxN: 2, hold: 2400, then: { art: "wave", anim: "wave", say: "Ну всё, ты тут. Погнали", hold: 2200 } };
+  else if (h >= 23 || h < 5) g = { art: "sleep", anim: "nod", fx: "sleep", fxN: 3, hold: 2000 };
+  else if (lastK.d === R.today && HC.kcal > lastK.k + 50) g = { art: "chew", anim: "chew", say: `Ням. +${n0(HC.kcal - lastK.k)} ккал записал` };
+  else if (HC.close >= 100) g = { art: "dance", anim: "dance", fx: "music", fxN: 5 };
+  else if (HC.trainedToday) g = { art: "lift", anim: "flex", say: T === "hard" ? "Потренились, сука! Крылья гудят" : "Потренились! Крылья гудят" };
+  else if (h >= 5 && h < 11 && lastK.d !== R.today) g = { art: "stretch", anim: "stretch", say: T === "hard" ? "Ууу… доброе, блядь, утро" : "Доброе утро!" };
+  else if (lastK.d !== R.today) g = { art: "wave", anim: "wave", say: T === "hard" ? "О, явился! Привет" : "Привет!" };
+  else g = { art: "wave", anim: "wave" };
+  setTimeout(() => { const el2 = duckEl(); if (!el2) return; duckDo(el2, { ...g, haptic: null }); if (g.then) setTimeout(() => duckEl() && duckDo(duckEl(), { ...g.then, haptic: null }), g.hold + 200); }, 450);
+}
+// В покое раз в 9–16 секунд: оглядывается, подпрыгивает, иногда зевает/жуёт — утёнок «живёт»
+// Утёнок-NPC (v2.5): сам ходит по карточке, иногда садится, чешет голову, моргает. Ночью спит и не ходит.
+DK.x = 0; DK.walkT = 0; DK.blinkT = 0;
+const duckNight = () => { const h = tzH(); return h >= 23 || h < 5; };
+const duckFree = () => Date.now() > DK.busyTill && Date.now() > DK.sulkTill && !document.hidden && !reduceMotion();
+function duckRange(el) { const img = el.querySelector("img"); return Math.max(0, Math.min(90, (el.clientWidth - (img?.clientWidth || 200) * .68) / 2 - 10)); } // сама утка занимает ~2/3 картинки, по краям прозрачно
+// После перерисовки экрана утёнок стоит там, где был
+function duckRestore() { const el = duckEl(); if (!el) return; setTimeout(() => duckLoopSync(el), 0); el.style.setProperty("--walk", "0s"); el.style.setProperty("--x", DK.x + "px"); if (DK.faceL) el.classList.add("face-l"); }
+// Остановиться посреди шага (тап) и повернуться к человеку
+function duckStop(el) {
+  clearTimeout(DK.walkT); if (!el?.classList.contains("walking")) return;
+  const m = getComputedStyle(el).translate.match(/-?[\d.]+/); DK.x = m ? +m[0] : DK.x;
+  el.style.setProperty("--walk", "0s"); el.style.setProperty("--x", DK.x + "px");
+  el.classList.remove("walking", "face-l"); DK.faceL = false;
+  const img = el.querySelector("img.duckart"); if (img?.dataset.src0) img.src = img.dataset.src0; duckLoopSync(el);
+}
+function duckWalk(el) {
+  const R0 = duckRange(el); if (R0 < 20) return false;
+  let to = Math.round((Math.random() * 2 - 1) * R0); if (Math.abs(to - DK.x) < 30) to = DK.x > 0 ? -R0 * .7 : R0 * .7;
+  const dist = Math.abs(to - DK.x), dur = dist / 45; // ~45 px в секунду — неспешная утиная походка
+  const img = el.querySelector("img.duckart"); if (img) { img.dataset.src0 ||= img.getAttribute("src"); img.src = DUCK_ART.walk; }
+  DK.faceL = to < DK.x; el.classList.toggle("face-l", DK.faceL); el.classList.add("walking"); duckLoopSync(el);
+  el.style.setProperty("--walk", dur.toFixed(2) + "s"); void el.offsetWidth; el.style.setProperty("--x", to + "px"); DK.x = to;
+  DK.busyTill = Date.now() + dur * 1000 + 300;
+  DK.walkT = setTimeout(() => {
+    const e = duckEl(); if (!e) return; e.classList.remove("walking");
+    const im = e.querySelector("img.duckart"); if (im?.dataset.src0) im.src = im.dataset.src0; duckLoopSync(e);
+    // Дошёл — иногда разворачивается к нам, садится или чешет голову
+    const r = Math.random();
+    if (r < .35) { e.classList.remove("face-l"); DK.faceL = false; }
+    if (r > .7) duckDo(e, { art: r > .85 ? "sit" : "scratch", haptic: null, hold: r > .85 ? 4200 : 2000 });
+  }, dur * 1000);
+  return true;
+}
+// Моргание раз в 3–6 секунд, когда утёнок стоит в обычной позе
+function duckBlink() {
+  clearTimeout(DK.blinkT);
+  DK.blinkT = setTimeout(() => {
+    const el = duckEl(), img = el?.querySelector("img.duckart");
+    if (img && duckFree() && !el.classList.contains("walking") && !el.classList.contains("loop") && img.getAttribute("src") === DUCK_ART.base) {
+      img.src = DUCK_ART.blink; setTimeout(() => { if (img.getAttribute("src") === DUCK_ART.blink) img.src = DUCK_ART.base; }, 140);
+    }
+    duckBlink();
+  }, 3000 + Math.random() * 3000);
+}
+function duckIdle() {
+  clearTimeout(DK.idleT); duckBlink();
+  DK.idleT = setTimeout(() => {
+    const el = duckEl();
+    if (el && duckFree()) {
+      const r = Math.random();
+      if (duckNight()) duckDo(el, { anim: "nod", fx: r < .5 ? "sleep" : null, fxN: 2, haptic: null, hold: 1600 });
+      else if (r < .5) duckWalk(el) || duckDo(el, { anim: "peek", haptic: null, hold: 1700 });
+      else if (r < .62) duckDo(el, { anim: "peek", haptic: null, hold: 1700 });
+      else if (r < .74) duckDo(el, { art: "scratch", haptic: null, hold: 1800 });
+      else if (r < .84) duckDo(el, { art: "sit", haptic: null, hold: 4500 });
+      else if (r < .92) duckDo(el, { anim: "stretch", haptic: null, hold: 1400 });
+      else duckDo(el, { art: ["sus", "joy", "wave"][Math.random() * 3 | 0], anim: "hop", haptic: null, hold: 1500 });
+    }
+    duckIdle();
+  }, 4000 + Math.random() * 5000);
+}
+// Долгое нажатие: держим 550 мс — гладим, клик после этого не считается тапом
+document.addEventListener("pointerdown", (e) => {
+  const el = e.target.closest?.(".dduck"); if (!el) return;
+  DK.pressed = false; clearTimeout(DK.pressT);
+  DK.pressT = setTimeout(() => { DK.pressed = true; duckPet(el); }, 550);
+});
+for (const ev of ["pointerup", "pointercancel", "pointerleave"]) document.addEventListener(ev, () => clearTimeout(DK.pressT));
+document.addEventListener("contextmenu", (e) => { if (e.target.closest?.(".dduck")) e.preventDefault(); });
+
 function party() {
   const k = "ud_party_" + R.today; if (ls.get(k, false)) return; ls.set(k, true);
   setTimeout(() => { const d = $(".dduck"); if (d) duckTap(d, "День закрыт! Горжусь"); }, 350);
@@ -905,7 +1163,7 @@ function vHome() {
     <span class="hright"><span class="hpill"><svg viewBox="0 0 64 72" class="fl" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="${P.flame || P.fire}"/></svg><b class="num">${R.streak || 0}</b> ${plural(R.streak || 0, "день", "дня", "дней")}</span><button class="hgear" data-a="self" aria-label="Я: аллергии, память, напоминания"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
   <section class="dhero${close >= 100 ? " done" : ""}" data-tod="${tod()}" aria-label="Твой день">
     <div class="dfloor"></div>
-    <div class="dduck" data-a="duckTap" role="button" tabindex="0" aria-label="Утёнок. Нажми — он что-то скажет">${duckArt(duckMood(HC), st.n)}</div>
+    <div class="dduck" data-a="duckTap" role="button" tabindex="0" aria-label="Утёнок. Нажми — он что-то скажет">${duckArt(duckMood(HC), st.n)}${duckMood(HC) === "base" && !reduceMotion() ? `<video class="duckloop" autoplay loop muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture><source src="duck/idle.mov?v=1" type='video/mp4; codecs="hvc1"'><source src="duck/idle.webm?v=1" type="video/webm"></video>` : ""}</div>
     <div class="dglass">
     <div class="dleft">
       <div><div class="big2 num ${left < 0 ? "dn" : ""}">${n0(Math.abs(left))}</div><div class="sub">${left >= 0 ? "ккал осталось" : "ккал сверх нормы"}<button class="ninfo" data-a="normInfo" aria-label="Откуда норма">ⓘ</button></div></div>
@@ -1475,6 +1733,7 @@ function renderSheet() {
 let charts = {};
 function afterRender() {
   if (!S.sub.length && S.tab === "home" && !S.sheet && HC && HC.close >= 100 && HC.left >= 0) party();
+  if (!S.sub.length && S.tab === "home" && !S.sheet && HC) { duckRestore(); duckGreet(); duckIdle(); }
   const q = $("#q"); if (q) q.oninput = () => { S.q = q.value; $("#plist").innerHTML = pickRows(S.sub.at(-1)); };
   const lq = $("#lq"); if (lq) lq.oninput = () => { S.lq = lq.value; $("#lib").innerHTML = libRows([...GROUPS.slice(1), ...(G.exercises.some((e) => e.group === "Свои") ? ["Свои"] : [])]); };
   const sq = $("#sq"); if (sq) sq.oninput = () => { S.sq = sq.value; const q = norm(S.sq); $("#slist").innerHTML = mineRows(G.exercises.filter((e) => (e.history || []).length && norm(e.name).includes(q)).sort((a, b) => (b.last_date || "").localeCompare(a.last_date || ""))); };
@@ -1719,7 +1978,7 @@ document.addEventListener("click", async (ev) => {
   const b = ev.target.closest("[data-a]"); if (!b || !R || !G) return;
   const a = b.dataset.a, id = b.dataset.id != null ? +b.dataset.id : null, v = b.dataset.v, i = b.dataset.i != null ? +b.dataset.i : null;
   if (a === "shade") { if (ev.target === b) { S.sheet = null; render(); } return; }
-  if (a === "duckTap") { duckTap(b); return; }
+  if (a === "duckTap") { if (DK.pressed) { DK.pressed = false; return; } duckTap(b); return; }
   if (b.disabled || (S.busy && !["tab", "back", "rest", "seg"].includes(a))) return;
   switch (a) {
     case "tab": S.tab = v; S.sub = []; S.sheet = null; setHash(); window.scrollTo(0, 0); try { tg?.HapticFeedback?.selectionChanged(); } catch {} break;
