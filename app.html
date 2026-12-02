@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!--
   v2.21 (02.12.2026): убрана карточка «Что я о тебе помню» (память работает молча); ссылки на каждый товар в корзинках и «Заказать» у кафе.
+  v2.13 (02.12.2026, отзыв Амира): ✓ у сделанного подхода снимает отметку (цифры остаются), исправить — тап по цифрам; «Удалить упражнение» в ⋯ и с подходами; часы тренировки от первого подхода, перерыв > 90 мин — новая тренировка и плашка «Завершить прошлую»; в «Что съесть» объяснение лимита ужина/жиров и «это варианты — выбери один».
   v2.12 (01.12.2026): во вкладке «Тренировка» главная кнопка — «Ещё подходы сегодня» (как «Сфоткать еду» на главной), «Поделиться» — второй; «подберём вес» вместо «свой вес» у штанги и тренажёров.
   v2.11 (01.12.2026): постер — дата текстом и огонёк серии справа, «Азамат поднял», «+12% к прошлой», фон по уровню, анимация при открытии (цифра набегает, утёнок подпрыгивает, метка «ты здесь» доезжает); предпросмотр картинки перед отправкой; тап по лестнице — все 15 уровней; в «Что сделано» — «было 45 × 12 ↑»; звёздочка рекорда у упражнений с раскрытием «было → стало».
   v2.10 (01.12.2026): в постере вкладки — без столбика даты/подходов/тяжести/серии, без надписи «Уровень тренировки», с рекордом дня.
@@ -391,7 +392,7 @@ ul.list li span:last-child{color:var(--muted);white-space:nowrap}
 .hint{font-size:12.5px;color:var(--muted)}
 .hint b{color:var(--gold);font-weight:700}
 .tbl{display:flex;flex-direction:column;gap:5px}
-.tr{display:grid;grid-template-columns:40px minmax(0,1fr) 66px 58px 48px;gap:5px;align-items:center}
+.tr{display:grid;grid-template-columns:40px minmax(0,1fr) 64px 56px 54px;gap:5px;align-items:center}
 .th{font:700 10.5px var(--d);color:var(--muted);text-transform:uppercase;letter-spacing:.3px;text-align:center;padding:2px 0}
 .th:nth-child(2){text-align:left;padding-left:4px}
 .tr .no{height:44px;border-radius:10px;background:var(--card2);font:700 15px var(--d);color:var(--text)}
@@ -400,9 +401,9 @@ ul.list li span:last-child{color:var(--muted);white-space:nowrap}
 .tr input.cell{height:44px;padding:0 4px;text-align:center;font:700 17px var(--d);font-variant-numeric:tabular-nums;border-radius:10px;background:var(--card2);border:1px solid transparent}
 .tr input.cell::placeholder{color:var(--dim)}
 .tr input.cell:focus{border-color:var(--gold);outline:none}
-.tr .cv{height:44px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 17px/1 var(--d);font-variant-numeric:tabular-nums}
+.tr .cv{height:44px;width:100%;border-radius:10px;color:inherit;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 17px/1 var(--d);font-variant-numeric:tabular-nums}
 .tr .cv small{font:10px var(--t);color:var(--muted);margin-top:2px}
-.tr .ck{height:44px;border-radius:10px;background:var(--card3);display:grid;place-items:center}
+.tr .ck{height:48px;border-radius:12px;background:var(--card3);display:grid;place-items:center}
 .tr .ck svg{width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .tr.done{background:color-mix(in srgb,var(--good) 12%,transparent);border-radius:12px}
 .tr.done .ck{background:var(--good)}
@@ -1309,7 +1310,12 @@ async function uzInit() {
   new MutationObserver(() => { cancelAnimationFrame(uzRaf); uzRaf = requestAnimationFrame(() => uzWalk(document.body)); }).observe(document.body, { childList: true, subtree: true, characterData: true });
 }
 const active = () => ids().length > 0 && !finishedToday();
-function startedAt() { const s = G.started_at ? Date.parse(G.started_at) : null; return S.start && (!s || S.start < s) ? S.start : s; }
+// v2.13 (02.12.2026, отзыв Амира — таймер 5:24): часы идут от первого отмеченного подхода текущей тренировки,
+// а не от кнопки «Начать». Перерыв больше 90 мин — сервер начинает новую тренировку.
+const GAP_MS = 90 * 60e3;
+function startedAt() { return allSets().length && G.started_at ? Date.parse(G.started_at) : null; }
+const agoText = (ms) => { const m = Math.round(ms / 60e3); return m < 120 ? m + " мин" : Math.floor(m / 60) + " ч " + (m % 60) + " мин"; };
+const lastSetAgo = () => G.last_set_at && allSets().length ? Date.now() - Date.parse(G.last_set_at) : 0;
 const fmtSet = (s) => (s[0] > 0 ? nw(s[0]) + "×" : "") + s[1];
 const fmtSets = (a) => { const w = a.filter(isWarm).length, r = a.filter((x) => !isWarm(x)).map(fmtSet).join(", "); return (w ? "разминка " + w + (r ? " · " : "") : "") + r; };
 
@@ -1436,7 +1442,7 @@ function vHome() {
       ${kArc(hd ? +hd.kcal || 0 : kcal, hd ? (hd.kcal_target || kT) : kT)}
       ${ds != null ? `<button class="dscore" data-a="scoreInfo" aria-label="Польза дня ${nw(ds)} из 10. Подробнее"><svg viewBox="0 0 100 100" width="58" height="58"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--card2)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${scoreCol(ds)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${2 * Math.PI * 42}" stroke-dashoffset="${2 * Math.PI * 42 * (1 - ds / 10)}" transform="rotate(-90 50 50)"/></svg><b class="num">${nw(Math.round(ds * 10) / 10)}</b><span>польза ⓘ</span></button>` : ""}</div>
     ${macroTiles(hd || day, hd ? (hd.kcal_target || kT) : kT, pT, t.fat_max_g || 70)}
-    ${hd ? "" : `<button class="mcta" data-a="menuOpen">🍽 ${left > 0 ? `Чем закрыть ${n0(left)} ккал?` : "Что съесть дальше?"}</button>`}
+    ${hd ? "" : `<button class="mcta" data-a="menuOpen">🍽 ${left > 0 ? `Что съесть на ${(SLOT_RU[slotNow()] || "ужин").toLowerCase()}? · осталось ${n0(left)}` : "Что съесть дальше?"}</button>`}
     </div>
   </section>
   ${main}
@@ -1509,8 +1515,14 @@ function vMenu() {
       + ((m.buy?.promo || []).length ? `<section class="bitem"><b>🔥 Сейчас по акции в Корзинке</b>${m.buy.promo.slice(0, 6).map((x) => `<div class="r1" style="font-size:14px"><span>${esc(x.name)}</span><span class="num">${n0(x.price)} <s style="opacity:.6">${n0(x.old)}</s></span></div>`).join("")}</section>` : "")
       + (opts.length ? `<div class="sub center">Цены примерные. Купишь — сфоткай или напиши, что съел, запишу точно.</div>` : `<div class="empty">Пока нечего предложить из магазина.</div>`);
   } else body = (m.cafe || []).map((x, i) => `<div class="bitem"><div class="r1"><b>${esc(x.dish)}</b><span class="num">${x.kcal} ккал · Б ${x.protein} г</span></div><span class="sub">${esc(x.why || "")}</span>${x.price ? `<span class="num" style="text-align:left">≈ ${n0(x.price)} сум${x.place_note ? " · " + esc(x.place_note) : ""}</span>` : ""}${x.url ? `<button class="lnk golink" data-a="kzGo" data-v="${esc(x.url)}">Заказать · ${esc(x.via || "меню")} ›</button>` : ""}</div>`).join("") || `<div class="empty">Подходящих блюд кафе нет.</div>`;
-  return topBar("Что съесть") + head + `<div class="mhead"><b>${SLOT_RU[m.slot] || ""}: осталось ${n0(Math.max(0, b.kcal || 0))} ккал</b><small>белка добрать ${Math.max(0, b.protein || 0)} г · жира до ${Math.max(0, b.fat || 0)} г · учитываю твои ограничения</small></div>
+  // v2.13 (02.12.2026, отзыв Амира): почему ужин меньше остатка и что варианты — на выбор, а не всё сразу
+  const why = [];
+  if (b.fat != null && b.fat <= 0) why.push("Жиры на сегодня уже набраны — поэтому блюда почти без жира.");
+  if (m.slot === "dinner" && (b.kcal || 0) > 700) why.push("На ужин советую не больше 550–700 ккал, остаток добирать не надо.");
+  else if (m.slot === "snack" && (b.kcal || 0) > 300) why.push("На перекус — до 300 ккал.");
+  return topBar("Что съесть") + head + `<div class="mhead"><b>${SLOT_RU[m.slot] || ""}: за день осталось ${n0(Math.max(0, b.kcal || 0))} ккал</b><small>белка добрать ${Math.max(0, b.protein || 0)} г${b.fat > 0 ? ` · жира до ${b.fat} г` : ""} · учитываю твои ограничения</small>${why.length ? `<small style="color:var(--text)">${why.join(" ")}</small>` : ""}</div>
     <div class="mseg" role="group">${[["cook", "Приготовить"], ["buy", "Купить"], ["cafe", "Кафе"]].map(([k, l]) => `<button data-a="mSeg" data-v="${k}" aria-pressed="${seg === k}">${l}</button>`).join("")}</div>
+    ${seg !== "buy" && body.includes(seg === "cook" ? "rcard" : "bitem") ? `<div class="sub">Это варианты — выбери один.</div>` : ""}
     ${body}
     <div class="mtools"><button data-a="mFresh">🔄&nbsp; Другие варианты</button><button data-a="mShelf">📷&nbsp; Сфоткать полку</button><button data-a="mPlan" data-v="1">🗓&nbsp; Меню на день</button><button data-a="mPlan" data-v="7">🛒&nbsp; Меню на неделю</button></div>`;
 }
@@ -1638,6 +1650,8 @@ function vTrain() {
     <div class="clkw"><b class="clk" id="dur">${start ? clock((Date.now() - start) / 1000) : "0:00"}</b><small>${sets.length ? "отметил подход — пошёл отдых" : "сделай подход и жми ✓ — запущу отдых"}</small></div>
     <div class="stats"><div><small>Упражнений</small><b class="num">${list.length}</b></div><div><small>Объём</small><b class="num">${ton(volume())}</b></div><div><small>Подходы</small><b class="num">${sets.length}</b></div><div><small>Рекорды</small><b class="num" style="color:${S.prs ? "var(--gold)" : "inherit"}">${S.prs ? "🏆" + S.prs : 0}</b></div></div>
     ${sets.length ? tip("finish", "Когда закончишь, жми «Завершить»: название, заметка, фото и тяжесть тренировки.") : ""}</div>
+  ${lastSetAgo() > GAP_MS ? `<div class="err" style="display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--gold) 12%,var(--card))">Последний подход был ${agoText(lastSetAgo())} назад. Если та тренировка закончилась — заверши её, а новые подходы пойдут в новую.
+    <div class="inl"><button class="btn sm" data-a="finishOpen">Завершить прошлую</button></div></div>` : ""}
   ${qGet().length ? `<div class="err" style="background:color-mix(in srgb,var(--gold) 12%,var(--card))">Без связи сохранено подходов: ${qGet().length}. Отправлю, когда появится интернет.</div>` : ""}
   ${list.map((id, k) => exCard(id, k)).join("")}
   <button class="btn sec" data-a="addEx">${ico("plus")}Добавить упражнения</button>
@@ -1799,8 +1813,8 @@ function exCard(id, k) {
     if (d) {
       const kind = d[2] || "work", lab = { warm: "Р", drop: "Д", fail: "О" }[kind] || (done.slice(0, i + 1).filter((s) => !isWarm(s)).length);
       rows += `<div class="tr done"><button class="no k-${kind}" data-a="noop" aria-label="Подход ${i + 1}">${lab}</button><div class="pv">${pv}</div>
-        <div class="cv">${d[0] > 0 ? nw(d[0]) : "—"}</div><div class="cv">${d[1]}${d[3] != null && kind !== "fail" ? `<small>запас ${d[3]}</small>` : kind === "fail" ? `<small>отказ</small>` : ""}</div>
-        <button class="ck" data-a="uncheck" data-id="${id}" data-i="${i}" aria-label="Исправить подход ${i + 1}"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></button></div>`;
+        <button class="cv" data-a="editSet" data-id="${id}" data-i="${i}" aria-label="Исправить вес">${d[0] > 0 ? nw(d[0]) : "—"}</button><button class="cv" data-a="editSet" data-id="${id}" data-i="${i}" aria-label="Исправить повторы">${d[1]}${d[3] != null && kind !== "fail" ? `<small>запас ${d[3]}</small>` : kind === "fail" ? `<small>отказ</small>` : ""}</button>
+        <button class="ck" data-a="uncheck" data-id="${id}" data-i="${i}" aria-label="Снять отметку с подхода ${i + 1}"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></button></div>`;
     } else {
       const m = S.meta[key] || { kind: "work", rir: null }, inp = S.inp[key] || {};
       const sg = suggest(id, i), workNo = done.filter((s) => !isWarm(s)).length + (i - done.length) + 1;
@@ -1819,7 +1833,7 @@ function exCard(id, k) {
     ${e.pinned_note ? `<div class="pin">📌 ${esc(e.pinned_note)}</div>` : ""}
     ${partner ? `<div class="ssb">🔗 Суперсет с «${esc(partner.name)}»: после подхода сразу туда, отдых после пары</div>` : ""}
     <div class="hint">${hint}</div>
-    ${k === 0 && !allSets().length ? tip("prev", "Столбец «Прошлый» показывает, что было в прошлый раз — нажми на него, и цифры подставятся. Впиши вес и повторы и жми ✓. Номер подхода — тип: разминка, дроп, до отказа.") : ""}
+    ${k === 0 && !allSets().length ? tip("prev", "Столбец «Прошлый» показывает, что было в прошлый раз — нажми на него, и цифры подставятся. Впиши вес и повторы и жми ✓, ошибся — тапни ✓ ещё раз. Номер подхода — тип: разминка, дроп, до отказа.") : ""}
     <div class="tbl"><div class="tr"><div class="th">№</div><div class="th">Прошлый</div><div class="th">кг</div><div class="th">повт</div><div class="th">✓</div></div>${rows}</div>
     <div class="exf"><button data-a="addRow" data-id="${id}">+ подход</button>${warm.length ? `<button data-a="warm" data-id="${id}">+ Разминка ${warm.map((x) => nw(x[0]) + "×" + x[1]).join(", ")}</button>` : ""}</div>
   </section>`;
@@ -2164,7 +2178,10 @@ function renderSheet() {
       <button class="mi" data-a="replace" data-id="${e.id}"><span class="e">🔁</span>Заменить${dn ? " (уже есть подходы)" : ""}</button>
       <button class="mi" data-a="noteEdit" data-id="${e.id}"><span class="e">📌</span>${e.pinned_note ? "Изменить заметку" : "Закрепить заметку"}</button>
       ${partner ? `<button class="mi" data-a="unss" data-id="${e.id}"><span class="e">✂️</span>Разорвать суперсет</button>` : ids().length > 1 ? `<button class="mi" data-a="ssMenu" data-id="${e.id}"><span class="e">🔗</span>Суперсет с…</button>` : ""}
-      ${dn ? "" : `<button class="mi bad" data-a="remove" data-id="${e.id}"><span class="e">✕</span>Убрать из тренировки</button>`}`; }
+      ${!dn ? `<button class="mi bad" data-a="remove" data-id="${e.id}"><span class="e">✕</span>Убрать из тренировки</button>`
+        : sh.rmc ? `<div class="err" style="display:flex;flex-direction:column;gap:8px">Удалить упражнение вместе с ${dn} ${plural(dn, "подходом", "подходами", "подходами")}? Вернуть не получится.
+          <div class="inl"><button class="btn sm" data-a="removeGo" data-id="${e.id}" style="background:var(--bad)" ${S.busy ? "disabled" : ""}>Да, удалить</button><button class="btn sec sm" data-a="removeNo">Оставить</button></div></div>`
+        : `<button class="mi bad" data-a="remove" data-id="${e.id}"><span class="e">🗑</span>Удалить упражнение</button>`}`; }
   if (sh.t === "ss") h = `<h2>Суперсет с…</h2><div class="sub">После подхода сразу ко второму упражнению, отдых — после пары.</div>${ids().filter((i) => i !== sh.id && !S.ss[i]).map((i) => `<button class="mi" data-a="ssSet" data-id="${sh.id}" data-v="${i}"><span class="e">🔗</span>${esc(ex(i).name)}</button>`).join("") || `<div class="empty">Добавь ещё упражнение в тренировку.</div>`}`;
   if (sh.t === "replace") { const e = ex(sh.id), alts = (e.alts || []).map(ex).filter((a) => a && !ids().includes(a.id));
     h = `<h2>Заменить «${esc(e.name)}»</h2>${alts.length ? `<div class="sub">Похожие, если занято или нет снаряда:</div>` + alts.map((a) => `<button class="mi" data-a="replaceTo" data-id="${a.id}"><span class="e">🔁</span>${esc(a.name)}</button>`).join("") : ""}
@@ -2377,6 +2394,9 @@ async function logSet(id, i, forced) {
   const w = wo(id, true); w.sets.push([v.w, v.r, m.kind, body.rir]);
   delete S.inp[key]; delete S.meta[key];
   if (!S.start && !G.started_at) S.start = Date.now();
+  { const now = Date.now(), last = G.last_set_at ? Date.parse(G.last_set_at) : 0;
+    if (!G.started_at || (last && now - last > GAP_MS)) G.started_at = new Date(now).toISOString();
+    G.last_set_at = new Date(now).toISOString(); }
   savePlan(); hap("medium");
   // отдых: в суперсете — после пары, после дропа — сразу следующий
   const p = S.ss[id];
@@ -2416,6 +2436,32 @@ async function delWorkout(date) {
     qSet(qGet().filter((b) => b.date !== date)); savePlan();
   } else G.sessions = (G.sessions || []).filter((x) => x.date !== date);
   hap("medium"); toast("Тренировка удалена"); S.sheet = null; render(); if (!MOCK) refreshGym(0);
+}
+// v2.13 (02.12.2026, отзыв Амира): ✓ у сделанного подхода снимает отметку, цифры остаются в строке — без шторки
+async function uncheckSet(id, i) {
+  const w = wo(id), d = w?.sets[i]; if (!d) return;
+  let q = null, qk = -1;
+  if (d[4] == null) { q = qGet(); qk = q.findIndex((b) => b.exercise_id === +id && b.weight_kg === d[0] && b.reps === d[1]);
+    if (qk < 0) { toast("Подход ещё сохраняется. Попробуй через пару секунд."); return; } }
+  w.sets.splice(i, 1);
+  const key = id + "_" + w.sets.length;   // строка встаёт первой незаполненной
+  S.inp[key] = { w: String(nw(d[0])), r: String(d[1]) };
+  if (d[2] && d[2] !== "work") S.meta[key] = { kind: d[2], rir: d[3] ?? null };
+  stopRest(); hap(); render();
+  if (q) { q.splice(qk, 1); qSet(q); return; }
+  const r = await send({ action: "delete_set", id: d[4] }, { quiet: true });
+  if (!r) { w.sets.splice(i, 0, d); delete S.inp[key]; delete S.meta[key]; render(); return; }
+  if (!MOCK) refreshGym(0);
+}
+// Удалить упражнение вместе с его подходами
+async function removeEx(id) {
+  const sets = [...doneSets(id)];
+  if (sets.some((s) => s[4] == null)) { toast("Подход ещё сохраняется. Попробуй через пару секунд."); return; }
+  S.busy = true; render();
+  for (const s of sets) { const r = await send({ action: "delete_set", id: s[4] }, { quiet: true }); if (!r) { S.busy = false; render(); if (!MOCK) refreshGym(0); return; } }
+  const w = wo(id); if (w) w.sets = [];
+  S.plan = S.plan.filter((x) => x !== +id); { const p = S.ss[id]; if (p) { delete S.ss[id]; delete S.ss[p]; } }
+  savePlan(); S.busy = false; S.sheet = null; hap("medium"); toast("Упражнение удалено"); render(); if (!MOCK) refreshGym(0);
 }
 async function editSet(del) {
   const sh = S.sheet, w = wo(sh.id), d = w?.sets[sh.i]; if (!d) { S.sheet = null; render(); return; }
@@ -2562,7 +2608,8 @@ document.addEventListener("click", async (ev) => {
     case "pickDone": if (S.sub.at(-1)?.mode === "prog") { const d = S.pe.days[S.sub.at(-1).day]; d.ids = [...new Set([...d.ids, ...S.sel])]; S.sel = []; S.sub.pop(); break; } S.plan = [...new Set([...S.plan, ...S.sel])]; S.sel = []; savePlan(); S.sub.pop(); setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 30); break;
     case "own": { const name = S.q.trim(); const r = await send({ action: "add_exercise", name }); if (r?.id) { if (!MOCK) { try { G = await get("gym"); applyQueue(); } catch {} } if (ex(r.id)) { S.sel.push(r.id); S.q = ""; } } break; }
     case "check": return logSet(id, i);
-    case "uncheck": { const d = doneSets(id)[i]; if (!d) return; S.sheet = { t: "edit", id, i, w: String(nw(d[0])), r: String(d[1]), kind: d[2] || "work", rir: d[3] ?? null, sid: d[4] ?? null, confirm: false }; break; }
+    case "uncheck": return uncheckSet(id, i);
+    case "editSet": { const d = doneSets(id)[i]; if (!d) return; S.sheet = { t: "edit", id, i, w: String(nw(d[0])), r: String(d[1]), kind: d[2] || "work", rir: d[3] ?? null, sid: d[4] ?? null, confirm: false }; break; }
     case "eKind": S.sheet.kind = v; if (v === "fail") S.sheet.rir = 0; break;
     case "eRir": S.sheet.rir = String(S.sheet.rir) === v ? null : +v; break;
     case "eDel": if (!S.sheet.confirm) { S.sheet.confirm = true; break; } return editSet(true);
@@ -2582,7 +2629,9 @@ document.addEventListener("click", async (ev) => {
     case "replaceTo": { const from = S.sheet?.id ?? S.repFrom; const k = S.plan.indexOf(from); if (k >= 0) S.plan[k] = id; else S.plan.push(id);
       const p = S.ss[from]; if (p) { delete S.ss[from]; S.ss[id] = p; S.ss[p] = id; } if (S.target[from] != null) S.target[id] = S.target[from];
       savePlan(); S.sheet = null; if (S.sub.at(-1)?.v === "pick") S.sub.pop(); toast("Заменено на «" + ex(id).name + "»"); break; }
-    case "remove": S.plan = S.plan.filter((x) => x !== id); { const p = S.ss[id]; if (p) { delete S.ss[id]; delete S.ss[p]; } } savePlan(); S.sheet = null; break;
+    case "removeNo": S.sheet.rmc = false; break;
+    case "removeGo": return removeEx(id);
+    case "remove": if (doneSets(id).length) { S.sheet.rmc = true; break; } S.plan = S.plan.filter((x) => x !== id); { const p = S.ss[id]; if (p) { delete S.ss[id]; delete S.ss[p]; } } savePlan(); S.sheet = null; break;
     case "ssMenu": S.sheet = { t: "ss", id }; break;
     case "ssSet": S.ss[id] = +v; S.ss[+v] = id; { const k = S.plan.indexOf(+v); if (k >= 0) { S.plan.splice(k, 1); const j = S.plan.indexOf(id); S.plan.splice(j >= 0 ? j + 1 : S.plan.length, 0, +v); } } savePlan(); S.sheet = null; break;
     case "unss": { const o = S.ss[id]; delete S.ss[id]; delete S.ss[o]; savePlan(); S.sheet = null; break; }
