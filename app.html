@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!--
+  v2.21 (02.12.2026): убрана карточка «Что я о тебе помню» (память работает молча); ссылки на каждый товар в корзинках и «Заказать» у кафе.
   v2.12 (01.12.2026): во вкладке «Тренировка» главная кнопка — «Ещё подходы сегодня» (как «Сфоткать еду» на главной), «Поделиться» — второй; «подберём вес» вместо «свой вес» у штанги и тренажёров.
   v2.11 (01.12.2026): постер — дата текстом и огонёк серии справа, «Азамат поднял», «+12% к прошлой», фон по уровню, анимация при открытии (цифра набегает, утёнок подпрыгивает, метка «ты здесь» доезжает); предпросмотр картинки перед отправкой; тап по лестнице — все 15 уровней; в «Что сделано» — «было 45 × 12 ↑»; звёздочка рекорда у упражнений с раскрытием «было → стало».
   v2.10 (01.12.2026): в постере вкладки — без столбика даты/подходов/тяжести/серии, без надписи «Уровень тренировки», с рекордом дня.
@@ -713,6 +714,7 @@ html,body{touch-action:manipulation;overscroll-behavior:none}
 .snack button{min-height:40px;padding:0 14px;border-radius:12px;background:var(--text);color:var(--bg);font:600 14px var(--d);flex:none}
 body.notabs .snack{bottom:calc(var(--safe) + 12px)}
 @keyframes snk{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.golink{align-self:flex-start;font-size:12.5px;min-height:30px;padding:0;color:var(--blue)}
 </style>
 </head>
 <body>
@@ -1376,8 +1378,6 @@ function vSelf() {
     <div class="sub" style="font-weight:700">Что ещё мне знать</div><textarea id="self_extra" placeholder="Советы диетолога, анализы, привычки">${esc(d.extra || "")}</textarea>
     <button class="btn" data-a="selfSaveText">Сохранить</button></section>
   ${d.nutri ? `<section class="card"><h3>Сегодня по ограничениям</h3>${d.health.includes("bp") ? pbarLine("Соль", d.nutri.salt, 5, "г") : ""}${d.health.includes("sugar") ? pbarLine("Добавленный сахар", d.nutri.sugar, 25, "г") : ""}${d.health.includes("gi") ? `<div class="nrow"><span>Клетчатка</span><b>≈ ${nw(Math.round(d.nutri.fiber * 10) / 10)} г</b></div>` : ""}<div class="sub">≈ — оценка по фото. Нормы при болезни задаёт врач.</div></section>` : ""}
-  <section class="card"><h3>Что я о тебе помню</h3><div class="sub">Тренер запоминает важное из переписки. Лишнее — крестиком.</div>
-    <div>${d.memory.length ? d.memory.map((m) => `<div class="mrow"><span>${esc(m.fact)}</span><button data-a="selfForget" data-v="${m.i}" aria-label="Забыть">✕</button></div>`).join("") : `<div class="sub">Пока пусто — расскажи о себе в чате.</div>`}</div></section>
   <section class="card"><h3>Напоминания</h3>
     ${d.push_groups.map(([k, t, sub]) => `<div class="row" style="background:none;padding:6px 0;min-height:44px"><span style="flex:1;min-width:0"><b>${esc(t)}</b><small>${esc(sub)}</small></span><button class="tg2" data-a="selfPush" data-v="${k}" aria-pressed="${!off.includes(k)}" aria-label="${esc(t)}"></button></div>`).join("")}
     <label class="sub" for="self_morning" style="font-weight:700">Время утра</label><select id="self_morning" data-c="selfMorning">${[6, 7, 8, 9, 10, 11].map((h) => `<option value="${h}"${+String(d.morning_time).slice(0, 2) === h ? " selected" : ""}>${String(h).padStart(2, "0")}:00</option>`).join("")}</select>
@@ -1503,12 +1503,12 @@ function vMenu() {
     // 01.12.2026: 3 корзинки, общие названия без брендов, примерная цена; без «записать» и «не нашёл» — человек купит и запишет сам
     const opts = m.buy?.options || [];
     body = opts.map((o) => `<section class="bitem"><div class="r1"><b>${esc(o.title)}</b><span class="num">~${o.kcal} ккал · Б ${o.protein} г</span></div>
-      ${(o.items || []).map((x) => `<div class="r1" style="font-size:14px"><span>${esc(x.name)}</span><span class="num">${x.portion_g ? x.portion_g + " г" : ""}</span></div>${x.alt ? `<span class="alt">нет → ${esc(x.alt)}</span>` : ""}`).join("")}
+      ${(o.items || []).map((x) => `<div class="r1" style="font-size:14px"><span>${esc(x.name)}</span><span class="num">${x.portion_g ? x.portion_g + " г" : ""}</span></div>${x.alt ? `<span class="alt">нет → ${esc(x.alt)}</span>` : ""}${x.url ? `<button class="lnk golink" data-a="kzGo" data-v="${esc(x.url)}">${x.store === "korzinka" ? "Открыть в Korzinka Go ›" : "Открыть в Лавке ›"}</button>` : ""}`).join("")}
       ${o.price ? `<span class="num" style="text-align:left">≈ ${n0(o.price)} сум ${esc(o.where || "")}</span>` : ""}${o.note ? `<span class="sub">${esc(o.note)}</span>` : ""}
-      ${o.go ? `<button class="btn sec sm" data-a="kzGo" data-v="${esc(o.go)}">🛒 Открыть в Korzinka Go</button>` : ""}</section>`).join("")
+</section>`).join("")
       + ((m.buy?.promo || []).length ? `<section class="bitem"><b>🔥 Сейчас по акции в Корзинке</b>${m.buy.promo.slice(0, 6).map((x) => `<div class="r1" style="font-size:14px"><span>${esc(x.name)}</span><span class="num">${n0(x.price)} <s style="opacity:.6">${n0(x.old)}</s></span></div>`).join("")}</section>` : "")
       + (opts.length ? `<div class="sub center">Цены примерные. Купишь — сфоткай или напиши, что съел, запишу точно.</div>` : `<div class="empty">Пока нечего предложить из магазина.</div>`);
-  } else body = (m.cafe || []).map((x, i) => `<div class="bitem"><div class="r1"><b>${esc(x.dish)}</b><span class="num">${x.kcal} ккал · Б ${x.protein} г</span></div><span class="sub">${esc(x.why || "")}</span>${x.price ? `<span class="num" style="text-align:left">≈ ${n0(x.price)} сум${x.place_note ? " · " + esc(x.place_note) : ""}</span>` : ""}</div>`).join("") || `<div class="empty">Подходящих блюд кафе нет.</div>`;
+  } else body = (m.cafe || []).map((x, i) => `<div class="bitem"><div class="r1"><b>${esc(x.dish)}</b><span class="num">${x.kcal} ккал · Б ${x.protein} г</span></div><span class="sub">${esc(x.why || "")}</span>${x.price ? `<span class="num" style="text-align:left">≈ ${n0(x.price)} сум${x.place_note ? " · " + esc(x.place_note) : ""}</span>` : ""}${x.url ? `<button class="lnk golink" data-a="kzGo" data-v="${esc(x.url)}">Заказать · ${esc(x.via || "меню")} ›</button>` : ""}</div>`).join("") || `<div class="empty">Подходящих блюд кафе нет.</div>`;
   return topBar("Что съесть") + head + `<div class="mhead"><b>${SLOT_RU[m.slot] || ""}: осталось ${n0(Math.max(0, b.kcal || 0))} ккал</b><small>белка добрать ${Math.max(0, b.protein || 0)} г · жира до ${Math.max(0, b.fat || 0)} г · учитываю твои ограничения</small></div>
     <div class="mseg" role="group">${[["cook", "Приготовить"], ["buy", "Купить"], ["cafe", "Кафе"]].map(([k, l]) => `<button data-a="mSeg" data-v="${k}" aria-pressed="${seg === k}">${l}</button>`).join("")}</div>
     ${body}
