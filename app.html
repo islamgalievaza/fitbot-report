@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!--
+  v2.23 (03.12.2026): прозрачность живых утёнков склеиваем сами — MP4 (H.264) «сверху цвет, снизу маска» + WebGL; одинаково на iPhone, Android и ПК (прозрачный HEVC/VP9 на iPhone в Telegram давал синий фон). Нет WebGL — обычная картинка.
   v2.22 (02.12.2026): живые утёнки — у 21 эмоции видео-петли с прозрачным фоном (duck/live/<настроение>.mov для iPhone и Safari, .webm для Android и ПК): тап, праздник, голодный, обида, гладят — всё двигается; при загрузке экрана и пока ИИ подбирает меню — живой утёнок вместо серых полосок.
   v2.21 (02.12.2026): убрана карточка «Что я о тебе помню» (память работает молча); ссылки на каждый товар в корзинках и «Заказать» у кафе.
   v2.13 (02.12.2026, отзыв Амира): ✓ у сделанного подхода снимает отметку (цифры остаются), исправить — тап по цифрам; «Удалить упражнение» в ⋯ и с подходами; часы тренировки от первого подхода, перерыв > 90 мин — новая тренировка и плашка «Завершить прошлую»; в «Что съесть» объяснение лимита ужина/жиров и «это варианты — выбери один».
@@ -175,23 +176,23 @@ body.notabs .tabbar{display:none}
 /* Живой утёнок v3 (01.12.2026): движения на тап, приветствие и покой */
 .dduck{touch-action:manipulation;-webkit-touch-callout:none}
 .dduck>img{will-change:transform}
-.dduck.a-hop>:is(img,video){animation:hop .6s cubic-bezier(.3,1.4,.5,1)}
-.dduck.a-flinch>:is(img,video){animation:dflinch .5s cubic-bezier(.2,1.6,.4,1)}
-.dduck.a-shake>:is(img,video){animation:dshake .5s ease-in-out}
-.dduck.a-rage>:is(img,video){animation:drage .7s ease-in-out;filter:drop-shadow(0 0 14px rgba(255,59,48,.75)) saturate(1.3)}
-.dduck.a-spin>:is(img,video){animation:dspin 1.1s cubic-bezier(.3,.1,.3,1)}
-.dduck.a-wobble>:is(img,video){animation:dwobble 1.4s ease-in-out}
-.dduck.a-turn>:is(img,video){animation:dturn .5s ease forwards;transform:scaleX(-1)}
-.dduck.a-stretch>:is(img,video){animation:dstretch 1.3s ease-in-out}
-.dduck.a-dance>:is(img,video){animation:ddance .5s ease-in-out 6}
-.dduck.a-love>:is(img,video){animation:dlove .8s ease-in-out 3}
-.dduck.a-sad>:is(img,video){animation:dsad 2s ease forwards}
-.dduck.a-wave>:is(img,video){animation:dwave .7s ease-in-out 2}
-.dduck.a-laugh>:is(img,video){animation:dlaugh .18s ease-in-out 8}
-.dduck.a-chew>:is(img,video){animation:dchew .3s ease-in-out 6}
-.dduck.a-flex>:is(img,video){animation:dflex .9s cubic-bezier(.3,1.5,.5,1)}
-.dduck.a-peek>:is(img,video){animation:dpeek 1.6s ease-in-out}
-.dduck.a-nod>:is(img,video){animation:dnod 1.6s ease-in-out}
+.dduck.a-hop>:is(img,canvas){animation:hop .6s cubic-bezier(.3,1.4,.5,1)}
+.dduck.a-flinch>:is(img,canvas){animation:dflinch .5s cubic-bezier(.2,1.6,.4,1)}
+.dduck.a-shake>:is(img,canvas){animation:dshake .5s ease-in-out}
+.dduck.a-rage>:is(img,canvas){animation:drage .7s ease-in-out;filter:drop-shadow(0 0 14px rgba(255,59,48,.75)) saturate(1.3)}
+.dduck.a-spin>:is(img,canvas){animation:dspin 1.1s cubic-bezier(.3,.1,.3,1)}
+.dduck.a-wobble>:is(img,canvas){animation:dwobble 1.4s ease-in-out}
+.dduck.a-turn>:is(img,canvas){animation:dturn .5s ease forwards;transform:scaleX(-1)}
+.dduck.a-stretch>:is(img,canvas){animation:dstretch 1.3s ease-in-out}
+.dduck.a-dance>:is(img,canvas){animation:ddance .5s ease-in-out 6}
+.dduck.a-love>:is(img,canvas){animation:dlove .8s ease-in-out 3}
+.dduck.a-sad>:is(img,canvas){animation:dsad 2s ease forwards}
+.dduck.a-wave>:is(img,canvas){animation:dwave .7s ease-in-out 2}
+.dduck.a-laugh>:is(img,canvas){animation:dlaugh .18s ease-in-out 8}
+.dduck.a-chew>:is(img,canvas){animation:dchew .3s ease-in-out 6}
+.dduck.a-flex>:is(img,canvas){animation:dflex .9s cubic-bezier(.3,1.5,.5,1)}
+.dduck.a-peek>:is(img,canvas){animation:dpeek 1.6s ease-in-out}
+.dduck.a-nod>:is(img,canvas){animation:dnod 1.6s ease-in-out}
 @keyframes dflinch{0%{transform:none}25%{transform:translateY(-26px) scale(.94,1.08)}55%{transform:translateY(0) scale(1.08,.9)}80%{transform:translateY(-4px)}100%{transform:none}}
 @keyframes dshake{0%,100%{transform:none}20%{transform:translateX(-9px) rotate(-5deg)}40%{transform:translateX(9px) rotate(5deg)}60%{transform:translateX(-7px) rotate(-3deg)}80%{transform:translateX(5px) rotate(2deg)}}
 @keyframes drage{0%,100%{transform:none}10%,30%,50%,70%{transform:translateX(-7px) scale(1.06,.96)}20%,40%,60%,80%{transform:translateX(7px) scale(1.06,.96)}90%{transform:translateY(-10px)}}
@@ -283,11 +284,13 @@ body.notabs .tabbar{display:none}
 .tnhead .chev svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .donechip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.donechip{white-space:nowrap}
 /* v2.6: видео-петля в покое поверх картинки; видна, только когда утёнок стоит в обычной позе */
-.dduck>video.duckloop{position:absolute;z-index:1;left:50%;top:0;height:100%;aspect-ratio:1;translate:-50% 0;opacity:0;pointer-events:none;transition:opacity .12s}
-.dduck.loop>video.duckloop{opacity:1}.dduck.loop>img{opacity:0}
-.dduck.face-l>video.duckloop{scale:-1 1}
+.dduck>canvas.duckloop{position:absolute;z-index:1;left:50%;top:0;height:100%;width:auto;aspect-ratio:1;translate:-50% 0;opacity:0;pointer-events:none;transition:opacity .12s}
+.dduck.loop>canvas.duckloop{opacity:1}.dduck.loop>img{opacity:0}
+.dduck.face-l>canvas.duckloop{scale:-1 1}
+/* v2.23: исходное видео «цвет+маска» не показываем — его рисует WebGL на холсте рядом */
+video.stk{position:absolute!important;left:0;top:0;width:2px!important;height:2px!important;opacity:0!important;pointer-events:none}
 /* v2.22: живой утёнок на загрузке */
-.lduck{display:block;width:150px;height:150px;margin:6px auto -4px;pointer-events:none}
+canvas.lduck{display:block;width:150px;height:150px;margin:6px auto -4px;pointer-events:none}.skel,.mload{position:relative}
 .dfx{position:absolute;z-index:4;font-style:normal;font-size:22px;pointer-events:none;animation:dfx 1.6s ease-out forwards}
 @keyframes dfx{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1;transform:translate(calc(var(--dx)*.2),-14px) scale(1.1)}100%{transform:translate(var(--dx),-110px) scale(.8);opacity:0}}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
@@ -722,7 +725,7 @@ body.notabs .snack{bottom:calc(var(--safe) + 12px)}
 </style>
 </head>
 <body>
-<main id="app"><div class="skel" role="status" aria-label="Загружаю"><video class="lduck" autoplay loop muted playsinline aria-hidden="true"></video><script>(function(){var u=navigator.userAgent,v=document.currentScript.previousElementSibling,q=new URLSearchParams(location.search).get("live");try{if(q==="1")localStorage.setItem("ud_live","1");if(q==="0")localStorage.removeItem("ud_live")}catch(e){}var on;try{on=localStorage.getItem("ud_live")==="1"}catch(e){on=false}if(!on||matchMedia("(prefers-reduced-motion: reduce)").matches)return v.remove();v.src="duck/idle."+(/iPhone|iPad|iPod/.test(u)||(/AppleWebKit/.test(u)&&!/Chrome|Chromium|CriOS|Android|Edg|OPR/.test(u))?"mov":"webm")+"?v=1"})()</script><div class="sk" style="height:20px;width:58%"></div><div class="sk" style="height:300px;margin-top:40px;border-radius:26px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div></div></main>
+<main id="app"><div class="skel" role="status" aria-label="Загружаю"><video class="lduck stk" autoplay loop muted playsinline aria-hidden="true"></video><canvas class="lduck" width="400" height="400" aria-hidden="true"></canvas><script>(function(){var c=document.currentScript.previousElementSibling,v=c.previousElementSibling,q=new URLSearchParams(location.search).get("live");try{if(q==="1")localStorage.setItem("ud_live","1");if(q==="0")localStorage.removeItem("ud_live")}catch(e){}var on;try{on=localStorage.getItem("ud_live")==="1"}catch(e){on=false}if(!on||matchMedia("(prefers-reduced-motion: reduce)").matches){v.remove();c.remove();return}v.src="duck/idle_a.mp4?v=1"})()</script><div class="sk" style="height:20px;width:58%"></div><div class="sk" style="height:300px;margin-top:40px;border-radius:26px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div></div></main>
 <nav class="tabbar" id="tabs" aria-label="Разделы"><div role="tablist"></div></nav>
 <div class="restbar" id="rest" hidden role="timer" aria-live="off">
   <div class="t" id="restT">2:00</div><div class="tx" id="restTx">Отдых</div>
@@ -911,22 +914,51 @@ function duckFx(el, kind, n = 6) {
 // Одно действие: эмоция-картинка + движение + реплика + вибрация, потом назад к настроению дня
 // v2.22: петля есть почти у каждой эмоции — играет та, что соответствует картинке; нет петли (прогулка, сел, чешется) — картинка
 const DUCK_LIVE = new Set(["photo", "detective", "chew", "hungry", "strong", "shock", "joy", "sleep", "sus", "party", "happy", "angry", "dizzy", "love", "offended", "wave", "laugh", "stretch", "flinch", "sad", "dance"]);
-// Прозрачное видео: WebKit (iPhone, Safari, Telegram на Mac) — HEVC с альфой (.mov), остальные — VP9 с альфой (.webm)
-const LOOP_EXT = (() => { const u = navigator.userAgent; return /iPhone|iPad|iPod/.test(u) || (/AppleWebKit/.test(u) && !/Chrome|Chromium|CriOS|Android|Edg|OPR/.test(u)) ? "mov" : "webm"; })();
 // Пока включено только тем, кому бот дал ссылку с ?live=1 (владелец); у остальных живой только покой, как в v2.6
 const LIVE = (() => { try { const q = new URLSearchParams(location.search).get("live"); if (q === "1") localStorage.setItem("ud_live", "1"); if (q === "0") localStorage.removeItem("ud_live"); return localStorage.getItem("ud_live") === "1"; } catch { return false; } })();
-const loopSrc = (m) => m === "base" ? `duck/idle.${LOOP_EXT}?v=1` : LIVE && DUCK_LIVE.has(m) ? `duck/live/${m}.${LOOP_EXT}?v=1` : "";
+// v2.23: одно видео для всех устройств — MP4 400×800, сверху цвет (уже умножен на прозрачность), снизу маска
+const loopSrc = (m) => m === "base" ? "duck/idle_a.mp4?v=1" : LIVE && DUCK_LIVE.has(m) ? `duck/live/${m}.mp4?v=1` : "";
 const artMood = (src) => Object.keys(DUCK_ART).find((k) => DUCK_ART[k] === src) || "";
-const loopTag = (m, cls = "duckloop") => { const src = loopSrc(m); return src && !reduceMotion() ? `<video class="${cls}" src="${src}" data-src="${src}" autoplay loop muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video>` : ""; };
+const loopPair = (src, cls) => `<video class="${cls} stk"${src ? ` src="${src}" data-src="${src}" preload="auto" autoplay` : ` preload="none"`} loop muted playsinline aria-hidden="true" disablepictureinpicture></video><canvas class="${cls}" width="400" height="400" aria-hidden="true"></canvas>`;
+const loopTag = (m, cls = "duckloop") => { const src = loopSrc(m); return src && !reduceMotion() ? loopPair(src, cls) : ""; };
+// Склейка: видео → текстура → шейдер (цвет из верхней половины, прозрачность из нижней) → холст рядом с видео
+function stkStart(v) {
+  if (v.dataset.gl) return; v.dataset.gl = "0";
+  const cv = v.nextElementSibling; if (!cv || cv.tagName !== "CANVAS") return;
+  let gl; try { gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }); } catch {} if (!gl) return;
+  const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 u;void main(){u=vec2((p.x+1.)*.5,(1.-p.y)*.5);gl_Position=vec4(p,0.,1.);}"));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision mediump float;uniform sampler2D t;varying vec2 u;void main(){float a=smoothstep(.03,.97,texture2D(t,vec2(u.x,.5+u.y*.4995)).r);vec3 c=min(texture2D(t,vec2(u.x,u.y*.4995)).rgb,vec3(a));gl_FragColor=vec4(c,a);}"));
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return; gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  for (const [k, val] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, val);
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0);
+  v.dataset.gl = "1";
+  let last = -1, src = "";
+  const draw = () => {
+    if (!v.isConnected) return;
+    if (v.readyState >= 2 && (v.currentTime !== last || v.currentSrc !== src)) {
+      last = v.currentTime; src = v.currentSrc;
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } catch {}
+    }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+}
 function duckLoopSync(el = duckEl()) {
   const v = el?.querySelector("video.duckloop"), img = el?.querySelector("img.duckart"); if (!v || !img) return;
   const src = loopSrc(artMood(img.getAttribute("src")));
   const on = !!src && !el.classList.contains("walking");
   if (on && v.dataset.src !== src) { el.classList.remove("loop"); v.dataset.src = src; v.src = src; v.load(); }
-  el.classList.toggle("loop", on && v.readyState >= 2 && v.dataset.src === src);
+  if (on) stkStart(v);
+  el.classList.toggle("loop", on && v.dataset.gl === "1" && v.readyState >= 2 && v.dataset.src === src);
   if (on) v.play().catch(() => {}); else v.pause();
 }
-document.addEventListener("loadeddata", (e) => { if (e.target.matches?.("video.duckloop")) duckLoopSync(); }, true);
+document.addEventListener("loadeddata", (e) => { const v = e.target; if (!v.matches?.("video.stk")) return; stkStart(v); if (v.matches("video.duckloop")) duckLoopSync(); }, true);
+document.querySelectorAll("video.stk").forEach(stkStart);
 function duckDo(el, { art, anim, say, fx, fxN, hold = 2600, haptic = "light" }) {
   el = el || duckEl(); if (!el) return;
   const img = el.querySelector("img.duckart");
@@ -1450,7 +1482,7 @@ function vHome() {
     <span class="hright"><span class="hpill"><svg viewBox="0 0 64 72" class="fl" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="${P.flame || P.fire}"/></svg><b class="num">${R.streak || 0}</b> ${plural(R.streak || 0, "день", "дня", "дней")}</span><button class="langb" data-a="langOpen" aria-label="Язык · Til">${LANG === "uz" ? "🇺🇿" : "🇷🇺"}</button><button class="hgear" data-a="self" aria-label="Я: аллергии, память, напоминания"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
   <section class="dhero${close >= 100 ? " done" : ""}" data-tod="${tod()}" aria-label="Твой день">
     <div class="dfloor"></div>
-    <div class="dduck" data-a="duckTap" role="button" tabindex="0" aria-label="Утёнок. Нажми — он что-то скажет">${duckArt(duckMood(HC), st.n)}${reduceMotion() ? "" : (loopTag(duckMood(HC)) || `<video class="duckloop" muted loop playsinline preload="none" aria-hidden="true" disablepictureinpicture></video>`)}</div>
+    <div class="dduck" data-a="duckTap" role="button" tabindex="0" aria-label="Утёнок. Нажми — он что-то скажет">${duckArt(duckMood(HC), st.n)}${reduceMotion() ? "" : (loopTag(duckMood(HC)) || loopPair("", "duckloop"))}</div>
     <div class="dglass">
     ${dayStrip()}
     <div class="dleft">
