@@ -1263,7 +1263,7 @@ async function get(view) {
   if (MOCK) { const r = await fetch(MOCK.replace(/\/$/, "") + "/" + (view === "gym" ? "gym_v2.json" : "report_v2.json")); if (!r.ok) throw new Error("Нет файла заглушки"); return r.json(); }
   if (!tg?.initData) throw new Error("Открой приложение из бота: кнопка «📊 Отчёт» или слово «трекер».");
   const r = await fetch(view ? API + "?view=" + view : API, { headers: { "x-tg-init-data": tg.initData } });
-  if (r.status === 403) { const j = await r.json().catch(() => ({})); throw Object.assign(new Error(j.error === "onboarding" ? "onboarding" : "Приложение открывается только участникам беты. Если есть приглашение — открой его ссылку в Телеграме."), { stub: j.error === "onboarding" }); }
+  if (r.status === 403) { const j = await r.json().catch(() => ({})); if (j.error === "moved") throw new Error("🦆 Я переехал! Теперь я — Formada. Открой отчёт в @Formada_app — все твои записи уже там."); throw Object.assign(new Error(j.error === "onboarding" ? "onboarding" : "Приложение открывается только участникам беты. Если есть приглашение — открой его ссылку в Телеграме."), { stub: j.error === "onboarding" }); }
   if (!r.ok) throw new Error("Сервер не ответил. Попробуй ещё раз.");
   return r.json();
 }
