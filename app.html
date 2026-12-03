@@ -7,6 +7,7 @@
   v2.23 (03.12.2026): прозрачность живых утёнков склеиваем сами — MP4 (H.264) «сверху цвет, снизу маска» + WebGL; одинаково на iPhone, Android и ПК (прозрачный HEVC/VP9 на iPhone в Telegram давал синий фон). Нет WebGL — обычная картинка.
   v2.22 (02.12.2026): живые утёнки — у 21 эмоции видео-петли с прозрачным фоном (duck/live/<настроение>.mov для iPhone и Safari, .webm для Android и ПК): тап, праздник, голодный, обида, гладят — всё двигается; при загрузке экрана и пока ИИ подбирает меню — живой утёнок вместо серых полосок.
   v2.21 (02.12.2026): убрана карточка «Что я о тебе помню» (память работает молча); ссылки на каждый товар в корзинках и «Заказать» у кафе.
+  v2.14 (02.12.2026, отзыв Амира — корзина): в рецепте «🛒 Купить продукты», в меню на день/неделю «Купить всё по списку» — шторка: список с отметками, «Лавка ›» на каждый продукт, «Скопировать список», Яндекс Лавка / Korzinka Go / Uzum Tezkor (нет приложения — App Store / Google Play).
   v2.13 (02.12.2026, отзыв Амира): ✓ у сделанного подхода снимает отметку (цифры остаются), исправить — тап по цифрам; «Удалить упражнение» в ⋯ и с подходами; часы тренировки от первого подхода, перерыв > 90 мин — новая тренировка и плашка «Завершить прошлую»; в «Что съесть» объяснение лимита ужина/жиров и «это варианты — выбери один».
   v2.12 (01.12.2026): во вкладке «Тренировка» главная кнопка — «Ещё подходы сегодня» (как «Сфоткать еду» на главной), «Поделиться» — второй; «подберём вес» вместо «свой вес» у штанги и тренажёров.
   v2.11 (01.12.2026): постер — дата текстом и огонёк серии справа, «Азамат поднял», «+12% к прошлой», фон по уровню, анимация при открытии (цифра набегает, утёнок подпрыгивает, метка «ты здесь» доезжает); предпросмотр картинки перед отправкой; тап по лестнице — все 15 уровней; в «Что сделано» — «было 45 × 12 ↑»; звёздочка рекорда у упражнений с раскрытием «было → стало».
@@ -713,6 +714,11 @@ html,body{touch-action:manipulation;overscroll-behavior:none}
 .shop input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--good)}
 .shop label.on span{text-decoration:line-through;color:var(--muted)}
 .shop small{display:block;color:var(--muted);font-size:12px}
+/* v2.14 «Купить продукты» */
+.shoprow{display:flex;gap:6px;align-items:stretch}.shoprow label{flex:1;min-width:0}
+.shoprow .lv{flex:none;padding:0 12px;border-radius:12px;background:var(--card);color:var(--gold);font:600 13px var(--t);white-space:nowrap}
+.stores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stores button{min-height:44px;padding:8px 6px;border-radius:12px;background:var(--card2);font:600 13px/1.2 var(--t);color:var(--text)}
 .mload{display:flex;flex-direction:column;gap:10px;align-items:center;padding:30px 0;color:var(--muted)}
 .snack{position:fixed;left:16px;right:16px;bottom:calc(var(--tabh) + var(--safe) + 12px);z-index:61;max-width:488px;margin:0 auto;background:var(--card2);border:1px solid color-mix(in srgb,var(--good) 45%,transparent);border-radius:16px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;font-size:14.5px;box-shadow:0 8px 30px rgba(0,0,0,.45);animation:snk .25s ease-out}
 .snack[hidden]{display:none}
@@ -1271,7 +1277,7 @@ async function post(body) {
 // Заглушки для ?mock=: всё записывается только в память страницы
 async function mockPost(b) {
   await new Promise((r) => setTimeout(r, 200));
-  if (b.action === "friend_link") return { ok: true, link: "https://t.me/uglyduck_game?start=demo" };
+  if (b.action === "friend_link") return { ok: true, link: "https://t.me/Formada_app?start=demo" };
   if (b.action === "finish") return { ok: true, number: (G.sessions?.length || 0) + 1 };
   if (b.action === "set_program") { const p = G.programs.find((x) => x.id === b.id); G.current = p ? { id: p.id, title: p.title, perWeek: p.perWeek, done: 0, dates: [], next: { name: p.days[0].name, ids: p.days[0].ids } } : null; return { ok: true }; }
   if (b.action === "custom_program") { const days = b.days.filter((d) => d.ids.length).map((d) => ({ name: d.name, ids: d.ids, minutes: d.ids.length * 8 })); G.programs = [...G.programs.filter((x) => x.id !== "custom"), { id: "custom", title: b.title, who: "Твоя программа", perWeek: b.perWeek, days }]; G.current = { id: "custom", title: b.title, perWeek: b.perWeek, done: 0, dates: [], next: { name: days[0].name, ids: days[0].ids } }; return { ok: true }; }
@@ -1535,6 +1541,17 @@ const SLOT_RU = { breakfast: "Завтрак", lunch: "Обед", snack: "Пер
 const slotNow = () => { const h = new Date(Date.now() + 5 * 3600e3).getUTCHours(); return h < 11 ? "breakfast" : h < 16 ? "lunch" : h < 18 ? "snack" : "dinner"; };
 const MENU = { data: null, slot: null, seg: "cook", loading: false, err: "", plan: {}, planLoading: 0 };
 const picSrc = (p) => `menu/${p || "salad_chicken"}.webp?v=1`;
+// v2.14 (02.12.2026, отзыв Амира — «дай кнопку собрать корзину в Корзинке»): купить продукты рецепта или меню.
+// Передать корзину в магазин одним тапом пока нельзя (нужно партнёрство): даём список, ссылки Лавки на продукт и вход в приложения.
+const STORES = {
+  lavka: { name: "Яндекс Лавка", web: "https://lavka.yandex.uz/" },
+  korzinka: { name: "Korzinka Go", ios: "https://apps.apple.com/app/id1671724827", android: "https://play.google.com/store/apps/details?id=com.korzinka.go" },
+  uzum: { name: "Uzum Tezkor", ios: "https://apps.apple.com/app/id1665523197", android: "https://play.google.com/store/search?q=Uzum%20Tezkor&c=apps" },
+};
+const lavkaFind = (q) => "https://lavka.yandex.uz/search?text=" + encodeURIComponent(q);
+const storeUrl = (k) => STORES[k].web || (tg?.platform === "android" ? STORES[k].android : STORES[k].ios);
+const buyText = (sh) => sh.title + "\n" + sh.items.map((x) => "• " + x.name + (x.amount ? " — " + x.amount : "")).join("\n");
+const openLink = (u) => { try { tg?.openLink ? tg.openLink(u) : window.open(u, "_blank"); } catch { window.open(u, "_blank"); } };
 async function loadMenu(slot, fresh) {
   MENU.loading = true; MENU.err = ""; MENU.slot = slot || MENU.slot || slotNow(); render();
   try { MENU.data = await getQ(`view=menu&slot=${MENU.slot}${fresh ? "&fresh=1" : ""}`); } catch (e) { MENU.err = e.message || "Не получилось"; }
@@ -1579,6 +1596,7 @@ function vRecipe(top) {
     <div class="mhead"><b>${esc(x.title)}</b><small>${x.minutes} минут · ${esc(x.why || "")}</small></div>
     <div class="rkb"><div><b class="num">${x.kcal}</b><small>ккал</small></div><div><b class="num">${x.protein}</b><small>белки</small></div><div><b class="num">${x.fat}</b><small>жиры</small></div><div><b class="num">${x.carbs}</b><small>углев.</small></div></div>
     <h3>Что нужно</h3><div class="ring">${(x.ingredients || []).map((g, j) => `<div><span>${esc(g.name)}</span><span class="num">${Math.round(g.grams)} г</span></div>`).join("")}</div>
+    ${(x.ingredients || []).length ? `<button class="btn" data-a="buyRecipe" data-v="${top.i}">🛒 Купить продукты</button>` : ""}
     <h3>Как готовить</h3><ol class="rsteps">${(x.steps || []).map((st) => `<li>${esc(st)}</li>`).join("")}</ol>
     <div class="sub center">Приготовишь — сфоткай тарелку или напиши, запишу точно.</div>`;
 }
@@ -1587,7 +1605,7 @@ function vPlanM(top) {
   if (!p) return topBar(days === 7 ? "Меню на неделю" : "Меню на день") + `<div class="mload">${loopTag("chew", "lduck")}<div class="skel" style="width:100%"><div class="sk" style="height:120px"></div><div class="sk" style="height:120px"></div></div><span>${days === 7 ? "Собираю неделю и список покупок — около минуты" : "Собираю меню — около 20 секунд"}</span></div>`;
   const got = ls.get("ud_shop_" + days, {});
   return topBar(days === 7 ? "Меню на неделю" : "Меню на день") + (p.days || []).map((d) => `<section class="card"><h3>${esc(d.day)}</h3>${(d.meals || []).map((x) => `<div class="nrow"><span><b>${SLOT_RU[x.slot] || x.slot}: ${esc(x.title)}</b><small class="sub" style="display:block">${esc(x.how || "")}</small></span><b class="num">${Math.round(x.kcal)}</b></div>`).join("")}</section>`).join("")
-    + `<h3>Список покупок</h3><div class="shop" style="display:flex;flex-direction:column;gap:6px">${(p.shopping || []).map((x, i) => `<label class="${got[i] ? "on" : ""}"><input type="checkbox" data-shop="${days}:${i}" ${got[i] ? "checked" : ""}><span>${esc(x.name)} — ${esc(x.amount)}${x.product ? `<small>${esc(x.product)}${x.price ? " · ~" + n0(x.price) + " сум" : ""}</small>` : ""}</span></label>`).join("")}</div>
+    + `<h3>Список покупок</h3>${(p.shopping || []).length ? `<button class="btn" data-a="buyPlan" data-v="${days}">🛒 Купить всё по списку</button>` : ""}<div class="shop" style="display:flex;flex-direction:column;gap:6px">${(p.shopping || []).map((x, i) => `<label class="${got[i] ? "on" : ""}"><input type="checkbox" data-shop="${days}:${i}" ${got[i] ? "checked" : ""}><span>${esc(x.name)} — ${esc(x.amount)}${x.product ? `<small>${esc(x.product)}${x.price ? " · ~" + n0(x.price) + " сум" : ""}</small>` : ""}</span></label>`).join("")}</div>
     ${p.total ? `<div class="sub center">По каталогу Лавки примерно ${n0(p.total)} сум</div>` : ""}`;
 }
 const scoreCol = (v) => v >= 8 ? P.good : v >= 5 ? P.warn : P.bad;
@@ -2229,6 +2247,12 @@ function renderSheet() {
         : sh.rmc ? `<div class="err" style="display:flex;flex-direction:column;gap:8px">Удалить упражнение вместе с ${dn} ${plural(dn, "подходом", "подходами", "подходами")}? Вернуть не получится.
           <div class="inl"><button class="btn sm" data-a="removeGo" data-id="${e.id}" style="background:var(--bad)" ${S.busy ? "disabled" : ""}>Да, удалить</button><button class="btn sec sm" data-a="removeNo">Оставить</button></div></div>`
         : `<button class="mi bad" data-a="remove" data-id="${e.id}"><span class="e">🗑</span>Удалить упражнение</button>`}`; }
+  if (sh.t === "buy") { const got = ls.get("ud_buy", {});
+    h = `<h2>🛒 ${esc(sh.title)}</h2><div class="sub">Отметь, что уже есть дома. «Лавка ›» открывает этот продукт в Яндекс Лавке.</div>
+      <div class="shop" style="display:flex;flex-direction:column;gap:6px">${sh.items.map((x) => `<div class="shoprow"><label class="${got[x.name] ? "on" : ""}"><input type="checkbox" data-buy="${esc(x.name)}" ${got[x.name] ? "checked" : ""}><span>${esc(x.name)}${x.amount ? ` — ${esc(x.amount)}` : ""}${x.product ? `<small>${esc(x.product)}</small>` : ""}</span></label><button class="lv" data-a="kzGo" data-v="${esc(x.url || lavkaFind(x.name))}">Лавка ›</button></div>`).join("")}</div>
+      <button class="btn" data-a="buyCopy">📋 Скопировать список</button>
+      <div class="stores">${Object.entries(STORES).map(([k, s]) => `<button data-a="storeGo" data-v="${k}">${s.name}</button>`).join("")}</div>
+      <div class="sub center">Собрать корзину в магазине одним тапом пока нельзя: скопируй список и ищи по нему. Нет приложения — откроется App Store или Google Play.</div>`; }
   if (sh.t === "ss") h = `<h2>Суперсет с…</h2><div class="sub">После подхода сразу ко второму упражнению, отдых — после пары.</div>${ids().filter((i) => i !== sh.id && !S.ss[i]).map((i) => `<button class="mi" data-a="ssSet" data-id="${sh.id}" data-v="${i}"><span class="e">🔗</span>${esc(ex(i).name)}</button>`).join("") || `<div class="empty">Добавь ещё упражнение в тренировку.</div>`}`;
   if (sh.t === "replace") { const e = ex(sh.id), alts = (e.alts || []).map(ex).filter((a) => a && !ids().includes(a.id));
     h = `<h2>Заменить «${esc(e.name)}»</h2>${alts.length ? `<div class="sub">Похожие, если занято или нет снаряда:</div>` + alts.map((a) => `<button class="mi" data-a="replaceTo" data-id="${a.id}"><span class="e">🔁</span>${esc(a.name)}</button>`).join("") : ""}
@@ -2584,6 +2608,7 @@ document.addEventListener("input", (ev) => {
   const t = ev.target;
   if (S.sheet?.t === "edit" && (t.id === "eW" || t.id === "eR")) S.sheet[t.id === "eW" ? "w" : "r"] = t.value;
   if (t.dataset.inp) { const k = t.dataset.id + "_" + t.dataset.i; (S.inp[k] ||= {})[t.dataset.inp] = t.value; }
+  if (t.dataset.buy != null) { const g = ls.get("ud_buy", {}); g[t.dataset.buy] = t.checked; ls.set("ud_buy", g); t.closest("label")?.classList.toggle("on", t.checked); return; }
   if (t.dataset.shop) { const [d, i] = t.dataset.shop.split(":"), g = ls.get("ud_shop_" + d, {}); g[i] = t.checked; ls.set("ud_shop_" + d, g); t.closest("label")?.classList.toggle("on", t.checked); return; }
   if (t.id === "wNote" && S.well) { S.well.note = t.value; return; }
   if (t.dataset.pe && S.pe) { if (t.dataset.pe === "title") S.pe.title = t.value; else S.pe.days[+t.dataset.i].name = t.value; return; }
@@ -2738,6 +2763,13 @@ document.addEventListener("click", async (ev) => {
     case "mSlot": loadMenu(v); return;
     case "mSeg": MENU.seg = v; break;
     case "mFresh": loadMenu(MENU.slot, true); return;
+    case "buyRecipe": { const x = MENU.data?.cook?.[+v]; if (x) { S.sheet = { t: "buy", title: x.title, items: (x.ingredients || []).map((g) => ({ name: g.name, amount: Math.round(g.grams) + " г" })) }; } break; }
+    case "buyPlan": { const p = MENU.plan[+v]; if (p) { S.sheet = { t: "buy", title: +v === 7 ? "Покупки на неделю" : "Покупки на день", items: (p.shopping || []).map((x) => ({ name: x.name, amount: x.amount, product: x.product, url: x.url })) }; } break; }
+    case "buyCopy": { const sh = S.sheet; if (!sh) return; const t = buyText(sh);
+      let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch {}
+      if (!ok) { const ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length); try { ok = document.execCommand("copy"); } catch {} ta.remove(); }
+      if (ok) { hap(); toast("Список скопирован"); } else toast("Не получилось скопировать — выдели список вручную"); return; }
+    case "storeGo": openLink(storeUrl(v)); return;
     case "mRecipe": S.sub.push({ v: "recipe", i: +v }); window.scrollTo(0, 0); break;
     case "mPlan": S.sub.push({ v: "mplan", days: +v }); window.scrollTo(0, 0); if (!MENU.plan[+v]) loadMenuPlan(+v); break;
     case "mLog": { const [k, ix] = v.split(":"); const r = await send({ action: "menu_log", kind: k, idx: +ix }); if (r?.ok) { toast(`Записал: ${r.kcal} ккал`); if (!MOCK) { try { R = await get(); cachePut(); } catch {} } S.sub = []; S.tab = "home"; } break; }
