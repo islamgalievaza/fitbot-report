@@ -63,7 +63,7 @@ function draw(d){
  const ids=d.ideas||[];
  $('ideas').replaceChildren(...(ids.length?ids.map(x=>{const b=el('div','box p'),t=el('div','top');t.append(el('b',null,x.name||'Тестер'),el('span','mute',when(x.at)));b.append(t,el('div',null,x.text));return b}):[el('p','mute','Пока идей нет. Тестеры пишут боту «идея: …».')]));
  const f=d.free||[];
- $('free').replaceChildren(...(f.length?f.map(x=>{const b=el('div','box p');b.append(el('b',null,x.note||'без метки'),el('div','mute','осталось входов: '+x.left),el('code',null,'https://t.me/uglyduck_game?start='+x.code));return b}):[el('p','mute','Свободных нет.')]));
+ $('free').replaceChildren(...(f.length?f.map(x=>{const b=el('div','box p');b.append(el('b',null,x.note||'без метки'),el('div','mute','осталось входов: '+x.left),el('code',null,'https://t.me/Formada_app?start='+x.code));return b}):[el('p','mute','Свободных нет.')]));
 }
 const API="https://pfdiblftrpeqjabuppcw.supabase.co/functions/v1/admin";
 const tg=window.Telegram?.WebApp;try{tg?.ready();tg?.expand()}catch{}
