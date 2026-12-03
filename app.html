@@ -56,6 +56,15 @@
   --prot:#30d158;--fat:#ffd60a;--carb:#64d2ff;--flame:#ff9f0a;--flame2:#ffd60a;
   --duck1:#a1a1a6;--duck1w:#7c7c80;--duck2:#ff9a76;--duck2w:#d9714f;--duck3:#f5f5f7;--duck3w:#d1d1d6;--beak:#ff8a65;--beakd:#c45f3e;--eye:#000000;
   --heatlo:#2c2c2e;--heatmid:#8e8e93;--heathi:#f5f5f7;--musoff:#2c2c2e;--musn:#242426;--sil:#121214;--musline:#48484a}
+/* Formada (03.12.2026): тёмно-зелёный бренда #0f3a2b, лайм #c6f05e на главных кнопках, розовый утёнок остаётся как есть.
+   Пока только у владельца (настройка palette), потом — всем (palette_all). */
+[data-palette=formada]{--bg:#0b2b20;--card:#11392b;--card2:#174634;--card3:#1e533f;--text:#eef5ef;--muted:#a9c3b4;--dim:#6d8d7c;
+  --fire:#c6f05e;--gold:#e3f7a6;--good:#4fc48d;--warn:#ffd166;--bad:#ff7a6b;--blue:#8fd3c7;--ink:#0f3a2b;
+  --prot:#5fd99a;--fat:#ffd166;--carb:#7cc8ff;--flame:#ff9f0a;--flame2:#ffd60a;
+  --duck1:#a9c3b4;--duck1w:#86a293;--duck2:#ff9a76;--duck2w:#d9714f;--duck3:#eef5ef;--duck3w:#cfdcd3;--beak:#ff8a65;--beakd:#c45f3e;--eye:#0b2b20;
+  --heatlo:#174634;--heatmid:#4fc48d;--heathi:#c6f05e;--musoff:#174634;--musn:#133d2d;--sil:#082219;--musline:#2b6650;--line:rgba(238,245,239,.09)}
+[data-palette=formada] .dhero[data-tod=morning]{--lit:#2c4a2c}[data-palette=formada] .dhero[data-tod=day]{--lit:#1f5a43}
+[data-palette=formada] .dhero[data-tod=evening]{--lit:#1b3f4a}[data-palette=formada] .dhero[data-tod=night]{--lit:#102b36}
 /* Лебедь: ночная слива и графит, тёплый лебединый белый, мягкое золото, приглушённая лаванда */
 [data-palette=swan]{--bg:#15111a;--card:#1f1925;--card2:#2a2231;--card3:#362c3f;--text:#f7f1e9;--muted:#b5abba;--dim:#786d80;
   --fire:#e8c47c;--gold:#b9a8dc;--good:#84d3ab;--warn:#e8c47c;--bad:#f07b7b;--blue:#9db3ea;--ink:#1e160a;
@@ -757,7 +766,7 @@ document.addEventListener("touchmove", (ev) => { if (ev.touches.length > 1) ev.p
 const QS = new URLSearchParams(location.search);
 const MOCK = QS.get("mock");
 // Палитра: ?palette=… для просмотра, иначе сохранённая, иначе «Графит» (выбор Азамата 30.11.2026). Цвета для SVG и графиков — из CSS-переменных
-const PALETTES = ["graphite", "fire", "pond", "rishtan", "swan"];
+const PALETTES = ["graphite", "formada", "fire", "pond", "rishtan", "swan"];
 (() => { let pq = QS.get("palette"); if (!PALETTES.includes(pq)) { try { pq = localStorage.getItem("ud_palette"); } catch {} } document.documentElement.dataset.palette = PALETTES.includes(pq) ? pq : "graphite"; if (PALETTES.includes(QS.get("palette"))) { try { localStorage.setItem("ud_palette", pq); } catch {} } })();
 const P = {};
 function loadPal() {
