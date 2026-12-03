@@ -843,7 +843,7 @@ function duck(stageN, cls = "") {
 // Новый фирменный коралловый утёнок (картинки из Higgsfield, 30.11.2026): duck/<настроение>.webp.
 // Пока есть base (обычный) и overate (объелся); остальные настроения добавим по мере рисования. Не загрузилось — рисуем прежнего SVG.
 // 01.12.2026: 12 эмоций из Higgsfield (фон вырезан). В настроениях дня — hungry, happy, strong, party, sleep; остальные — для тапа по утёнку
-const DUCK_ART = { base: "duck/base.webp?v=1", overate: "duck/dizzy.webp?v=1" /* 03.12: «объелся» был наклейкой с белой каймой — берём чистого «кружится» */, hungry: "duck/hungry.webp?v=1", happy: "duck/happy.webp?v=1", strong: "duck/strong.webp?v=1", party: "duck/party.webp?v=1", sleep: "duck/sleep.webp?v=1",
+const DUCK_ART = { base: "duck/base.webp?v=1", overate: "duck/overate.webp?v=2" /* 03.12: белая кайма снята (tools/утёнок/), поза «лежит с пузом» прежняя */, hungry: "duck/hungry.webp?v=1", happy: "duck/happy.webp?v=1", strong: "duck/strong.webp?v=1", party: "duck/party.webp?v=1", sleep: "duck/sleep.webp?v=1",
   photo: "duck/photo.webp?v=1", chew: "duck/chew.webp?v=1", lift: "duck/lift.webp?v=1", joy: "duck/joy.webp?v=1", sus: "duck/sus.webp?v=1", detective: "duck/detective.webp?v=1", shock: "duck/shock.webp?v=1",
   angry: "duck/angry.webp?v=1", dizzy: "duck/dizzy.webp?v=1", love: "duck/love.webp?v=1", offended: "duck/offended.webp?v=1", wave: "duck/wave.webp?v=1", laugh: "duck/laugh.webp?v=1",
   stretch: "duck/stretch.webp?v=1", flinch: "duck/flinch.webp?v=1", sad: "duck/sad.webp?v=1", dance: "duck/dance.webp?v=1",
@@ -956,7 +956,7 @@ const DUCK_LIVE = new Set(["photo", "detective", "chew", "hungry", "strong", "sh
 // Пока включено только тем, кому бот дал ссылку с ?live=1 (владелец); у остальных живой только покой, как в v2.6
 const LIVE = (() => { try { const q = new URLSearchParams(location.search).get("live"); if (q === "1") localStorage.setItem("ud_live", "1"); if (q === "0") localStorage.removeItem("ud_live"); return localStorage.getItem("ud_live") === "1"; } catch { return false; } })();
 // v2.23: одно видео для всех устройств — MP4 400×800, сверху цвет (уже умножен на прозрачность), снизу маска
-const loopSrc = (m) => m === "base" ? "duck/idle_a.mp4?v=1" : m === "overate" && LIVE ? "duck/live/dizzy.mp4?v=1" : LIVE && DUCK_LIVE.has(m) ? `duck/live/${m}.mp4?v=1` : "";
+const loopSrc = (m) => m === "base" ? "duck/idle_a.mp4?v=1" : LIVE && DUCK_LIVE.has(m) ? `duck/live/${m}.mp4?v=1` : "";
 const artMood = (src) => Object.keys(DUCK_ART).find((k) => DUCK_ART[k] === src) || "";
 const loopPair = (src, cls) => `<video class="${cls} stk"${src ? ` src="${src}" data-src="${src}" preload="auto" autoplay` : ` preload="none"`} loop muted playsinline aria-hidden="true" disablepictureinpicture></video><canvas class="${cls}" width="400" height="400" aria-hidden="true"></canvas>`;
 const loopTag = (m, cls = "duckloop") => { const src = loopSrc(m); return src && !reduceMotion() ? loopPair(src, cls) : ""; };
