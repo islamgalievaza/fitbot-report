@@ -65,6 +65,29 @@
   --heatlo:#174634;--heatmid:#4fc48d;--heathi:#c6f05e;--musoff:#174634;--musn:#133d2d;--sil:#082219;--musline:#2b6650;--line:rgba(238,245,239,.09)}
 [data-palette=formada] .dhero[data-tod=morning]{--lit:#2c4a2c}[data-palette=formada] .dhero[data-tod=day]{--lit:#1f5a43}
 [data-palette=formada] .dhero[data-tod=evening]{--lit:#1b3f4a}[data-palette=formada] .dhero[data-tod=night]{--lit:#102b36}
+/* 03.12.2026, вторая попытка: «слишком много зелёного» — фон чёрный, зелёный только акцент. Три варианта на выбор:
+   F1 «Графит + лайм»: как графит (Apple Fitness), главные кнопки и акценты лайм бренда
+   F2 «Ночь»: чуть тёплый чёрный с едва заметным зелёным отливом карточек, лайм на кнопках
+   F3 «Изумруд»: чёрный и серый, акцент — спокойный зелёный бренда, лайм только точечно (рекорды, выбранное) */
+[data-palette=f1]{--bg:#000000;--card:#1c1c1e;--card2:#2c2c2e;--card3:#3a3a3c;--text:#f5f5f7;--muted:#8e8e93;--dim:#636366;
+  --fire:#c6f05e;--gold:#e3f7a6;--good:#4fc48d;--warn:#ffd60a;--bad:#ff6b5e;--blue:#aeb8c8;--ink:#0f3a2b;
+  --prot:#30d158;--fat:#ffd60a;--carb:#64d2ff;--flame:#ff9f0a;--flame2:#ffd60a;
+  --duck1:#a1a1a6;--duck1w:#7c7c80;--duck2:#ff9a76;--duck2w:#d9714f;--duck3:#f5f5f7;--duck3w:#d1d1d6;--beak:#ff8a65;--beakd:#c45f3e;--eye:#000000;
+  --heatlo:#2c2c2e;--heatmid:#4fc48d;--heathi:#c6f05e;--musoff:#2c2c2e;--musn:#242426;--sil:#121214;--musline:#48484a}
+[data-palette=f2]{--bg:#070908;--card:#141816;--card2:#1d2320;--card3:#27302b;--text:#f1f5f2;--muted:#929d97;--dim:#636c67;
+  --fire:#c6f05e;--gold:#e3f7a6;--good:#4fc48d;--warn:#ffd166;--bad:#ff6b5e;--blue:#a9c3b4;--ink:#0f3a2b;
+  --prot:#5fd99a;--fat:#ffd166;--carb:#7cc8ff;--flame:#ff9f0a;--flame2:#ffd60a;
+  --duck1:#a1aaa5;--duck1w:#7d8580;--duck2:#ff9a76;--duck2w:#d9714f;--duck3:#f1f5f2;--duck3w:#d0d7d2;--beak:#ff8a65;--beakd:#c45f3e;--eye:#070908;
+  --heatlo:#1d2320;--heatmid:#4fc48d;--heathi:#c6f05e;--musoff:#1d2320;--musn:#181d1a;--sil:#0c0f0d;--musline:#3a443e}
+[data-palette=f3]{--bg:#000000;--card:#1a1b1c;--card2:#262829;--card3:#333536;--text:#f5f5f7;--muted:#8e9192;--dim:#626566;
+  --fire:#2fa36f;--gold:#c6f05e;--good:#4fc48d;--warn:#ffd60a;--bad:#ff6b5e;--blue:#aeb8c8;--ink:#ffffff;
+  --prot:#30d158;--fat:#ffd60a;--carb:#64d2ff;--flame:#ff9f0a;--flame2:#ffd60a;
+  --duck1:#a1a1a6;--duck1w:#7c7c80;--duck2:#ff9a76;--duck2w:#d9714f;--duck3:#f5f5f7;--duck3w:#d1d1d6;--beak:#ff8a65;--beakd:#c45f3e;--eye:#000000;
+  --heatlo:#262829;--heatmid:#2fa36f;--heathi:#c6f05e;--musoff:#262829;--musn:#202223;--sil:#101112;--musline:#46494a}
+[data-palette=f1] .dhero[data-tod=morning],[data-palette=f3] .dhero[data-tod=morning]{--lit:#3b3229}[data-palette=f1] .dhero[data-tod=day],[data-palette=f3] .dhero[data-tod=day]{--lit:#353538}
+[data-palette=f1] .dhero[data-tod=evening],[data-palette=f3] .dhero[data-tod=evening]{--lit:#2b3047}[data-palette=f1] .dhero[data-tod=night],[data-palette=f3] .dhero[data-tod=night]{--lit:#20243a}
+[data-palette=f2] .dhero[data-tod=morning]{--lit:#2f2f25}[data-palette=f2] .dhero[data-tod=day]{--lit:#26302b}
+[data-palette=f2] .dhero[data-tod=evening]{--lit:#1f2a30}[data-palette=f2] .dhero[data-tod=night]{--lit:#182226}
 /* Лебедь: ночная слива и графит, тёплый лебединый белый, мягкое золото, приглушённая лаванда */
 [data-palette=swan]{--bg:#15111a;--card:#1f1925;--card2:#2a2231;--card3:#362c3f;--text:#f7f1e9;--muted:#b5abba;--dim:#786d80;
   --fire:#e8c47c;--gold:#b9a8dc;--good:#84d3ab;--warn:#e8c47c;--bad:#f07b7b;--blue:#9db3ea;--ink:#1e160a;
@@ -766,7 +789,7 @@ document.addEventListener("touchmove", (ev) => { if (ev.touches.length > 1) ev.p
 const QS = new URLSearchParams(location.search);
 const MOCK = QS.get("mock");
 // Палитра: ?palette=… для просмотра, иначе сохранённая, иначе «Графит» (выбор Азамата 30.11.2026). Цвета для SVG и графиков — из CSS-переменных
-const PALETTES = ["graphite", "formada", "fire", "pond", "rishtan", "swan"];
+const PALETTES = ["graphite", "formada", "f1", "f2", "f3", "fire", "pond", "rishtan", "swan"];
 (() => { let pq = QS.get("palette"); if (!PALETTES.includes(pq)) { try { pq = localStorage.getItem("ud_palette"); } catch {} } document.documentElement.dataset.palette = PALETTES.includes(pq) ? pq : "graphite"; if (PALETTES.includes(QS.get("palette"))) { try { localStorage.setItem("ud_palette", pq); } catch {} } })();
 const P = {};
 function loadPal() {
