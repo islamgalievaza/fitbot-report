@@ -2817,6 +2817,32 @@ const todayTash = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0,
 function cacheGet() { if (MOCK) return null; try { const c = JSON.parse(localStorage.getItem(CK()) || "null"); return c && c.R?.today === todayTash() ? c : null; } catch { return null; } }
 function cachePut() { if (MOCK) return; try { localStorage.setItem(CK(), JSON.stringify({ R, G, at: Date.now() })); } catch { try { localStorage.removeItem(CK()); } catch {} } }
 let booted = false;
+// v2.23 (03.12.2026): еда за сегодня приходит быстрым запросом (доли секунды) и подставляется поверх копии с телефона,
+// не дожидаясь полного отчёта (3–5 с). Свежий полный отчёт потом всё равно заменит данные.
+let fullAt = 0;
+function applyToday(t) {
+  if (!t || !R || t.today !== R.today) return false;
+  R.meals_today = t.meals_today; R.day_score = t.day_score;
+  const row = (R.days || []).find((r) => r.date === t.today), d = t.day || {};
+  if (row) Object.assign(row, { kcal: +d.kcal || 0, protein: +d.protein || 0, fat: +d.fat || 0, carbs: +d.carbs || 0, meals: +d.meals || 0 });
+  return true;
+}
+const busy = () => !!(document.activeElement?.dataset?.inp || document.activeElement?.dataset?.fin || document.activeElement?.dataset?.pe);
+// Вернулись в приложение (оно было свёрнуто, а еду записали в чате) — обновляем: сначала еду, потом всё
+let refreshing = false;
+async function refreshVisible() {
+  if (refreshing || !booted || MOCK || Date.now() - fullAt < 15e3) return;
+  refreshing = true;
+  try {
+    const q = get("today").then((t) => { if (applyToday(t) && !busy()) render(); }).catch(() => {});
+    const [r0, g0] = await Promise.all([get(), get("gym")]);
+    await q;
+    R = r0; G = g0; R.hero = []; fullAt = Date.now(); cachePut(); applyQueue();
+    if (!busy()) render();
+  } catch {} finally { refreshing = false; }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshVisible(); });
+try { tg?.onEvent?.("activated", refreshVisible); } catch {}
 function boot(fresh) {
   G.workout ||= []; G.exercises ||= []; R.hero = R.hero || [];
   if (R.lang && R.lang !== LANG && fresh) {
@@ -2830,7 +2856,11 @@ function boot(fresh) {
   try {
     const c = cacheGet();
     if (c) { R = c.R; G = c.G; if (boot(false)) { booted = true; APP.classList.add("fadein"); render(); setTimeout(() => APP.classList.remove("fadein"), 400); } }
+    let fullDone = false;
+    // Копию с телефона показали — сразу догружаем еду за сегодня, пока идёт полный отчёт
+    if (booted) get("today").then((t) => { if (!fullDone && applyToday(t)) { cachePut(); if (!busy()) render(); } }).catch(() => {});
     const [r0, g0] = await Promise.all([get(), get("gym")]);
+    fullDone = true; fullAt = Date.now();
     const wasBooted = booted;
     R = r0; G = g0; R.hero = [];
     if (!boot(true)) return;
