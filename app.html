@@ -1813,7 +1813,7 @@ function ladderHtml(kg, sets) {
 const recLine = (r) => r?.length ? `Рекорд: ${r[0].name} ${nw(r[0].weight)}\u00a0×\u00a0${r[0].reps}${r.length > 1 ? ` · ещё\u00a0${r.length - 1}` : ""}` : "";
 // Герой экрана после тренировки — один в один с карточкой для сторис
 function shareHero(o) {
-  const t = volumeThing(o.kg, o.no || 0), img = t ? `duck/lift_${t.k}.webp?v=1` : DUCK_ART.strong, lv = levelInfo(o.kg, o.sets || 0).cur.k;
+  const t = volumeThing(o.kg, o.no || 0), img = t ? `duck/lift_${t.k}.webp?v=2` : DUCK_ART.strong, lv = levelInfo(o.kg, o.sets || 0).cur.k;
   const g = o.prev > 0 ? Math.round((o.kg / o.prev - 1) * 100) : 0;
   return `<section class="shero" style="--lvbg:${LEVEL_BG[lv] || "#3a2a24"}"><div class="top2"><div><div class="kick">Тренировка${o.no ? " №" + o.no : ""}</div><h2>${esc(o.title || "Тренировка")}</h2></div>
       ${o.date ? `<div class="dt"><b>${esc(o.date)}</b>${o.streak > 1 ? `<small>🔥 ${o.streak} ${plural(o.streak, "неделя", "недели", "недель")}</small>` : ""}</div>` : ""}</div>
