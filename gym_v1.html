@@ -193,7 +193,7 @@ function levels(){
 }
 function friend(){
   const f=S.friend;
-  return `<div class="box"><b>🦆 Позвать друга</b><span class="mut">Личная ссылка на 3 человек. Зашёл друг — ачивка «Стая», трое — «Вожак стаи».${D.friends?` Уже зашли: ${D.friends}.`:""}</span>
+  return `<div class="box"><b>🦆 Позвать друга</b><span class="mut">Личная ссылка на 3 человек. Друг прошёл анкету — вам обоим +7 дней бесплатно и ачивка «Стая», трое — «Вожак стаи».${D.friends?` Уже зашли: ${D.friends}.`:""}</span>
 ${f?`<code>${esc(f.link)}</code><button class="sec" data-act="share">Отправить другу в Телеграм</button>`:`<button class="sec" data-act="friend" ${S.busy?"disabled":""}>Получить ссылку</button>`}</div>`;
 }
 function rows(list,q){
