@@ -188,7 +188,7 @@ body.notabs .tabbar{display:none}
 .tour{position:fixed;left:0;right:0;bottom:calc(var(--safe,0px) + 86px);z-index:60;display:flex;justify-content:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .tour div{max-width:420px;width:100%;background:var(--text);color:var(--bg);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .tour b{font:700 15px var(--d)}.tour small{opacity:.6}.tour button{align-self:flex-end;background:var(--bg);color:var(--text);border-radius:12px;padding:8px 14px;font-weight:700}
-.hst{min-height:44px;text-align:left;display:flex;align-items:center;gap:6px}.hst b{font:700 15px var(--d)}
+.hst{min-height:44px;text-align:left;display:flex;align-items:center;gap:6px;min-width:0}.hst b{font:700 15px var(--d);white-space:nowrap}.hst .sub{white-space:nowrap}.hst.d2h{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;line-height:1.15;flex:1 1 auto;overflow:hidden}.hst.d2h>*{max-width:100%;overflow:hidden;text-overflow:ellipsis}.hst.d2h .sub{font-size:12px}
 .hpill{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}.hpill b{font:700 17px var(--d);color:var(--text)}.hpill .fl{width:16px;height:18px}
 .dhero{position:relative;margin-top:46px;padding:0 14px 14px;border-radius:26px;border:1px solid rgba(255,255,255,.07);
   background:radial-gradient(120% 90% at 78% 0%,var(--lit,color-mix(in srgb,var(--card2) 85%,#fff 4%)) 0%,var(--card) 62%);display:flex;flex-direction:column;gap:12px}
@@ -325,6 +325,34 @@ body.notabs .tabbar{display:none}
 video.stk{position:absolute!important;left:0;top:0;width:2px!important;height:2px!important;opacity:0!important;pointer-events:none}
 /* v2.22: живой утёнок на загрузке */
 canvas.lduck{display:block;width:150px;height:150px;margin:6px auto -4px;pointer-events:none}.skel,.mload{position:relative}
+.dduck>img.d2{transition:opacity .2s}
+.dduck.a-crack>:is(img,canvas){animation:dcrack .9s ease-in-out}
+@keyframes dcrack{0%,100%{transform:none}10%{transform:rotate(-8deg)}20%{transform:rotate(8deg)}30%{transform:rotate(-6deg) scale(1.03)}40%{transform:rotate(6deg)}55%{transform:scale(1.08,.94)}70%{transform:scale(.96,1.05)}}
+.d2m{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;animation:d2in .3s ease}
+.d2m.out{opacity:0;transition:opacity .3s}.d2m h2{font-size:28px;margin:6px 0 0}.d2m p{color:var(--muted);margin:0 0 14px}.d2m .btn{min-width:200px}
+.d2mstage{position:relative;width:260px;height:260px}
+.d2mstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.d2m .d2old{animation:d2old 1.5s ease-in forwards}.d2m .d2new{opacity:0;animation:d2new .7s cubic-bezier(.3,1.6,.5,1) 1.45s forwards}
+.d2flash{position:absolute;inset:-30%;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));opacity:0;animation:d2flash .6s ease-out 1.3s}
+.d2m.s10 .d2new{filter:drop-shadow(0 0 24px rgba(255,200,60,.9))}.d2m.s10 .d2flash{background:radial-gradient(closest-side,#ffd76a,rgba(255,215,106,0))}
+.d2m.still .d2old{display:none}.d2m.still .d2new{opacity:1;animation:none}.d2m.still .d2flash{display:none}
+@keyframes d2in{from{opacity:0}}
+@keyframes d2old{0%{transform:none}15%{transform:rotate(-6deg)}30%{transform:rotate(6deg)}45%{transform:rotate(-9deg) scale(1.04)}60%{transform:rotate(9deg) scale(1.06)}75%{transform:rotate(-12deg) scale(1.1)}90%{transform:scale(1.2);opacity:1}100%{transform:scale(1.3);opacity:0}}
+@keyframes d2new{0%{opacity:1;transform:scale(.2)}70%{transform:scale(1.12)}100%{opacity:1;transform:none}}
+@keyframes d2flash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.d2path{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}
+.d2row{display:flex;align-items:center;gap:12px;padding:6px 10px;border-radius:14px;background:var(--card2)}
+.d2row img{width:52px;height:52px;object-fit:contain;flex:none}
+.d2row span{flex:1;display:flex;flex-direction:column;min-width:0}.d2row small{color:var(--muted)}
+.d2row em{font-style:normal;color:var(--muted);font-size:13px;flex:none}
+.d2row.cur{outline:2px solid var(--accent,#f4c542)}.d2row.next{opacity:.6}
+.d2lock{filter:brightness(0) opacity(.45)}
+.d2bar{display:block;width:64px;height:6px;border-radius:3px;background:var(--card3);overflow:hidden}.d2bar i{display:block;height:100%;background:var(--accent,#f4c542)}
+.d2prev{align-self:center;width:200px;height:200px}.d2prev img{width:100%;height:100%;object-fit:contain}
+.d2grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0}
+.d2it{aspect-ratio:1;border-radius:12px;background:var(--card2);border:2px solid transparent;display:flex;align-items:center;justify-content:center;padding:3px;color:var(--dim);font-weight:700}
+.d2it img{width:100%;height:100%;object-fit:contain}.d2it.on{border-color:var(--text)}
+.d2it.r-rare{background:#1f3a5c}.d2it.r-epic{background:#3d2a5c}.d2it.r-legend{background:#5c4a14;box-shadow:0 0 10px rgba(255,200,60,.5)}
 .dfx{position:absolute;z-index:4;font-style:normal;font-size:22px;pointer-events:none;animation:dfx 1.6s ease-out forwards}
 @keyframes dfx{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1;transform:translate(calc(var(--dx)*.2),-14px) scale(1.1)}100%{transform:translate(var(--dx),-110px) scale(.8);opacity:0}}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
@@ -825,6 +853,13 @@ const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == nu
 // ---------- утёнок по стадиям (тот же, что на картинках в чате: _shared/recap.ts duckSvg) ----------
 const STAGES = ["Диванный босс", "Первые шаги", "Новичок качалки", "В форме", "Атлет", "Финальная форма"];
 const STAGE_AT = [89.4, 87, 85, 83, 81, 80];
+// v3 (10.12.2026): чем открывается закрытая стадия. Делом — 3 и 7 дней с записями (стадии 2–3, не у владельца), дальше по весу от своей цели
+function stageLock(st, n) {
+  if (st.by === "streak") return "🔒 Откроется дальше по серии дней с записями";
+  if (!R.owner && n <= 3 && R.active_days != null) { const need = n === 2 ? 3 : 7, a = R.active_days || 0; return `🔒 Откроется за ${need} ${plural(need, "день", "дня", "дней")} с записями — у тебя ${a}`; }
+  const g = R.goal || {}, thr = R.owner ? STAGE_AT[n - 1] : Math.round((g.start - (g.start - g.target) * (n - 1) / 5) * 10) / 10;
+  return `🔒 Откроется при тренде ${n1(thr)} кг`;
+}
 function duck(stageN, cls = "") {
   const [body, wing] = stageN <= 2 ? [P.duck1, P.duck1w] : stageN <= 4 ? [P.duck2, P.duck2w] : [P.duck3, P.duck3w];
   const crown = stageN >= 6 ? `<path d="M15,-92 L25,-118 L38,-100 L48,-124 L58,-100 L71,-118 L78,-92 Z" fill="${P.duck2}" stroke="${P.beak}" stroke-width="3" stroke-linejoin="round"/>` : "";
@@ -853,6 +888,134 @@ function duckArt(mood = "base", stageN = 1) {
   return `<img class="duckart" src="${src}" alt="" draggable="false" onerror="this.outerHTML=duckFallback(${+stageN || 1})">`;
 }
 window.duckFallback = (n) => duck(n);
+// ---------- Утёнок v2 (10.12.2026): 10 стадий, свой цвет, имя, гардероб. Пока только у владельца — приходит в отчёте как R.duck ----------
+// Картинки — duck10/ (tools/утёнок/build.py). Перекраска перьев — здесь на холсте, тем же правилом, что colors.py: красно-коралловые тона → цвет утёнка.
+const V2 = () => !!(R && R.duck);
+const D2_HSV = { coral: null, mint: [.43, .85, 1], sky: [.56, .9, 1.05], lavender: [.75, .6, 1.05], graphite: [0, 0, .75], fuchsia: [.89, 1, 1], peach: [.07, .75, 1.1], emerald: [.38, 1, .8], gold: [.12, 1, 1.15] };
+const D2_COLOR = { coral: "коралл", mint: "мята", sky: "небо", lavender: "лаванда", graphite: "графит", fuchsia: "фуксия", peach: "персик", emerald: "изумруд", gold: "золотой" };
+const D2_ITEMS = { "01": ["Тюбетейка", "common"], "02": ["Кепка задом", "common"], "03": ["Колпак повара", "common"], "04": ["Ушанка", "rare"], "05": ["Наушники", "rare"], "06": ["Тёмные очки", "rare"],
+  "07": ["Очки-ботаник", "rare"], "08": ["Маска героя", "epic"], "09": ["Шарф", "common"], "10": ["Медаль", "rare"], "11": ["Золотая цепь", "epic"], "12": ["Чапан", "epic"],
+  "13": ["Худи Формады", "epic"], "14": ["Майка", "common"], "15": ["Сиреневая гантель", "common"], "16": ["Пиала с чаем", "common"], "17": ["Боксёрские перчатки", "rare"], "18": ["Золотая тюбетейка", "legend"] };
+const D2_RAR = { common: "обычная", rare: "редкая", epic: "эпическая", legend: "легендарная" };
+const D2_WHEN = ["старт", "1 день с записями", "3 дня с записями", "7 дней с записями", "14 дней с записями", "21 день с записями", "25% пути к цели", "50% пути к цели", "75% пути к цели", "цель достигнута"];
+const D2_NAMES = ["Яйцо", "Тёплое яйцо", "Вылупился", "Пушок", "Гадкий утёнок", "Новичок зала", "В форме", "Атлет", "Сам удивлён", "Чемпион"];
+const D2V = "?v=1";
+const d2src = (n, item) => (item && n >= 5 ? `duck10/wear/${n}_${item}.webp` : `duck10/st/${n}.webp`) + D2V;
+const D2C = new Map(), D2S = new Map(); // перекраска: обещания и готовые картинки (ключ «картинка|цвет»)
+function hsv2rgb(h, s, v) {
+  const i = Math.floor(h * 6), f = h * 6 - i, p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s);
+  const [r, g, b] = [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][((i % 6) + 6) % 6];
+  return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+}
+function d2tint(src, color) {
+  const hsv = D2_HSV[color]; if (!hsv) return Promise.resolve(src);
+  const k = src + "|" + color; if (D2C.has(k)) return D2C.get(k);
+  const p = new Promise((ok) => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
+        const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
+        const d = x.getImageData(0, 0, c.width, c.height), a = d.data, [th, ks, kv] = hsv;
+        for (let i = 0; i < a.length; i += 4) {
+          if (!a[i + 3]) continue;
+          const r = a[i] / 255, g = a[i + 1] / 255, b = a[i + 2] / 255, mx = Math.max(r, g, b), df = mx - Math.min(r, g, b);
+          if (!df || !mx) continue;
+          let h = mx === r ? ((g - b) / df) % 6 : mx === g ? (b - r) / df + 2 : (r - g) / df + 4; h /= 6; if (h < 0) h += 1;
+          const s = df / mx;
+          if (!((h < .068 || h > .93) && s > .2 && mx > .25)) continue; // только перья: клюв, лапы, глаза и вещи не трогаем
+          const [R2, G2, B2] = hsv2rgb(th, Math.min(1, s * ks), Math.min(1, mx * kv)); a[i] = R2; a[i + 1] = G2; a[i + 2] = B2;
+        }
+        x.putImageData(d, 0, 0); const u = c.toDataURL("image/webp", .92); D2S.set(k, u); ok(u);
+      } catch { ok(src); }
+    };
+    im.onerror = () => ok(src); im.src = src;
+  });
+  D2C.set(k, p); return p;
+}
+// <img>, который сам перекрасится после отрисовки (d2paint в afterRender). Уже перекрашенный — сразу из кэша, без мигания
+function d2img(n, item, color, cls = "duckart d2") {
+  const src = d2src(n, item), ready = !D2_HSV[color] ? src : D2S.get(src + "|" + color);
+  return `<img class="${cls}" src="${ready || src}" ${ready ? "" : `data-d2="${src}" data-c="${color}" style="opacity:0"`} alt="" draggable="false">`;
+}
+function d2paint() {
+  document.querySelectorAll("img[data-d2]").forEach((im) => {
+    const src = im.dataset.d2, c = im.dataset.c; im.removeAttribute("data-d2");
+    d2tint(src, c).then((u) => { im.src = u; im.style.opacity = ""; });
+  });
+}
+const d2name = () => R.duck?.name || "Утёнок";
+// Тап по утёнку v2: яйцо качается и трескается, вылупившийся — по-прежнему (движение + реплика), качок — играет мышцами
+function d2tap(el) {
+  const d = R.duck, n = d.n;
+  if (n <= 2) {
+    const left = d.to_next != null ? d.to_next : 0;
+    const L = n === 1 ? ["Тук-тук… Тут кто-то есть 🥚", "Запиши еду или вес — мне станет теплее", "Я пока яйцо. Но с амбициями"]
+      : ["Тёпленько! Ещё чуть-чуть", `Ещё ${left} ${plural(left, "день", "дня", "дней")} с записями — и я вылуплюсь`, "Кажется, я трескаюсь 😳", "Какого я буду цвета? Секрет"];
+    return duckDo(el, { anim: n === 1 ? "shake" : "crack", say: L[DK.sayI++ % L.length], fx: n === 2 ? "sweat" : null, fxN: 2, haptic: n === 2 ? "medium" : "light", hold: 1600 });
+  }
+  return null;
+}
+function d2sayExtra(n) {
+  const nm = d2name(), c = D2_COLOR[R.duck.color] || "коралл";
+  const L = [`Я — ${nm}. Запомни`, n >= 10 ? "Чемпион. Можно автограф" : n >= 6 ? "Видал бицепс? Это всё ты" : "Расту на твоих записях", R.duck.color === "gold" ? "Я золотой. Один из ста ✨" : `Цвет — ${c}. Мне идёт?`];
+  if (R.duck.wear && D2_ITEMS[R.duck.wear]) L.push(`Как тебе ${D2_ITEMS[R.duck.wear][0].toLowerCase()}?`);
+  return L[Math.floor(Math.random() * L.length)];
+}
+// Ключевой момент: новая стадия. Вылупление (3), рост, чемпион (10) — показываем один раз, повтор — из «Пути утёнка»
+function d2moment(from, to) {
+  const d = R.duck, c = d.color || "coral";
+  const head = to === 3 ? "Вылупился!" : to === 10 ? `${esc(d2name())} — чемпион!` : `${esc(d2name())} подрос`;
+  const sub = to === 3 ? `Цвет — <b>${D2_COLOR[c]}</b>${c === "gold" ? ". Такой у одного из ста!" : ""}` : to === 10 ? "Цель достигнута. Это сделал ты." : `Стадия ${to}/10 — «${D2_NAMES[to - 1]}»`;
+  const box = document.createElement("div"); box.className = `d2m s${to}${reduceMotion() ? " still" : ""}`; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", head.replace(/<[^>]+>/g, ""));
+  box.innerHTML = `<div class="d2mstage"><div class="d2flash"></div>${d2img(from, null, to === 3 ? "coral" : c, "d2old")}${d2img(to, null, c, "d2new")}</div><h2>${head}</h2><p>${sub}</p><button class="btn" type="button">Круто</button>`;
+  document.body.appendChild(box); d2paint();
+  const close = () => { box.classList.add("out"); setTimeout(() => box.remove(), 300); };
+  box.querySelector("button").onclick = close;
+  setTimeout(() => { try { tg?.HapticFeedback?.notificationOccurred("success"); } catch {} const el = box.querySelector(".d2mstage"); if (el) duckFx(el, to === 10 ? "party" : "dizzy", to === 10 ? 14 : 8); }, reduceMotion() ? 0 : 1500);
+}
+function d2seen() {
+  if (!V2()) return;
+  try {
+    const n = R.duck.n, k = "d2_seen", seen = +localStorage.getItem(k) || 0;
+    if (seen && n > seen) setTimeout(() => d2moment(seen, n), 600);
+    localStorage.setItem(k, n);
+  } catch {}
+}
+function d2path() {
+  const d = R.duck, c = d.color || "coral";
+  const rows = D2_NAMES.map((name, k) => {
+    const n = k + 1, done = n < d.n, cur = n === d.n, locked = n > d.n;
+    const pic = locked ? `<img src="${d2src(n)}" alt="" class="d2lock">` : d2img(n, null, n <= 2 ? "coral" : c, "");
+    const right = done ? "пройдена" : cur ? (d.to_next != null ? `<span class="d2bar"><i style="width:${Math.round((d.progress || 0) * 100)}%"></i></span>` : "ты здесь") : "впереди";
+    return `<div class="d2row ${done ? "done" : cur ? "cur" : "next"}">${pic}<span><b>${n}. ${name}</b><small>${D2_WHEN[k]}</small></span><em>${right}</em></div>`;
+  }).join("");
+  const nx = d.to_next == null ? "Дальше некуда — ты чемпион 🏆" : d.by === "goal" ? `До следующей — ещё ${d.to_next}% пути к цели` : `До следующей — ${d.to_next} ${plural(d.to_next, "день", "дня", "дней")} с записями`;
+  const items = (d.items || []).length;
+  return `<h2 class="center">Путь утёнка</h2><div class="sub center">${esc(d2name())} · ${D2_COLOR[c] || "коралл"} · ${nx}</div>
+    <div class="d2path">${rows}</div>
+    <button class="btn" data-a="d2wardrobe">👕 Гардероб · ${items}/18</button>
+    <button class="lnk center" data-a="d2replay" style="align-self:center">Показать момент роста ещё раз</button>
+    <button class="btn sec" data-a="sheetClose">Закрыть</button>`;
+}
+function d2wardrobe() {
+  const d = R.duck, have = d.items || [], c = d.color || "coral", can = d.n >= (d.wear_from || 5), sel = S.d2pick ?? d.wear ?? null;
+  const cells = Object.keys(D2_ITEMS).sort().map((id) => { // ключи «10»…«18» JS ставит первыми — сортируем
+    const own = have.includes(id), [nm, r] = D2_ITEMS[id];
+    return own ? `<button class="d2it r-${r}${sel === id ? " on" : ""}" data-a="d2item" data-v="${id}" aria-label="${esc(nm)}, ${D2_RAR[r]}"><img src="duck10/it/${id}.webp${D2V}" alt=""></button>`
+      : `<span class="d2it none" aria-label="Пока не выпала">?</span>`;
+  }).join("");
+  const worn = d.wear || null, pickName = sel ? D2_ITEMS[sel][0] : "";
+  const act = !can ? `<div class="sub center">Наряжать можно с 5-й стадии. Вещи копятся — потом всё наденешь.</div>`
+    : sel && sel !== worn ? `<button class="btn" data-a="d2wear" data-v="${sel}" ${S.busy ? "disabled" : ""}>Надеть: ${esc(pickName)}</button>`
+    : worn ? `<button class="btn sec" data-a="d2wear" data-v="" ${S.busy ? "disabled" : ""}>Снять: ${esc(D2_ITEMS[worn][0])}</button>` : `<div class="sub center">Выбери вещь — примерим</div>`;
+  return `<h2 class="center">Гардероб · ${have.length}/18</h2>
+    <div class="d2prev">${d2img(d.n, can ? sel : null, c, "")}</div>
+    ${sel ? `<div class="sub center"><b>${esc(pickName)}</b> · ${D2_RAR[D2_ITEMS[sel][1]]}</div>` : ""}
+    <div class="d2grid">${cells}</div>${act}
+    <div class="sub center">Новые вещи — в сундуках: за тренировку и каждые 3 дня подряд с записями. Повторов нет.</div>
+    <button class="btn sec" data-a="d2back">Назад</button>`;
+}
 // Живой утёнок (v2.0): настроение по дню. Нет картинки настроения — показываем обычного (duckArt сам откатывается на base).
 // Новые картинки кладём в duck/<настроение>.webp и дописываем в DUCK_ART: hungry, happy, strong, party, sleep.
 const tzH = () => +new Date().toLocaleString("en-GB", { timeZone: "Asia/Tashkent", hour: "2-digit", hour12: false }) % 24;
@@ -888,7 +1051,7 @@ function duckLines(c) {
 // ---- Живой утёнок v3 (01.12.2026): анимации, лестница тапов, поглаживание, приветствие при открытии, движения в покое, реплики по тону тренера
 // Тап 1 — реакция по дню; 2–3 подряд — веселится; 4–6 — «не тыкай»; 7–9 — злится; 10–13 — кружится голова; 14+ — обиделся и отвернулся.
 // Долгое нажатие — гладишь (сердечки). Тон берём из R.tone (hard / friend / calm), его отдаёт сервер.
-const DUCK_ANIM = ["hop", "shake", "rage", "spin", "wobble", "turn", "stretch", "dance", "love", "flinch", "sad", "wave", "laugh", "chew", "flex", "peek", "nod"];
+const DUCK_ANIM = ["crack", "hop", "shake", "rage", "spin", "wobble", "turn", "stretch", "dance", "love", "flinch", "sad", "wave", "laugh", "chew", "flex", "peek", "nod"];
 const DUCK_SAY = {
   hard: {
     poke: ["Чё надо?", "Ну?", "Кря, блядь", "Я тут, я тут"],
@@ -1001,7 +1164,7 @@ document.querySelectorAll("video.stk").forEach(stkStart);
 function duckDo(el, { art, anim, say, fx, fxN, hold = 2600, haptic = "light" }) {
   el = el || duckEl(); if (!el) return;
   const img = el.querySelector("img.duckart");
-  if (img) { img.dataset.src0 ||= img.getAttribute("src"); if (art && DUCK_ART[art]) img.src = DUCK_ART[art]; }
+  if (img && !V2()) { img.dataset.src0 ||= img.getAttribute("src"); if (art && DUCK_ART[art]) img.src = DUCK_ART[art]; }
   if (anim && !reduceMotion()) { for (const a of DUCK_ANIM) el.classList.remove("a-" + a); void el.offsetWidth; el.classList.add("a-" + anim); }
   duckLoopSync(el);
   if (say) duckSay(el, say, Math.max(hold + 600, 2600));
@@ -1024,11 +1187,13 @@ function duckSingle(el) {
   const L = duckLines(c), line = L[DK.sayI++ % L.length];
   const pick = c?.left < 0 ? { art: "overate", anim: "wobble" } : c?.close >= 100 ? { art: "dance", anim: "dance", fx: "music" } : c?.trainedToday ? { art: "lift", anim: "flex" } :
     c?.kcal === 0 && h >= 10 ? { art: "hungry", anim: "sad" } : [{ art: "joy", anim: "hop" }, { art: "flinch", anim: "flinch" }, { art: "sus", anim: "peek" }, { art: "wave", anim: "wave" }, { art: "laugh", anim: "laugh" }][DK.sayI % 5];
+  if (V2() && DK.sayI % 4 === 2) return duckDo(el, { anim: R.duck.n >= 6 ? "flex" : "hop", say: d2sayExtra(R.duck.n), fx: R.duck.n >= 9 ? "dizzy" : null, fxN: 3 });
   duckDo(el, { ...pick, say: DK.sayI % 3 === 0 ? sayOf("poke") : line });
 }
 function duckTap(el, text) {
   duckStop(el);
   if (text) return duckDo(el, { art: "dance", anim: "dance", say: text, fx: "party", fxN: 8, hold: 3200, haptic: "success" });
+  if (V2() && Date.now() >= DK.sulkTill) { if (d2tap(el)) return; }
   duckPreload();
   const now = Date.now();
   if (now < DK.sulkTill) { // обиделся: 3 тапа подряд во время обиды — прощает, иначе бурчит
@@ -1090,7 +1255,7 @@ function duckWalk(el) {
   const R0 = duckRange(el); if (R0 < 20) return false;
   let to = Math.round((Math.random() * 2 - 1) * R0); if (Math.abs(to - DK.x) < 30) to = DK.x > 0 ? -R0 * .7 : R0 * .7;
   const dist = Math.abs(to - DK.x), dur = dist / 45; // ~45 px в секунду — неспешная утиная походка
-  const img = el.querySelector("img.duckart"); if (img) { img.dataset.src0 ||= img.getAttribute("src"); img.src = DUCK_ART.walk; }
+  const img = el.querySelector("img.duckart"); if (img && !V2()) { img.dataset.src0 ||= img.getAttribute("src"); img.src = DUCK_ART.walk; }
   DK.faceL = to < DK.x; el.classList.toggle("face-l", DK.faceL); el.classList.add("walking"); duckLoopSync(el);
   el.style.setProperty("--walk", dur.toFixed(2) + "s"); void el.offsetWidth; el.style.setProperty("--x", to + "px"); DK.x = to;
   DK.busyTill = Date.now() + dur * 1000 + 300;
@@ -1517,11 +1682,11 @@ function vHome() {
     : gymDay ? `<button class="btn" data-a="startHomeGym">${ico("dumbbell")}Начать тренировку</button><button class="lnk center" data-a="snapFood" style="align-self:center">или сфоткать еду</button>`
     : `<button class="btn" data-a="snapFood">${ico("camera")}Сфоткать еду</button>`;
   return `
-  <div class="htop"><button data-a="stage" data-v="${st.n}" class="hst"><span class="sub">стадия ${st.n}</span> <b>${esc(st.name)}</b></button>
+  <div class="htop">${V2() ? `<button data-a="stage" data-v="${R.duck.n}" class="hst d2h"><span class="sub">${R.duck.name ? esc(R.duck.name) + " · " : ""}${R.duck.n}/10</span> <b>${esc(R.duck.name_stage || D2_NAMES[R.duck.n - 1])}</b></button>` : `<button data-a="stage" data-v="${st.n}" class="hst"><span class="sub">стадия ${st.n}</span> <b>${esc(st.name)}</b></button>`}
     <span class="hright"><span class="hpill"><svg viewBox="0 0 64 72" class="fl" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="${P.flame || P.fire}"/></svg><b class="num">${R.streak || 0}</b> ${plural(R.streak || 0, "день", "дня", "дней")}</span><button class="langb" data-a="langOpen" aria-label="Язык · Til">${LANG === "uz" ? "🇺🇿" : "🇷🇺"}</button><button class="hgear" data-a="self" aria-label="Я: аллергии, память, напоминания"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
   <section class="dhero${close >= 100 ? " done" : ""}" data-tod="${tod()}" aria-label="Твой день">
     <div class="dfloor"></div>
-    <div class="dduck" data-a="duckTap" role="button" tabindex="0" aria-label="Утёнок. Нажми — он что-то скажет">${duckArt(duckMood(HC), st.n)}${reduceMotion() ? "" : (loopTag(duckMood(HC)) || loopPair("", "duckloop"))}</div>
+    <div class="dduck" data-a="duckTap" role="button" tabindex="0" aria-label="Утёнок. Нажми — он что-то скажет">${V2() ? d2img(R.duck.n, R.duck.wear, R.duck.color || "coral") : duckArt(duckMood(HC), st.n) + (reduceMotion() ? "" : (loopTag(duckMood(HC)) || loopPair("", "duckloop")))}</div>
     <div class="dglass">
     ${dayStrip()}
     <div class="dleft">
@@ -2349,10 +2514,12 @@ function renderSheet() {
   if (sh.t === "measure") { const m = (R.measures || []).find((x) => x.metric === sh.v) || { name: sh.v };
     h = `<h2>${esc(m.name)}</h2><div class="sub">${m.last != null ? `Прошлый замер: ${n1(m.last)} см, ${fmtD(m.date)}` : "Первый замер"}</div>
       <input id="mIn" inputmode="decimal" placeholder="см" aria-label="${esc(m.name)}, см"><button class="btn" data-a="measureSave" data-v="${sh.v}" ${S.busy ? "disabled" : ""}>Записать</button>`; }
-  if (sh.t === "stage") { const st = R.stage, n = sh.n, locked = n > st.n;
+  if (sh.t === "stage" && V2()) h = d2path();
+  else if (sh.t === "d2w" && V2()) h = d2wardrobe();
+  else if (sh.t === "stage") { const st = R.stage, n = sh.n, locked = n > st.n;
     h = `<div class="duck" style="width:200px;height:180px;align-self:center;${locked ? "filter:grayscale(1) brightness(.4)" : ""}">${duck(n)}</div><h2 class="center">${n}. ${STAGES[n - 1]}</h2>
-      <div class="sub center">${locked ? (st.by === "streak" ? "🔒 Откроется дальше по серии дней с записями" : `🔒 Откроется при тренде ${n1(STAGE_AT[n - 1])} кг`) : n === st.n ? "Это ты сейчас" : "Пройдено ✓"}</div>
-      <div class="sub center">Из гадкого утёнка — в лебедя: 6 стадий, каждая открывается по весу или серии.</div><button class="btn sec" data-a="sheetClose">Закрыть</button>`; }
+      <div class="sub center">${locked ? stageLock(st, n) : n === st.n ? "Это ты сейчас" : "Пройдено ✓"}</div>
+      <div class="sub center">${R.active_days != null ? "Из гадкого утёнка — в лебедя: 6 стадий. Первые две открываются делом — днями с записями, дальше по весу." : "Из гадкого утёнка — в лебедя: 6 стадий, каждая открывается по весу или серии."}</div><button class="btn sec" data-a="sheetClose">Закрыть</button>`; }
   if (sh.t === "sess") { const exs = sessEx(sh.date), n = exs.reduce((a, x) => a + x.sets.length, 0);
     h = `<h2>${sh.date === G.today ? "Тренировка сегодня" : esc(dayName(sh.date))}</h2>
       <div class="sub">${n} ${plural(n, "подход", "подхода", "подходов")}. Нажми на подход, чтобы удалить его.</div>
@@ -2378,6 +2545,7 @@ function renderSheet() {
 // ---------- после отрисовки: графики, поиск, ползунок ----------
 let charts = {};
 function afterRender() {
+  d2paint();
   if (!S.sub.length && S.tab === "home" && !S.sheet && HC && HC.close >= 100 && HC.left >= 0) party();
   if (!S.sub.length && S.tab === "home" && !S.sheet && HC) { duckRestore(); duckGreet(); duckIdle(); }
   heroCount();
@@ -2673,6 +2841,11 @@ document.addEventListener("click", async (ev) => {
     case "back": return goBack();
     case "noop": return;
     case "stage": S.sheet = { t: "stage", n: +v }; break;
+    case "d2wardrobe": S.d2pick = null; S.sheet = { t: "d2w" }; break;
+    case "d2back": S.d2pick = null; S.sheet = { t: "stage", n: R.duck?.n || 1 }; break;
+    case "d2item": S.d2pick = v; hap(); break;
+    case "d2replay": { const n = R.duck?.n || 1; S.sheet = null; render(); d2moment(Math.max(1, n === 3 ? 2 : n - 1), n); return; }
+    case "d2wear": { const id = v || null; const r = await send({ action: "duck_wear", id }); if (r?.ok) { R.duck.wear = id; S.d2pick = null; cachePut(); toast(id ? `${D2_ITEMS[id][0]} — надето` : "Снято"); } break; }
     case "scoreInfo": S.sheet = { t: "score" }; break;
     // ---- экран «Я» (шаг 3)
     case "self": S.sheet = null; S.sub.push({ v: "self" }); window.scrollTo(0, 0); if (!S.selfD) loadSelf(); break;
@@ -2917,7 +3090,8 @@ function boot(fresh) {
     APP.classList.add("fadein"); render(); setTimeout(() => APP.classList.remove("fadein"), 400); flush();
     loadSelf(); // экран «Я», норма и неделя — в фоне
     clockTimer = setInterval(tickClock, 1000);
-    try { const seen = +localStorage.getItem("stage_seen") || 1; if (R.stage.n > seen) { note("success"); document.querySelector(".hero .duck svg")?.animate([{ filter: "brightness(3)" }, { filter: "brightness(1)" }], 1200); toast(`Новая стадия: ${R.stage.name} 🦢`); } localStorage.setItem("stage_seen", R.stage.n); } catch {}
+    d2seen();
+    if (!V2()) try { const seen = +localStorage.getItem("stage_seen") || 1; if (R.stage.n > seen) { note("success"); document.querySelector(".hero .duck svg")?.animate([{ filter: "brightness(3)" }, { filter: "brightness(1)" }], 1200); toast(`Новая стадия: ${R.stage.name} 🦢`); } localStorage.setItem("stage_seen", R.stage.n); } catch {}
   } catch (e) {
     if (e.stub) return stub();
     document.body.classList.add("notabs");
