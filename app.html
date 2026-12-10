@@ -143,7 +143,7 @@ textarea{resize:vertical;min-height:84px}
 
 /* Нижняя панель вкладок */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:var(--safe)}
-.tabbar div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.tabbar div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}.tabbar.t5 div{grid-template-columns:repeat(5,1fr)}.tabbar.t5 button{font-size:10.5px}
 .tabbar button{height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font:600 11.5px var(--t)}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button[aria-selected=true]{color:var(--fire)}
@@ -349,6 +349,22 @@ canvas.lduck{display:block;width:150px;height:150px;margin:6px auto -4px;pointer
 .d2row.cur{outline:2px solid var(--accent,#f4c542)}.d2row.next{opacity:.6}
 .d2lock{filter:brightness(0) opacity(.45)}
 .d2bar{display:block;width:64px;height:6px;border-radius:3px;background:var(--card3);overflow:hidden}.d2bar i{display:block;height:100%;background:var(--accent,#f4c542)}
+.dtab{display:flex;flex-direction:column;gap:12px;padding-bottom:16px}
+.dhero{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 12px 14px;border-radius:24px;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.14),transparent 62%),linear-gradient(180deg,#22379a,#16236b)}
+.dpic{position:relative;width:min(56vw,220px);aspect-ratio:1}.dpic img{width:100%;height:100%;object-fit:contain;transition:opacity .2s}
+.dtry{position:absolute;top:6px;right:0;font:700 11px var(--t);text-transform:uppercase;letter-spacing:.04em;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.18);color:#fff}
+.dname{display:flex;align-items:center;gap:6px}.dname b{font-size:24px;color:#fff}.dpen{font-size:16px;padding:4px 6px;border-radius:10px;background:rgba(255,255,255,.12)}
+.dchips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.dchips span{font-size:13px;padding:4px 10px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff}
+.dnext{display:flex;flex-direction:column;align-items:center;gap:5px}.dnext small{color:rgba(255,255,255,.75)}.dnext .d2bar{width:180px;background:rgba(255,255,255,.18)}
+.chips.dslots{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}.dslots::-webkit-scrollbar{display:none}.dslots button{flex:none;padding-left:12px;padding-right:12px}
+
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dcell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 8px;border-radius:16px;background:var(--card2);border:2px solid transparent;text-align:center;min-width:0}
+.dcell img{width:100%;max-width:84px;aspect-ratio:1;object-fit:contain}.dcell b{font-size:12.5px;line-height:1.2;color:var(--text)}.dcell small{font-size:11px;color:var(--muted)}
+.dcell.on{border-color:var(--fire)}.dcell.none{opacity:.55}.dcell.none span{width:100%;max-width:84px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font:800 28px var(--t);color:var(--dim)}
+.dcell.r-rare{background:#1f3a5c}.dcell.r-epic{background:#3d2a5c}.dcell.r-legend{background:#5c4a14;box-shadow:0 0 10px rgba(255,200,60,.45)}
+.dcell.r-rare b,.dcell.r-epic b,.dcell.r-legend b{color:#fff}.dcell.r-rare small,.dcell.r-epic small,.dcell.r-legend small{color:rgba(255,255,255,.7)}
+.dact.go{position:sticky;flex-direction:row;align-items:center;gap:8px}.dact.go .btn{flex:1;min-width:0;font-size:15px;padding-left:10px;padding-right:10px}.dmini{width:56px;height:56px;flex:none;border-radius:14px;background:#1D2F86;overflow:hidden}.dmini img{width:100%;height:100%;object-fit:contain}.dx{width:44px;height:44px;flex:none;border-radius:50%;background:var(--card2);color:var(--text);font-size:16px}.dact{position:static;bottom:calc(var(--tabh) + var(--safe) + 8px);display:flex;flex-direction:column;gap:6px;z-index:5;padding:8px;border-radius:18px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px)}
 .d2prev{align-self:center;width:200px;height:200px}.d2prev img{width:100%;height:100%;object-fit:contain}
 .d2grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0}
 .d2it{aspect-ratio:1;border-radius:12px;background:var(--card2);border:2px solid transparent;display:flex;align-items:center;justify-content:center;padding:3px;color:var(--dim);font-weight:700}
@@ -830,7 +846,7 @@ function loadPal() {
 loadPal();
 const alpha = (hex, a) => { const h = hex.replace("#", ""); return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`; };
 const HASH0 = location.hash;              // в Телеграме тут подпись — для ссылки «Мои данные»
-const TABS = ["home", "train", "progress", "programs"];
+const TABS = ["home", "train", "duck", "progress", "programs"];   // «duck» видна только с утёнком v2 (tabsOn)
 const $ = (s) => document.querySelector(s);
 const APP = $("#app");
 
@@ -1083,6 +1099,45 @@ function d2wardrobe() {
     <div class="d2grid">${cells}</div>${act}
     <div class="sub center">Новые вещи — в сундуках: за тренировку и каждые 3 дня подряд с записями. Повторов нет.</div>
     <button class="btn sec" data-a="d2back">Назад</button>`;
+}
+// Вкладка «Утёнок» (10.12.2026): всё про утёнка на одном экране — примерочная, гардероб по местам, путь стадий
+const D2_SLOTN = { head: "Голова", face: "Лицо", neck: "Шея", body: "Тело", hand: "Рука" };
+function vDuck() {
+  const d = R.duck, c = d.color || "coral", can = d.n >= (d.wear_from || 5), have = d.items || [];
+  const worn = d2ids(d.wear), sel = S.d2pick ? d2ids(S.d2pick) : worn, key = sel.join(","), wkey = worn.join(","), seg = S.dseg || "wear";
+  const show = can ? sel : [], pic = d2img(d.n, show.length ? show.join(",") : null, d.n <= 2 ? "coral" : c, "");
+  const nx = d.to_next == null ? "Чемпион — дальше некуда 🏆" : d.by === "goal" ? `до следующей ещё ${d.to_next}% пути к цели` : `до следующей ${d.to_next} ${plural(d.to_next, "день", "дня", "дней")} с записями`;
+  const names = (ids) => ids.map((k) => D2_ITEMS[k][0]).join(" + ");
+  const head = `<section class="dhero">
+    <div class="dpic">${pic}${S.d2pick && key !== wkey ? `<span class="dtry">примерка</span>` : ""}</div>
+    <div class="dname"><b>${esc(d.n >= 3 ? d2name() : "Пока яйцо")}</b>${d.n >= 3 ? `<button class="dpen" data-a="dName" aria-label="Переименовать">✏️</button>` : ""}</div>
+    <div class="dchips"><span>Стадия ${d.n}/10 · ${esc(D2_NAMES[d.n - 1])}</span><span>${d.n <= 2 ? "цвет узнаем при вылуплении" : (c === "gold" ? "✨ " : "") + (D2_COLOR[c] || "коралл")}</span></div>
+    ${d.to_next != null ? `<div class="dnext"><span class="d2bar"><i style="width:${Math.round((d.progress || 0) * 100)}%"></i></span><small>${nx}</small></div>` : `<div class="dnext"><small>${nx}</small></div>`}
+  </section>`;
+  const segs = `<div class="itabs" role="group">${[["wear", `Гардероб · ${have.length}/18`], ["path", "Путь"]].map(([k, l]) => `<button data-a="dseg" data-v="${k}" aria-pressed="${seg === k}">${l}</button>`).join("")}</div>`;
+  let body = "";
+  if (seg === "wear") {
+    const sl = S.dslot, ids = Object.keys(D2_ITEMS).sort().filter((id) => !sl || D2_SLOT[id] === sl).sort((a, b) => have.includes(b) - have.includes(a));   // свои вещи — первыми
+    const chips = `<div class="chips dslots">${[["", "Все"], ...Object.entries(D2_SLOTN)].map(([k, l]) => `<button data-a="dslot" data-v="${k}" aria-pressed="${(sl || "") === k}">${l}</button>`).join("")}</div>`;
+    const cells = ids.map((id) => {
+      const own = have.includes(id), [nm, r] = D2_ITEMS[id], on = sel.includes(id), isW = worn.includes(id);
+      return own ? `<button class="dcell r-${r}${on ? " on" : ""}" data-a="d2item" data-v="${id}" aria-pressed="${on}"><img src="duck10/it/${id}.webp${D2V}" alt=""><b>${esc(nm)}</b><small>${isW ? "надето" : D2_RAR[r]}</small></button>`
+        : `<div class="dcell none"><span>?</span><b>Не выпала</b><small>${D2_SLOTN[D2_SLOT[id]].toLowerCase()}</small></div>`;
+    }).join("");
+    const act = !can ? `<div class="sub center">Наряжать можно с 5-й стадии. Вещи копятся — потом всё наденешь.</div>`
+      : key !== wkey ? `<div class="dact go"><span class="dmini">${pic}</span><button class="btn" data-a="d2wear" data-v="${key}" ${S.busy ? "disabled" : ""}>${key ? `Надеть: ${esc(names(sel))}` : "Снять всё"}</button><button class="dx" data-a="dReset" aria-label="Отменить примерку">✕</button></div>`
+      : wkey ? `<div class="dact"><button class="btn sec" data-a="d2wear" data-v="" ${S.busy ? "disabled" : ""}>Снять: ${esc(names(worn))}</button></div>` : "";
+    body = `${can ? `<div class="sub center">Нажми на вещь — примеришь. Две сразу, если места разные.</div>` : ""}${chips}<div class="dgrid">${cells}</div>${act}
+      <div class="sub center">Новые вещи — в сундуках: за тренировку и каждые 3 дня подряд с записями. Повторов нет.</div>`;
+  } else {
+    const rows = D2_NAMES.map((name, k) => {
+      const n = k + 1, done = n < d.n, cur = n === d.n, locked = n > d.n;
+      const p = locked ? `<img src="${d2src(n)}" alt="" class="d2lock">` : d2img(n, null, n <= 2 ? "coral" : c, "");
+      return `<div class="d2row ${done ? "done" : cur ? "cur" : "next"}">${p}<span><b>${n}. ${name}</b><small>${D2_WHEN[k]}</small></span><em>${done ? "пройдена" : cur ? "ты здесь" : "впереди"}</em></div>`;
+    }).join("");
+    body = `<div class="d2path">${rows}</div><button class="lnk" data-a="d2replay" style="align-self:center">Показать момент роста ещё раз</button>`;
+  }
+  return `<div class="dtab">${head}${d.n >= 3 ? `<button class="btn sec" data-a="d2share">📸 Поделиться утёнком</button>` : ""}${segs}${body}</div>`;
 }
 // Выбор в гардеробе: нажал надетую — снял; вещь на занятое место — заменила; третья — вытесняет самую раннюю
 function d2toggle(id) {
@@ -1686,7 +1741,7 @@ function render() {
   document.body.classList.toggle("notabs", !!top);
   let h = "";
   if (top) h = ({ pick: vPick, finish: vFinish, done: vDone, info: vInfo, self: vSelf, catalog: vCatalog, progEdit: vProgEdit, menu: vMenu, recipe: vRecipe, mplan: vPlanM })[top.v](top);
-  else h = ({ home: vHome, train: vTrain, progress: vProgress, programs: vPrograms })[S.tab]();
+  else { if (S.tab === "duck" && !V2()) S.tab = "home"; h = ({ home: vHome, train: vTrain, duck: vDuck, progress: vProgress, programs: vPrograms })[S.tab](); }
   const flag = !top && S.tab !== "home" && !(S.tab === "train" && active());
   APP.innerHTML = (S.err ? `<div class="err" role="alert">${esc(S.err)}</div>` : "") + (flag ? `<button class="langb langf" data-a="langOpen" aria-label="Язык · Til">${LANG === "uz" ? "🇺🇿" : "🇷🇺"}</button>` : "") + h;
   renderTabs(); renderSheet(); renderTour();
@@ -1699,9 +1754,11 @@ function renderTabs() {
     train: `<svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>`,
     progress: `<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
     programs: `<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`,
+    duck: `<svg viewBox="0 0 24 24"><path d="M9 6.5a3.5 3.5 0 1 1 5.6 2.8L13 10.5c3 0 7 1 8 4.5-1 3.5-5 5-9 5s-8-1.5-8-5c0-2 1.6-3.5 4-4l1-.5A3.5 3.5 0 0 1 9 6.5z"/><path d="M8.6 6.5 6 7.3l2.4.9"/><circle cx="11.6" cy="6" r=".6" fill="currentColor"/></svg>`,
   };
-  const L = { home: "Главная", train: "Тренировка", progress: "Прогресс", programs: "Программы" };
-  $("#tabs div").innerHTML = TABS.map((t) => `<button role="tab" data-a="tab" data-v="${t}" aria-selected="${S.tab === t}">${I[t]}${t === "train" && active() ? `<i class="dot"></i>` : ""}<span>${L[t]}</span></button>`).join("");
+  const L = { home: "Главная", train: "Тренировка", duck: "Утёнок", progress: "Прогресс", programs: "Программы" };
+  const T = TABS.filter((t) => t !== "duck" || V2()); $("#tabs").classList.toggle("t5", T.length === 5);
+  $("#tabs div").innerHTML = T.map((t) => `<button role="tab" data-a="tab" data-v="${t}" aria-selected="${S.tab === t}">${I[t]}${t === "train" && active() ? `<i class="dot"></i>` : ""}<span>${L[t]}</span></button>`).join("");
 }
 const topBar = (title, right = "") => `<div class="top"><button class="back" data-a="back" aria-label="Назад">‹ Назад</button><b>${title}</b>${right}</div>`;
 
@@ -1784,7 +1841,7 @@ function vHome() {
     : gymDay ? `<button class="btn" data-a="startHomeGym">${ico("dumbbell")}Начать тренировку</button><button class="lnk center" data-a="snapFood" style="align-self:center">или сфоткать еду</button>`
     : `<button class="btn" data-a="snapFood">${ico("camera")}Сфоткать еду</button>`;
   return `
-  <div class="htop">${V2() ? `<button data-a="stage" data-v="${R.duck.n}" class="hst d2h"><span class="sub">${R.duck.name ? esc(R.duck.name) + " · " : ""}${R.duck.n}/10</span> <b>${esc(R.duck.name_stage || D2_NAMES[R.duck.n - 1])}</b></button>` : `<button data-a="stage" data-v="${st.n}" class="hst"><span class="sub">стадия ${st.n}</span> <b>${esc(st.name)}</b></button>`}
+  <div class="htop">${V2() ? `<button data-a="tab" data-v="duck" class="hst d2h"><span class="sub">${R.duck.name ? esc(R.duck.name) + " · " : ""}${R.duck.n}/10</span> <b>${esc(R.duck.name_stage || D2_NAMES[R.duck.n - 1])}</b></button>` : `<button data-a="stage" data-v="${st.n}" class="hst"><span class="sub">стадия ${st.n}</span> <b>${esc(st.name)}</b></button>`}
     <span class="hright"><span class="hpill"><svg viewBox="0 0 64 72" class="fl" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="${P.flame || P.fire}"/></svg><b class="num">${R.streak || 0}</b> ${plural(R.streak || 0, "день", "дня", "дней")}</span><button class="langb" data-a="langOpen" aria-label="Язык · Til">${LANG === "uz" ? "🇺🇿" : "🇷🇺"}</button><button class="hgear" data-a="self" aria-label="Я: аллергии, память, напоминания"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
   <section class="dhero${close >= 100 ? " done" : ""}" data-tod="${tod()}" aria-label="Твой день">
     <div class="dfloor"></div>
@@ -2619,6 +2676,8 @@ function renderSheet() {
   if (sh.t === "stage" && V2()) h = d2path();
   else if (sh.t === "d2w" && V2()) h = d2wardrobe();
   else if (sh.t === "d2s" && V2()) h = d2shareSheet();
+  else if (sh.t === "dname" && V2()) h = `<h2 class="center">Как зовут утёнка?</h2><input id="dnIn" maxlength="20" value="${esc(R.duck.name || "")}" placeholder="Например, Пушок" aria-label="Имя утёнка" autocomplete="off">
+    <div class="sub center">Одно-два слова, до 20 букв</div><button class="btn" data-a="dNameSave" ${S.busy ? "disabled" : ""}>Сохранить</button><button class="btn sec" data-a="sheetClose">Отмена</button>`;
   else if (sh.t === "stage") { const st = R.stage, n = sh.n, locked = n > st.n;
     h = `<div class="duck" style="width:200px;height:180px;align-self:center;${locked ? "filter:grayscale(1) brightness(.4)" : ""}">${duck(n)}</div><h2 class="center">${n}. ${STAGES[n - 1]}</h2>
       <div class="sub center">${locked ? stageLock(st, n) : n === st.n ? "Это ты сейчас" : "Пройдено ✓"}</div>
@@ -2945,7 +3004,12 @@ document.addEventListener("click", async (ev) => {
     case "noop": return;
     case "stage": S.sheet = { t: "stage", n: +v }; break;
     case "d2wardrobe": S.d2pick = null; S.sheet = { t: "d2w" }; break;
-    case "d2back": S.d2pick = null; S.sheet = { t: "stage", n: R.duck?.n || 1 }; break;
+    case "d2back": S.d2pick = null; S.sheet = S.tab === "duck" ? null : { t: "stage", n: R.duck?.n || 1 }; break;
+    case "dseg": S.dseg = v; S.d2pick = null; break;
+    case "dslot": S.dslot = v || null; break;
+    case "dReset": S.d2pick = null; break;
+    case "dName": S.sheet = { t: "dname" }; break;
+    case "dNameSave": { const nm = ($("#dnIn")?.value || "").trim(); const r = await send({ action: "duck_name", name: nm }); if (r?.ok) { R.duck.name = r.name; S.sheet = null; cachePut(); toast(`Теперь ${r.name} 🐥`); } else if (r?.error) toast(r.error); break; }
     case "d2item": d2toggle(v); hap(); break;
     case "d2share": S.d2card = null; S.sheet = { t: "d2s" }; render(); try { S.d2card = await d2card(); } catch (e) { console.error(e); toast("Не получилось нарисовать"); } break;
     case "d2send": { const r = await send({ action: "duck_share", img: S.d2card }); if (r?.ok) { toast("Отправил в чат ✓"); S.sheet = null; tg?.HapticFeedback?.notificationOccurred?.("success"); } break; }
