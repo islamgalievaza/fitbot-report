@@ -806,6 +806,102 @@ html,body{touch-action:manipulation;overscroll-behavior:none}
 body.notabs .snack{bottom:calc(var(--safe) + 12px)}
 @keyframes snk{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .golink{align-self:flex-start;font-size:12.5px;min-height:30px;padding:0;color:var(--blue)}
+
+/* ===== Apple-стиль (18.12.2026): светлая и тёмная тема по теме Telegram. Включается палитрой «apple» (пока у владельца) ===== */
+[data-palette=apple]{color-scheme:light;--line:rgba(60,60,67,.12);--bg:#F2F2F7;--card:#FFFFFF;--card2:#F2F2F7;--card3:#E5E5EA;--text:#000000;--muted:#6C6C70;--dim:#8E8E93;
+  --fire:#0B7A52;--gold:#0B7A52;--good:#248A3D;--warn:#C93400;--bad:#D70015;--blue:#0060C8;--ink:#FFFFFF;
+  --prot:#30B158;--fat:#F2A100;--carb:#2FA8E0;--flame:#FF6B00;--flame2:#FFB000;--qring:#FF7A59;--qring2:#FFE3D9;--wt:#8E5CF0;
+  --duck1:#a1a1a6;--duck1w:#7c7c80;--duck2:#ff9a76;--duck2w:#d9714f;--duck3:#f5f5f7;--duck3w:#d1d1d6;--beak:#ff8a65;--beakd:#c45f3e;--eye:#000000;
+  --heatlo:#E5E5EA;--heatmid:#8E8E93;--heathi:#0B7A52;--musoff:#E5E5EA;--musn:#EFEFF4;--sil:#D1D1D6;--musline:#C7C7CC}
+[data-palette=apple][data-scheme=dark]{color-scheme:dark;--line:rgba(255,255,255,.1);--bg:#000000;--card:#1C1C1E;--card2:#2C2C2E;--card3:#3A3A3C;--text:#F5F5F7;--muted:#98989F;--dim:#6E6E73;
+  --fire:#32D17C;--gold:#32D17C;--good:#30D158;--warn:#FF9F0A;--bad:#FF453A;--blue:#64D2FF;--ink:#00170C;
+  --prot:#30D158;--fat:#FFD60A;--carb:#64D2FF;--flame:#FF9F0A;--flame2:#FFD60A;--qring:#FF8A65;--qring2:#3A2A24;--wt:#A98BFF;
+  --heatlo:#2C2C2E;--heatmid:#8E8E93;--heathi:#32D17C;--musoff:#2C2C2E;--musn:#242426;--sil:#121214;--musline:#48484a}
+[data-palette=apple] body{font-family:var(--t)}
+[data-palette=apple] h1{font:800 34px/1.1 var(--d);letter-spacing:-.02em}
+[data-palette=apple] .card{border-radius:18px}
+[data-palette=apple] .btn{border-radius:14px}
+[data-palette=apple] .tabbar{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
+[data-palette=apple] .tabbar button{color:var(--dim)}
+[data-palette=apple] .top{background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+/* светлая тема: всё, что было нарисовано под тёмный фон */
+[data-palette=apple]:not([data-scheme=dark]) .btn.ghost{border-color:rgba(0,0,0,.18)}
+[data-palette=apple]:not([data-scheme=dark]) .pill{background:var(--card2)}
+[data-palette=apple]:not([data-scheme=dark]) .stages button,[data-palette=apple]:not([data-scheme=dark]) .sgrid div{background:var(--card2)}
+[data-palette=apple]:not([data-scheme=dark]) .mtile,[data-palette=apple]:not([data-scheme=dark]) .mcta{background:var(--card2)}
+[data-palette=apple]:not([data-scheme=dark]) .mtile i,[data-palette=apple]:not([data-scheme=dark]) .ach .p{background:var(--card3)}
+[data-palette=apple]:not([data-scheme=dark]) .dstrip button[aria-pressed="true"]{background:var(--card3)}
+[data-palette=apple]:not([data-scheme=dark]) .fcard.empty{border-color:rgba(0,0,0,.12)}
+[data-palette=apple]:not([data-scheme=dark]) .photo{border-color:rgba(0,0,0,.2)}
+[data-palette=apple]:not([data-scheme=dark]) .restbar{background:rgba(255,255,255,.94);color:var(--text)}
+[data-palette=apple]:not([data-scheme=dark]) .shade{background:rgba(0,0,0,.35)}
+[data-palette=apple]:not([data-scheme=dark]) .tip{box-shadow:0 8px 24px rgba(0,0,0,.15);border:1px solid var(--line)}
+[data-palette=apple]:not([data-scheme=dark]) .tour div{box-shadow:0 10px 30px rgba(0,0,0,.2)}
+[data-palette=apple]:not([data-scheme=dark]) .cal i.trained::after{background:var(--fire)}
+/* вкладка «Утёнок» — белая карточка вместо синей */
+[data-palette=apple] .dtab .dhero{background:var(--card);margin-top:0;border:0}
+[data-palette=apple] .dname b{color:var(--text)}
+[data-palette=apple] .dpen{background:var(--card2)}
+[data-palette=apple] .dchips span{background:var(--card2);color:var(--text)}
+[data-palette=apple] .dnext small{color:var(--muted)}
+[data-palette=apple] .dnext .d2bar{background:var(--qring2)}
+[data-palette=apple] .dnext .d2bar i,[data-palette=apple] .d2bar i{background:var(--qring)}
+[data-palette=apple] .dtry{background:var(--card2);color:var(--text)}
+[data-palette=apple] .dcell{background:var(--card);border-width:2px}
+[data-palette=apple] .dcell.r-rare,[data-palette=apple] .d2it.r-rare{background:var(--card);border-color:#0A84FF}
+[data-palette=apple] .dcell.r-epic,[data-palette=apple] .d2it.r-epic{background:var(--card);border-color:#AF52DE}
+[data-palette=apple] .dcell.r-legend,[data-palette=apple] .d2it.r-legend{background:var(--card);border-color:#E0A800;box-shadow:0 0 10px rgba(224,168,0,.35)}
+[data-palette=apple] .dcell.r-rare b,[data-palette=apple] .dcell.r-epic b,[data-palette=apple] .dcell.r-legend b{color:var(--text)}
+[data-palette=apple] .dcell.r-rare small{color:#0A84FF}[data-palette=apple] .dcell.r-epic small{color:#AF52DE}[data-palette=apple] .dcell.r-legend small{color:#B88A00}
+[data-palette=apple] .dcell.on{box-shadow:0 0 0 3px var(--fire)}
+/* ===== Сводка ===== */
+.ah{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:6px 2px 0}
+.ah .dt{font:600 13px var(--t);color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+.ah h1{margin:0}
+.ah .r{display:flex;align-items:center;gap:8px}
+.aava{position:relative;width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--qring);flex:none}
+.aava img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.aava em{position:absolute;right:-6px;bottom:-4px;display:flex;align-items:center;gap:2px;padding:1px 6px 1px 4px;border-radius:10px;background:var(--flame);color:#fff;font:800 11px var(--d);font-style:normal}
+.aava em svg{width:9px;height:11px}
+.ac{background:var(--card);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;color:var(--text)}
+button.ac,a.ac{cursor:pointer}
+.ach2{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 15px var(--d)}
+.ach2 span{display:flex;align-items:center;gap:6px}.ach2 svg{width:18px;height:18px}
+.ach2 small{font:400 13px var(--t);color:var(--muted);display:flex;align-items:center;gap:2px}
+.ac p{margin:0;font-size:17px;line-height:1.35}
+.anum{font:700 30px/1.05 var(--d);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.anum small{font:600 15px var(--t);color:var(--muted);margin-left:3px}
+.asub{font-size:13px;color:var(--muted)}
+.asec{display:flex;justify-content:space-between;align-items:baseline;font:700 22px var(--d);margin:10px 2px -4px}
+.asec small{font:400 15px var(--t);color:var(--fire)}
+.agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.amac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.amac b{display:block;font:700 15px var(--d);font-variant-numeric:tabular-nums}.amac b small{color:var(--muted);font-weight:500}
+.amac span{font-size:12px;color:var(--muted)}
+.amac i{display:block;height:6px;border-radius:3px;background:var(--card3);overflow:hidden;margin-top:4px}.amac i em{display:block;height:100%;border-radius:3px}
+.aspark{display:flex;align-items:flex-end;gap:5px;height:44px;margin-top:4px}
+.aspark i{flex:1;border-radius:4px 4px 2px 2px;background:var(--card3);min-height:3px}.aspark i.on{background:var(--prot)}.aspark i.today{opacity:.55}
+.acmp{display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:13px}
+.acmp div{display:flex;align-items:center;gap:10px}.acmp b{font:700 15px var(--d);min-width:42px;font-variant-numeric:tabular-nums}
+.acmp i{display:block;height:18px;border-radius:5px}
+.aq summary{list-style:none;display:flex;align-items:center;gap:14px;cursor:pointer}.aq summary::-webkit-details-marker{display:none}
+.aq summary svg{flex:none}
+.aq .ql{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:.5px solid var(--line)}
+.aq .ql div{display:flex;gap:10px;align-items:center;font-size:15px}.aq .ql .o{width:18px;height:18px;border-radius:50%;border:2px solid var(--card3);flex:none;display:grid;place-items:center;font:800 11px var(--d)}
+.aq .ql .done .o{background:var(--good);border-color:var(--good);color:#fff}.aq .ql .fail .o{border-color:var(--bad);color:var(--bad)}
+.aq .ql small{color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.anote{font-size:13px;color:var(--muted);padding:0 4px;line-height:1.4}
+.aduck{display:flex;align-items:center;gap:12px}
+.aduck .pic{width:58px;height:58px;flex:none;border-radius:14px;background:#fff;overflow:hidden}.aduck .pic img{width:100%;height:100%;object-fit:contain}
+.aduck .bar{height:6px;border-radius:3px;background:var(--qring2);margin-top:6px;overflow:hidden}.aduck .bar i{display:block;height:100%;background:var(--qring);border-radius:3px}
+.arow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 16px;background:var(--card);border-radius:14px;text-align:left;color:var(--text);font-size:16px}
+.arow span{flex:1;min-width:0}.arow small{display:block;color:var(--muted);font-size:13px}.arow .i{width:18px;height:18px;color:var(--dim);fill:none;stroke:currentColor;stroke-width:2}
+[data-palette=apple] .fb.add{display:none}
+[data-palette=apple]:not([data-scheme=dark]) .btn.sec{background:var(--card)}
+.wellc svg.i,.ac svg.i,.arow svg.i,.ach2 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;color:var(--dim)}
+.ach2 svg.i{color:inherit;width:18px;height:18px}
+.ac.aduck{flex-direction:row}
+.wellc .gi svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -835,8 +931,15 @@ document.addEventListener("touchmove", (ev) => { if (ev.touches.length > 1) ev.p
 const QS = new URLSearchParams(location.search);
 const MOCK = QS.get("mock");
 // Палитра: ?palette=… для просмотра, иначе сохранённая, иначе «Графит» (выбор Азамата 30.11.2026). Цвета для SVG и графиков — из CSS-переменных
-const PALETTES = ["graphite", "formada", "f1", "f2", "f3", "fire", "pond", "rishtan", "swan"];
+const PALETTES = ["apple", "graphite", "formada", "f1", "f2", "f3", "fire", "pond", "rishtan", "swan"];
 (() => { let pq = QS.get("palette"); if (!PALETTES.includes(pq)) { try { pq = localStorage.getItem("ud_palette"); } catch {} } document.documentElement.dataset.palette = PALETTES.includes(pq) ? pq : "graphite"; if (PALETTES.includes(QS.get("palette"))) { try { localStorage.setItem("ud_palette", pq); } catch {} } })();
+const APPLE = () => document.documentElement.dataset.palette === "apple";
+// Apple-стиль: светлая или тёмная — как у человека в Телеграме (для проверки — ?scheme=dark|light)
+function setScheme() { const q = QS.get("scheme"); const sc = q === "dark" || q === "light" ? q : tg?.colorScheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); BASE_SCHEME = sc; document.documentElement.dataset.scheme = sc; }
+let BASE_SCHEME = "light";
+// Идёт тренировка — экран всегда тёмный (в зале так удобнее, как у Apple)
+function gymScheme() { if (!APPLE()) return; const sc = S.tab === "train" && !S.sub.length && active() ? "dark" : BASE_SCHEME; if (document.documentElement.dataset.scheme !== sc) { document.documentElement.dataset.scheme = sc; loadPal(); } }
+setScheme();
 const P = {};
 function loadPal() {
   const cs = getComputedStyle(document.documentElement);
@@ -844,6 +947,7 @@ function loadPal() {
   try { tg?.setHeaderColor?.(P.bg); tg?.setBackgroundColor?.(P.bg); tg?.setBottomBarColor?.(P.bg); } catch {}
 }
 loadPal();
+try { tg?.onEvent?.("themeChanged", () => { setScheme(); loadPal(); try { render(); } catch {} }); } catch {}
 const alpha = (hex, a) => { const h = hex.replace("#", ""); return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`; };
 const HASH0 = location.hash;              // в Телеграме тут подпись — для ссылки «Мои данные»
 const TABS = ["home", "train", "duck", "progress", "programs"];   // «duck» видна только с утёнком v2 (tabsOn)
@@ -1738,6 +1842,7 @@ function render() {
   if (!R || !G) return;
   if (S.tab === "progress" || S.sub.at(-1)?.v === "info") needChart();
   const top = S.sub.at(-1);
+  gymScheme();
   document.body.classList.toggle("notabs", !!top);
   let h = "";
   if (top) h = ({ pick: vPick, finish: vFinish, done: vDone, info: vInfo, self: vSelf, catalog: vCatalog, progEdit: vProgEdit, menu: vMenu, recipe: vRecipe, mplan: vPlanM })[top.v](top);
@@ -1756,7 +1861,7 @@ function renderTabs() {
     programs: `<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`,
     duck: `<svg viewBox="0 0 24 24"><path d="M9 6.5a3.5 3.5 0 1 1 5.6 2.8L13 10.5c3 0 7 1 8 4.5-1 3.5-5 5-9 5s-8-1.5-8-5c0-2 1.6-3.5 4-4l1-.5A3.5 3.5 0 0 1 9 6.5z"/><path d="M8.6 6.5 6 7.3l2.4.9"/><circle cx="11.6" cy="6" r=".6" fill="currentColor"/></svg>`,
   };
-  const L = { home: "Главная", train: "Тренировка", duck: "Утёнок", progress: "Прогресс", programs: "Программы" };
+  const L = APPLE() ? { home: "Сводка", train: "Зал", duck: "Утёнок", progress: "Прогресс", programs: "Программы" } : { home: "Главная", train: "Тренировка", duck: "Утёнок", progress: "Прогресс", programs: "Программы" };
   const T = TABS.filter((t) => t !== "duck" || V2()); $("#tabs").classList.toggle("t5", T.length === 5);
   $("#tabs div").innerHTML = T.map((t) => `<button role="tab" data-a="tab" data-v="${t}" aria-selected="${S.tab === t}">${I[t]}${t === "train" && active() ? `<i class="dot"></i>` : ""}<span>${L[t]}</span></button>`).join("");
 }
@@ -1811,12 +1916,13 @@ const TOUR = [["Это твой день", "Утёнок, сколько ещё 
   ["Шестерёнка вверху — это «Я»", "Аллергии, что тренер о тебе помнит, напоминания и откуда твоя норма."]];
 function renderTour() {
   let box = $("#tour"); if (!box) { box = document.createElement("div"); box.id = "tour"; document.body.appendChild(box); }
-  const i = S.tour; if (i == null || i >= TOUR.length || S.tab !== "home" || S.sub.length || S.sheet) { box.innerHTML = ""; return; }
+  const i = S.tour; if (i == null || i >= TOUR.length || APPLE() || S.tab !== "home" || S.sub.length || S.sheet) { box.innerHTML = ""; return; }
   box.innerHTML = `<div class="tour" role="dialog" aria-label="Подсказка"><div><small>${i + 1} из ${TOUR.length}</small><b>${TOUR[i][0]}</b><span>${TOUR[i][1]}</span><button data-a="tourNext">${i + 1 < TOUR.length ? "Дальше" : "Понятно"}</button></div></div>`;
 }
 
 // ---------- Главная ----------
 function vHome() {
+  if (APPLE()) return vHomeApple();
   const st = R.stage || { n: 1, name: STAGES[0], progress: 0 };
   const t = R.targets || {}, day = (R.days || []).find((r) => r.date === R.today) || { kcal: 0, protein: 0 };
   const kT = day.kcal_target || t.kcal_rest || 2000, pT = t.protein_g || day.protein_target || 120;
@@ -1862,6 +1968,86 @@ function vHome() {
   ${R.next_weigh_days != null ? `<div class="hline">${R.next_weigh_days != null ? `<button class="hw" data-a="toBody">${ico("scale")}<span>${R.next_weigh_days === 0 ? "<b>Взвешивание сегодня</b>" : `Взвешивание <b>через ${R.next_weigh_days} ${plural(R.next_weigh_days, "день", "дня", "дней")}</b>`}</span></button>` : ""}</div>` : ""}
   ${(R.quests || []).length ? `<details class="fold"><summary><b>Задания на сегодня</b><em class="num">${qd}/${R.quests.length}</em></summary>
     <div class="fin">${R.quests.map((q) => `<div class="quest ${q.done ? "done" : q.fail ? "fail" : ""}"><div class="ic">${q.emoji}</div><div class="t">${esc(q.title)}${q.target ? `<small class="num">${n0(q.value)} / ${n0(q.target)}</small>` : ""}</div><div class="ok">${q.done ? "✓" : q.fail ? "✕" : ""}</div></div>`).join("")}</div></details>` : ""}`;
+}
+
+// ---------- Сводка в Apple-стиле (18.12.2026, макеты v1.2): итог дня, задания утёнка, закреплённое, сравнения ----------
+const FLAME_SVG = `<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="currentColor"/></svg>`;
+const SPARK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill="currentColor"/></svg>`;
+function aRing(done, total, size = 64) {
+  const r = size / 2 - 6, C = 2 * Math.PI * r, f = total ? done / total : 0;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Выполнено ${done} из ${total}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--qring2)" stroke-width="9"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--qring)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/><text x="50%" y="50%" dy=".35em" text-anchor="middle" font-size="${Math.round(size / 4)}" font-weight="800" fill="var(--text)">${done}/${total}</text></svg>`;
+}
+function homeSummary(o) {
+  const parts = [], h = tod();
+  const w = R.wellbeing_today;
+  if (w?.energy === "low" || (w?.symptoms || []).some((x) => x === "sick" || x === "sleep")) parts.push(o.gymDay ? "Сил сегодня меньше обычного — сделай тренировку полегче, без рекордов." : "Сил сегодня меньше обычного — береги себя и ложись пораньше.");
+  else if (o.act) parts.push("Тренировка идёт — продолжай, я считаю подходы.");
+  else if (o.doneToday) parts.push("Тренировка сделана. Теперь главное — добрать белок и выспаться.");
+  else if (o.gymDay && o.plan) parts.push(`Сегодня по плану ${esc(o.plan.name.toLowerCase())}.`);
+  if (o.pAvg && o.pT && o.pAvg < o.pT * .8) parts.push(`Белок в среднем ${n0(o.pAvg)} г из ${n0(o.pT)} — ниже нормы. Добавь творог, яйца или курицу.`);
+  else if (o.kcal === 0 && h !== "night") parts.push(h === "morning" ? "Пришли в чат фото завтрака — посчитаю." : "Сегодня ещё нет записей еды — пришли в чат фото, голос или текст.");
+  else if (o.left > 0 && (h === "evening" || h === "night")) parts.push(`На ужин осталось ${n0(o.left)} ккал и ${n0(o.pLeft)} г белка.`);
+  else if (o.left < 0) parts.push(`Сегодня сверх нормы на ${n0(-o.left)} ккал — завтра просто вернись в план.`);
+  else if (o.left > 0) parts.push(`Осталось ${n0(o.left)} ккал и ${n0(o.pLeft)} г белка.`);
+  if (!parts.length) parts.push("День идёт по плану.");
+  return parts.slice(0, 2).join(" ");
+}
+function vHomeApple() {
+  const t = R.targets || {}, day = (R.days || []).find((r) => r.date === R.today) || { kcal: 0, protein: 0, fat: 0, carbs: 0 };
+  const kT = day.kcal_target || t.kcal_rest || 2000, pT = t.protein_g || day.protein_target || 120, fT = t.fat_max_g || 70, cT = Math.max(50, Math.round((kT - pT * 4 - fT * 9) / 4));
+  const kcal = +day.kcal || 0, prot = +day.protein || 0, left = Math.round(kT - kcal), pLeft = Math.max(0, Math.round(pT - prot));
+  const close = Math.round(100 * (Math.min(1, kcal / kT) * .5 + Math.min(1, prot / pT) * .5));
+  const act = active(), gymDay = !G.session && (act || (G.trains !== false && R.workout?.date === G.today && R.workout.items?.length) || (G.trains !== false && G.day_plan?.date === G.today && G.day_plan.ids?.length));
+  const slots = {}; (R.meals_today || []).forEach((m) => { slots[slotOf(m)] = 1; });
+  HC = { left, close, pLeft, kcal, slots, trainedToday: !!G.session && !act, gymDay: !!gymDay };
+  const cw = R.workout, tmr = new Date(Date.parse(G.today) + 864e5).toISOString().slice(0, 10);
+  const plan = cw?.date === G.today && cw.items?.length ? { name: cw.title, n: cw.items.length } : G.day_plan?.date === G.today && G.day_plan.ids?.length ? { name: S.progDay || G.current?.next?.name || "тренировка", n: G.day_plan.ids.length } : null;
+  const doneToday = !!G.session && !act;
+  // белок за 7 дней: среднее по дням с записями
+  const d7 = []; for (let i = 6; i >= 0; i--) d7.push(new Date(Date.parse(R.today + "T12:00:00Z") - i * 864e5).toISOString().slice(0, 10));
+  const by = Object.fromEntries((R.days || []).map((r) => [r.date, r]));
+  const pd = d7.map((d) => ({ d, v: +(by[d]?.protein || 0), on: (by[d]?.meals || 0) > 0 }));
+  const pOn = pd.filter((x) => x.on && x.d !== R.today), pAvg = pOn.length ? pOn.reduce((a, x) => a + x.v, 0) / pOn.length : 0, pMax = Math.max(pT, ...pd.map((x) => x.v));
+  const qs = R.quests || [], qd = qs.filter((q) => q.done).length, qNext = qs.find((q) => !q.done && !q.fail);
+  const dk = V2() ? R.duck : null;
+  const date = new Date(R.today + "T12:00:00Z").toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  const wk = (G.week || R.week) || {}, wThis = wk.this?.workouts || 0, wPrev = wk.prev?.workouts || 0, wGoal = G.week_goal || 3;
+  const wc7 = (R.weight_changes || []).find((x) => x.days === 7);
+  const bar = (v, t, col) => `<i><em style="width:${Math.min(100, t ? v / t * 100 : 0).toFixed(0)}%;background:${col}"></em></i>`;
+  const sm = homeSummary({ act, doneToday, gymDay, plan, pAvg, pT, kcal, left, pLeft });
+  const main = act ? `<button class="btn" data-a="tab" data-v="train">${ico("dumbbell")}Продолжить тренировку</button>`
+    : gymDay ? `<button class="btn" data-a="startHomeGym">${ico("dumbbell")}Начать тренировку${plan ? ` · ${plan.n} упр` : ""}</button>` : "";
+  const cmpMax = Math.max(wThis, wPrev, 1);
+  const cmpTxt = wThis > wPrev ? "На этой неделе тренировок больше, чем на прошлой" : wThis < wPrev ? `На прошлой неделе было ${wPrev} — догоняй` : "Столько же тренировок, сколько на прошлой неделе";
+  return `
+  <header class="ah"><div><div class="dt">${esc(date)}</div><h1>Сводка</h1></div>
+    <div class="r"><button class="hgear" data-a="self" aria-label="Я: аллергии, память, напоминания"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    ${dk ? `<button class="aava" data-a="tab" data-v="duck" aria-label="${esc(dk.name || "Утёнок")}, серия ${R.streak || 0}">${d2img(dk.n, dk.wear, dk.color || "coral")}<em>${FLAME_SVG}${R.streak || 0}</em></button>` : ""}</div></header>
+  <section class="ac"><div class="ach2" style="color:var(--fire)"><span>${SPARK_SVG}${{ morning: "Утро", day: "День", evening: "Вечер", night: "Ночь" }[tod()]} от тренера</span></div><p>${sm}</p></section>
+  ${main}
+  ${qs.length ? `<details class="ac aq"><summary>${aRing(qd, qs.length)}<span style="flex:1"><span class="ach2" style="color:var(--qring)"><span>Задания${dk?.name ? " " + esc(dk.name) : ""}</span></span><span style="display:block;font-size:15px;margin-top:4px">${qd === qs.length ? "Всё сделано — сундук твой!" : qNext ? `Осталось: ${esc(qNext.title)}` : "На сегодня всё"}</span></span><small class="asub">›</small></summary>
+    <div class="ql">${qs.map((q) => `<div class="${q.done ? "done" : q.fail ? "fail" : ""}"><span class="o">${q.done ? "✓" : q.fail ? "✕" : ""}</span><span>${esc(q.title)}</span>${q.target ? `<small>${n0(q.value)} / ${n0(q.target)}</small>` : ""}</div>`).join("")}</div></details>` : ""}
+  <div class="asec">Закреплено</div>
+  <button class="ac" data-a="normInfo"><div class="ach2" style="color:var(--warn)"><span>Питание</span><small>сегодня ›</small></div>
+    <div class="anum">${n0(kcal)}<small>из ${n0(kT)} ккал</small></div>
+    <div class="asub">${left >= 0 ? `осталось ${n0(left)}` : `сверх нормы ${n0(-left)}`}</div>
+    <div class="amac"><div><b>${n0(+day.protein || 0)}<small>/${n0(pT)}</small></b><span>Белок, г</span>${bar(+day.protein || 0, pT, "var(--prot)")}</div><div><b>${n0(+day.fat || 0)}<small>/${n0(fT)}</small></b><span>Жиры, г</span>${bar(+day.fat || 0, fT, (+day.fat || 0) > fT ? "var(--bad)" : "var(--fat)")}</div><div><b>${n0(+day.carbs || 0)}<small>/${n0(cT)}</small></b><span>Углеводы, г</span>${bar(+day.carbs || 0, cT, "var(--carb)")}</div></div></button>
+  <button class="ac" data-a="tab" data-v="progress"><div class="ach2" style="color:var(--prot)"><span>Белок</span><small>7 дней ›</small></div>
+    <div class="anum">${pOn.length ? n0(pAvg) : "—"}<small>г в среднем · норма ${n0(pT)}</small></div>
+    <div class="aspark">${pd.map((x) => `<i class="${x.on ? "on" : ""}${x.d === R.today ? " today" : ""}" style="height:${Math.max(4, Math.round(x.v / pMax * 44))}px"></i>`).join("")}</div></button>
+  <div class="agrid">
+    <button class="ac" data-a="toBody"><div class="ach2" style="color:var(--wt)"><span>Вес</span><small>›</small></div><div class="anum" style="font-size:26px">${R.trend_now ? nw(Math.round(R.trend_now * 10) / 10) : "—"}<small>кг</small></div><div class="asub">${wc7 && wc7.delta ? `${wc7.delta > 0 ? "+" : "−"}${nw(Math.abs(wc7.delta))} за неделю` : R.next_weigh_days != null ? (R.next_weigh_days === 0 ? "взвешивание сегодня" : `взвешивание через ${R.next_weigh_days} ${plural(R.next_weigh_days, "день", "дня", "дней")}`) : "пришли вес в чат"}</div></button>
+    <button class="ac" data-a="tab" data-v="train"><div class="ach2" style="color:var(--fire)"><span>Зал</span><small>›</small></div><div class="anum" style="font-size:26px">${wThis}<small>из ${wGoal}</small></div><div class="asub">${doneToday ? "сегодня — сделано" : gymDay ? "сегодня по плану" : G.trains !== false && cw?.date === tmr && cw.items?.length ? "завтра зал" : "на этой неделе"}</div></button>
+  </div>
+  ${wk.this || wk.prev ? `<div class="asec">Главное</div>
+  <div class="ac"><div class="ach2" style="color:var(--fire)"><span>${ico("dumbbell")}Зал</span></div><p>${cmpTxt}</p>
+    <div class="acmp"><div><b>${wThis}</b><i style="width:${Math.max(4, wThis / cmpMax * 70)}%;background:var(--fire)"></i><span>эта неделя</span></div><div><b>${wPrev}</b><i style="width:${Math.max(4, wPrev / cmpMax * 70)}%;background:var(--card3)"></i><span class="asub">прошлая</span></div></div></div>` : ""}
+  <div class="asec">Еда сегодня</div>
+  <section class="feed" aria-label="Еда за день">${feed()}</section>
+  <div class="anote">Еду записываешь в чате: фото, голос или текст. Здесь — итог.</div>
+  <button class="arow" data-a="menuOpen"><span>Что съесть на ${(SLOT_RU[slotNow()] || "ужин").toLowerCase()}<small>${left > 0 ? `осталось ${n0(left)} ккал` : "что-нибудь лёгкое"}</small></span>${ico("chev")}</button>
+  ${wellCard()}
+  ${dk ? `<button class="ac aduck" data-a="tab" data-v="duck"><span class="pic">${d2img(dk.n, dk.wear, dk.color || "coral")}</span><span style="flex:1;min-width:0"><b style="font:700 16px var(--d)">${esc(dk.name || "Утёнок")} · ${esc(D2_NAMES[dk.n - 1])}</b><span class="asub" style="display:block">${dk.to_next == null ? "Чемпион — дальше некуда" : dk.by === "goal" ? `до «${esc(D2_NAMES[dk.n] || "")}» ещё ${dk.to_next}% пути к цели` : `до «${esc(D2_NAMES[dk.n] || "")}» ${dk.to_next} ${plural(dk.to_next, "день", "дня", "дней")} с записями`}</span>${dk.to_next != null ? `<span class="bar" style="display:block"><i style="width:${Math.round((dk.progress || 0) * 100)}%"></i></span>` : ""}</span>${ico("chev")}</button>` : ""}`;
 }
 // v2.16 (как у AIWA): калории дугой — съел из нормы; под ней «осталось». Зелёная в норме, жёлтая у 95–105%, красная сверх
 function kArc(eat, target) {
@@ -2708,8 +2894,8 @@ function renderSheet() {
 let charts = {};
 function afterRender() {
   d2paint();
-  if (!S.sub.length && S.tab === "home" && !S.sheet && HC && HC.close >= 100 && HC.left >= 0) party();
-  if (!S.sub.length && S.tab === "home" && !S.sheet && HC) { duckRestore(); duckGreet(); duckIdle(); }
+  if (!APPLE() && !S.sub.length && S.tab === "home" && !S.sheet && HC && HC.close >= 100 && HC.left >= 0) party();
+  if (!APPLE() && !S.sub.length && S.tab === "home" && !S.sheet && HC) { duckRestore(); duckGreet(); duckIdle(); }
   heroCount();
   const q = $("#q"); if (q) q.oninput = () => { S.q = q.value; $("#plist").innerHTML = pickRows(S.sub.at(-1)); };
   const lq = $("#lq"); if (lq) lq.oninput = () => { S.lq = lq.value; $("#lib").innerHTML = libRows([...GROUPS.slice(1), ...(G.exercises.some((e) => e.group === "Свои") ? ["Свои"] : [])]); };
