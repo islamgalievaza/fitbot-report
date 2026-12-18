@@ -2059,6 +2059,9 @@ function vYa() {
   const wMax = Math.max(1, ...wks.map((w) => w.n));
   return `<h1>Прогресс</h1>
   ${sum ? `<section class="ac" style="background:color-mix(in srgb,var(--fire) 12%,var(--card))"><div class="ach2" style="color:var(--fire)"><span>За 4 недели</span></div><p style="font:800 20px/1.3 var(--d);margin:2px 0 0">${esc(sum[0].toUpperCase() + sum.slice(1))}.</p></section>` : ""}
+  <button class="ac" data-a="tab" data-v="forma"><div class="ach2" style="color:var(--fire)"><span>Возраст формы</span><small>›</small></div>
+    <div class="fage" style="font-size:44px">${F.age <= 0 ? "−" : "+"}${nw(Math.abs(Math.round(F.age * 10) / 10))}<small>${Math.abs(F.age) % 1 > .05 ? "года" : plural(Math.round(Math.abs(F.age)), "год", "года", "лет")}</small></div>
+    <div class="asub">${F.pOk < 5 ? `быстрее всего поможет: белок в норме 5 дней из 7` : "игровой показатель, не медицинский"}</div></button>
   <button class="ac" data-a="toBody"><div class="ach2" style="color:var(--wt)"><span>Вес</span><small>тренд, не скачки ›</small></div>
     <div class="anum">${now ? nw(Math.round(now * 10) / 10) : "—"}<small>кг</small></div><div class="asub">${wc && wc.delta ? `${sg(wc.delta)} кг за месяц` : "взвешивайся раз в неделю — покажу движение"}</div></button>
   ${ex4.length ? `<div class="asec">Сила<small>было → сейчас</small></div><button class="ac flist" data-a="goP" data-v="strength">${ex4.map((e) => `<div><span>${esc(e.n)}</span><span><span class="m">${nw(e.a)} →</span> <b>${nw(e.v)} кг</b> <b class="${e.d > 0 ? "g" : ""}">${e.d ? sg(e.d) : ""}</b></span></div>`).join("")}</button>` : ""}
@@ -2075,7 +2078,6 @@ function vYa() {
     ${row("goP", "body", oi("#8E5CF0", '<path d="M12 3v18M5 8h14M7 21l5-6 5 6"/>'), "Тело", "вес, жир, замеры, фото")}
     ${row("wellOpen", null, oi("#FF2D55", '<path d="M20.8 6.6a5 5 0 0 0-8.8-2.3 5 5 0 0 0-8.8 2.3C2.5 12 12 20 12 20s9.5-8 8.8-13.4z"/>'), "Самочувствие", "энергия, настроение, сон")}
     ${row("tab", "programs", oi("#0A84FF", '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'), "Программы", "план тренера и готовые программы")}
-    ${row("tab", "forma", oi("#FF6B00", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>'), "Возраст формы", `${F.age <= 0 ? "−" : "+"}${nw(Math.abs(Math.round(F.age * 10) / 10))} — игровой показатель`)}
     ${row("goP", "overview", oi("#FFCC00", '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>'), "Награды", "ачивки и серии")}
     ${row("tab", "obzor", oi("#30B0C7", '<path d="M4 6h16M4 12h10M4 18h7"/>'), "Как записывать", "что писать боту в чат")}
   </div>
