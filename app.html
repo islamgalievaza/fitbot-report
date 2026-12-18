@@ -902,6 +902,24 @@ button.ac,a.ac{cursor:pointer}
 .ach2 svg.i{color:inherit;width:18px;height:18px}
 .ac.aduck{flex-direction:row}
 .wellc .gi svg{width:20px;height:20px}
+
+/* Форма / Обзор / утёнок — Apple-стиль */
+.fage{font:800 52px/1 var(--d);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.fage small{font:700 20px var(--d);color:var(--muted);margin-left:4px}
+.flist{display:flex;flex-direction:column}.flist div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:.5px solid var(--line);font-size:15px}.flist div:first-child{border-top:0}
+.flist b{font-variant-numeric:tabular-nums}.flist .g{color:var(--good)}.flist .r{color:var(--bad)}
+.zone{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:10px;font-size:15px;padding:6px 0}.zone i{display:block;height:10px;border-radius:5px;background:var(--card3);overflow:hidden}.zone i em{display:block;height:100%;border-radius:5px}.zone b{text-align:right;font-variant-numeric:tabular-nums}
+.olist{background:var(--card);border-radius:14px;overflow:hidden}.olist button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 16px;text-align:left;color:var(--text);font-size:16px;border-top:.5px solid var(--line)}.olist button:first-child{border-top:0}
+.olist .oi{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}.olist .oi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.olist span{flex:1;min-width:0}.olist button>svg:last-child{width:20px;height:20px;flex:none;fill:none;stroke:var(--dim);stroke-width:2}.olist small{display:block;color:var(--muted);font-size:13px}
+.bub{display:flex;flex-direction:column;gap:8px}.bub div{display:flex;align-items:center;gap:8px;font-size:14px}.bub q{quotes:none;background:#2AABEE;color:#fff;border-radius:16px 16px 4px 16px;padding:7px 12px;font-weight:500}.bub span{color:var(--muted)}
+.dpath{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px}.dpath::-webkit-scrollbar{display:none}
+.dpath div{flex:none;width:70px;line-height:1.2;text-align:center;font:600 11px var(--t);color:var(--muted)}.dpath div.cur{color:var(--qring);font-weight:800}
+.dpath span{display:block;width:62px;height:62px;margin:0 auto 4px;border-radius:50%;background:#fff;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}.dpath div.cur span{box-shadow:0 0 0 3px var(--qring)}
+.dpath span img{width:100%;height:100%;object-fit:contain}.dpath div.lock img{filter:grayscale(1);opacity:.35}
+.medals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:center;font:600 12px/1.25 var(--t)}
+.medals div{display:flex;flex-direction:column;align-items:center;gap:6px}.medals i{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:26px;background:linear-gradient(150deg,#FFB088,#FF6B4A);box-shadow:inset 0 0 0 4px rgba(255,255,255,.35)}
+.medals div.off{color:var(--dim)}.medals div.off i{background:var(--card3);filter:grayscale(1);opacity:.55}
+.medals small{color:var(--muted);font-weight:500}
 </style>
 </head>
 <body>
@@ -950,7 +968,7 @@ loadPal();
 try { tg?.onEvent?.("themeChanged", () => { setScheme(); loadPal(); try { render(); } catch {} }); } catch {}
 const alpha = (hex, a) => { const h = hex.replace("#", ""); return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`; };
 const HASH0 = location.hash;              // в Телеграме тут подпись — для ссылки «Мои данные»
-const TABS = ["home", "train", "duck", "progress", "programs"];   // «duck» видна только с утёнком v2 (tabsOn)
+const TABS = ["home", "train", "duck", "progress", "programs", "forma", "obzor"];   // «duck» видна только с утёнком v2 (tabsOn)
 const $ = (s) => document.querySelector(s);
 const APP = $("#app");
 
@@ -1218,6 +1236,7 @@ function vDuck() {
     <div class="dchips"><span>Стадия ${d.n}/10 · ${esc(D2_NAMES[d.n - 1])}</span><span>${d.n <= 2 ? "цвет узнаем при вылуплении" : (c === "gold" ? "✨ " : "") + (D2_COLOR[c] || "коралл")}</span></div>
     ${d.to_next != null ? `<div class="dnext"><span class="d2bar"><i style="width:${Math.round((d.progress || 0) * 100)}%"></i></span><small>${nx}</small></div>` : `<div class="dnext"><small>${nx}</small></div>`}
   </section>`;
+  const extra = APPLE() ? duckAppleExtra(d, c) : "";
   const segs = `<div class="itabs" role="group">${[["wear", `Гардероб · ${have.length}/18`], ["path", "Путь"]].map(([k, l]) => `<button data-a="dseg" data-v="${k}" aria-pressed="${seg === k}">${l}</button>`).join("")}</div>`;
   let body = "";
   if (seg === "wear") {
@@ -1241,7 +1260,7 @@ function vDuck() {
     }).join("");
     body = `<div class="d2path">${rows}</div><button class="lnk" data-a="d2replay" style="align-self:center">Показать момент роста ещё раз</button>`;
   }
-  return `<div class="dtab">${head}${d.n >= 3 ? `<button class="btn sec" data-a="d2share">📸 Поделиться утёнком</button>` : ""}${segs}${body}</div>`;
+  return `<div class="dtab">${head}${extra}${d.n >= 3 ? `<button class="btn sec" data-a="d2share">📸 Поделиться утёнком</button>` : ""}${segs}${body}</div>`;
 }
 // Выбор в гардеробе: нажал надетую — снял; вещь на занятое место — заменила; третья — вытесняет самую раннюю
 function d2toggle(id) {
@@ -1846,7 +1865,7 @@ function render() {
   document.body.classList.toggle("notabs", !!top);
   let h = "";
   if (top) h = ({ pick: vPick, finish: vFinish, done: vDone, info: vInfo, self: vSelf, catalog: vCatalog, progEdit: vProgEdit, menu: vMenu, recipe: vRecipe, mplan: vPlanM })[top.v](top);
-  else { if (S.tab === "duck" && !V2()) S.tab = "home"; h = ({ home: vHome, train: vTrain, duck: vDuck, progress: vProgress, programs: vPrograms })[S.tab](); }
+  else { if (S.tab === "duck" && !V2()) S.tab = "home"; if ((S.tab === "forma" || S.tab === "obzor") && !APPLE()) S.tab = "home"; h = ({ home: vHome, train: vTrain, duck: vDuck, progress: vProgress, programs: vPrograms, forma: vForma, obzor: vObzor })[S.tab](); }
   const flag = !top && S.tab !== "home" && !(S.tab === "train" && active());
   APP.innerHTML = (S.err ? `<div class="err" role="alert">${esc(S.err)}</div>` : "") + (flag ? `<button class="langb langf" data-a="langOpen" aria-label="Язык · Til">${LANG === "uz" ? "🇺🇿" : "🇷🇺"}</button>` : "") + h;
   renderTabs(); renderSheet(); renderTour();
@@ -1859,11 +1878,13 @@ function renderTabs() {
     train: `<svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>`,
     progress: `<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
     programs: `<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`,
+    forma: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`,
+    obzor: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>`,
     duck: `<svg viewBox="0 0 24 24"><path d="M9 6.5a3.5 3.5 0 1 1 5.6 2.8L13 10.5c3 0 7 1 8 4.5-1 3.5-5 5-9 5s-8-1.5-8-5c0-2 1.6-3.5 4-4l1-.5A3.5 3.5 0 0 1 9 6.5z"/><path d="M8.6 6.5 6 7.3l2.4.9"/><circle cx="11.6" cy="6" r=".6" fill="currentColor"/></svg>`,
   };
-  const L = APPLE() ? { home: "Сводка", train: "Зал", duck: "Утёнок", progress: "Прогресс", programs: "Программы" } : { home: "Главная", train: "Тренировка", duck: "Утёнок", progress: "Прогресс", programs: "Программы" };
-  const T = TABS.filter((t) => t !== "duck" || V2()); $("#tabs").classList.toggle("t5", T.length === 5);
-  $("#tabs div").innerHTML = T.map((t) => `<button role="tab" data-a="tab" data-v="${t}" aria-selected="${S.tab === t}">${I[t]}${t === "train" && active() ? `<i class="dot"></i>` : ""}<span>${L[t]}</span></button>`).join("");
+  const L = APPLE() ? { home: "Сводка", forma: "Форма", train: "Зал", duck: "Утёнок", obzor: "Обзор" } : { home: "Главная", train: "Тренировка", duck: "Утёнок", progress: "Прогресс", programs: "Программы" };
+  const T = APPLE() ? ["home", "forma", "train", "duck", "obzor"].filter((t) => t !== "duck" || V2()) : TABS.filter((t) => (t !== "duck" || V2()) && t !== "forma" && t !== "obzor"); $("#tabs").classList.toggle("t5", T.length === 5);
+  $("#tabs div").innerHTML = T.map((t) => `<button role="tab" data-a="tab" data-v="${t}" aria-selected="${S.tab === t || (APPLE() && t === "obzor" && (S.tab === "progress" || S.tab === "programs"))}">${I[t]}${t === "train" && active() ? `<i class="dot"></i>` : ""}<span>${L[t]}</span></button>`).join("");
 }
 const topBar = (title, right = "") => `<div class="top"><button class="back" data-a="back" aria-label="Назад">‹ Назад</button><b>${title}</b>${right}</div>`;
 
@@ -1970,6 +1991,90 @@ function vHome() {
     <div class="fin">${R.quests.map((q) => `<div class="quest ${q.done ? "done" : q.fail ? "fail" : ""}"><div class="ic">${q.emoji}</div><div class="t">${esc(q.title)}${q.target ? `<small class="num">${n0(q.value)} / ${n0(q.target)}</small>` : ""}</div><div class="ok">${q.done ? "✓" : q.fail ? "✕" : ""}</div></div>`).join("")}</div></details>` : ""}`;
 }
 
+
+// ---------- Форма, Обзор, блоки утёнка (Apple-стиль, макеты v1.2, 18.12.2026) ----------
+// «Возраст формы» — игровой показатель по последним 7 дням и 4 неделям, не медицинский. Минус = моложе паспорта.
+function formaCalc() {
+  const t = R.targets || {}, pT = t.protein_g || 120;
+  const d7 = []; for (let i = 7; i >= 1; i--) d7.push(new Date(Date.parse(R.today + "T12:00:00Z") - i * 864e5).toISOString().slice(0, 10));
+  const by = Object.fromEntries((R.days || []).map((r) => [r.date, r]));
+  const logged = d7.filter((d) => (by[d]?.meals || 0) > 0);
+  const pOk = logged.filter((d) => +by[d].protein >= pT * .9).length;
+  const kOk = logged.filter((d) => { const r = by[d], kt = r.kcal_target || t.kcal_rest || 2000; return +r.kcal >= kt * .85 && +r.kcal <= kt * 1.07; }).length;
+  const since = Date.parse(R.today) - 28 * 864e5, wk = (R.sessions || []).filter((x) => Date.parse(x.date) >= since).length / 4;
+  const bf = (R.body?.body_fat || []).filter((x) => Date.parse(x.date) >= Date.parse(R.today) - 45 * 864e5);
+  const bfD = bf.length >= 2 ? bf.at(-1).value - bf[0].value : null;
+  const f = [];
+  f.push({ t: `${nw(Math.round(wk * 10) / 10)} ${plural(Math.round(wk), "тренировка", "тренировки", "тренировок")} в неделю`, v: wk >= 1 ? -Math.min(3, wk - 1) * .8 : .6 });
+  if (bfD != null) f.push({ t: `Жир ${bfD <= 0 ? "−" : "+"}${nw(Math.abs(Math.round(bfD * 10) / 10))}% за полтора месяца`, v: Math.max(-2, Math.min(2, bfD * .6)) });
+  f.push({ t: `Калории в норме ${kOk} из 7 дней`, v: -(kOk - 3.5) * .12 });
+  f.push({ t: `Белок в норме ${pOk} из 7 дней`, v: -(pOk - 3.5) * .15 });
+  const age = f.reduce((a, x) => a + x.v, 0);
+  const goal = t.weight_goal || R.goal?.target, st = R.goal?.start, now = R.trend_now;
+  const body = goal && st && now && st !== goal ? Math.max(0, Math.min(100, (st - now) / (st - goal) * 100)) : null;
+  const w = R.wellbeing_today, wb = w ? ({ low: 35, mid: 65, high: 90 })[w.energy] ?? 60 : null;
+  const zones = [["Белок", pOk / 7 * 100], ["Регулярность", Math.min(100, wk / (G.week_goal || 3) * 100)], ["Питание", kOk / 7 * 100], ["Тело", body], ["Самочувствие", wb]].filter((z) => z[1] != null).map(([n, v]) => [n, Math.round(v)]).sort((a, b) => a[1] - b[1]);
+  return { age, f, zones, pOk, logged: logged.length };
+}
+function vForma() {
+  const F = formaCalc(), sg = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + nw(Math.abs(Math.round(v * 10) / 10));
+  const best = F.pOk < 5 ? { t: "Белок в норме 5 дней из 7", v: -(5 - F.pOk) * .15 } : null;
+  const col = (v) => v < 50 ? "var(--qring)" : "var(--fire)";
+  return `<h1>Форма</h1>
+  <section class="ac"><div class="ach2" style="color:var(--fire)"><span>Возраст формы</span></div>
+    <div class="fage">${F.age <= 0 ? "−" : "+"}${nw(Math.abs(Math.round(F.age * 10) / 10))}<small>${Math.abs(F.age) % 1 > .05 ? "года" : plural(Math.round(Math.abs(F.age)), "год", "года", "лет")}</small></div>
+    <div class="asub">${F.age <= 0 ? "ты в форме моложе своего возраста" : "форма пока старше паспорта — это поправимо"}</div>
+    <div class="asub" style="font-size:12px">Игровой показатель Formada по твоим записям, не медицинский диагноз.</div></section>
+  <div class="asec">Что влияет</div>
+  <section class="ac flist">${F.f.map((x) => `<div><span>${esc(x.t)}</span><b class="${x.v < 0 ? "g" : x.v > 0 ? "r" : ""}">${sg(x.v)}</b></div>`).join("")}</section>
+  ${best ? `<section class="ac" style="background:color-mix(in srgb,var(--good) 12%,var(--card))"><div class="ach2" style="color:var(--good)"><span>Самое простое, что сделать</span></div><p>${esc(best.t)} — ещё ${sg(best.v)} года.</p></section>` : ""}
+  <div class="asec">Зоны формы</div>
+  <section class="ac">${F.zones.map(([n, v]) => `<div class="zone"><span>${n}</span><i><em style="width:${Math.max(3, v)}%;background:${col(v)}"></em></i><b>${v}</b></div>`).join("")}
+    <div class="asub" style="margin-top:4px">Оранжевые — где сейчас проще всего вырасти.</div></section>
+  <button class="arow" data-a="goP" data-v="overview"><span>Подробный прогресс<small>неделя, мышцы, серия</small></span>${ico("chev")}</button>`;
+}
+function vObzor() {
+  const oi = (bg, path) => `<span class="oi" style="background:${bg}"><svg viewBox="0 0 24 24">${path}</svg></span>`;
+  const row = (a, v, icon, t, sub) => `<button data-a="${a}"${v != null ? ` data-v="${v}"` : ""}>${icon}<span>${t}<small>${sub}</small></span>${ico("chev")}</button>`;
+  return `<h1>Обзор</h1>
+  <div class="asec">Все данные</div>
+  <div class="olist">
+    ${row("goP", "food", oi("#FF9500", '<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>'), "Питание", "калории, Б/Ж/У, по дням")}
+    ${row("goP", "strength", oi("#0B7A52", '<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>'), "Зал и сила", "рекорды, веса по упражнениям")}
+    ${row("goP", "body", oi("#8E5CF0", '<path d="M12 3v18M5 8h14M7 21l5-6 5 6"/>'), "Тело", "вес, жир, замеры, фото")}
+    ${row("wellOpen", null, oi("#FF2D55", '<path d="M20.8 6.6a5 5 0 0 0-8.8-2.3 5 5 0 0 0-8.8 2.3C2.5 12 12 20 12 20s9.5-8 8.8-13.4z"/>'), "Самочувствие", "энергия, настроение, сон")}
+    ${row("tab", "programs", oi("#0A84FF", '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'), "Программы", "план тренера и готовые программы")}
+  </div>
+  <div class="asec">Как записывать</div>
+  <section class="ac bub">
+    <div><q>📷 фото тарелки</q><span>→ еда</span></div>
+    <div><q>жим 70 на 8</q><span>→ подход</span></div>
+    <div><q>вес 86,9</q><span>→ тело</span></div>
+    <div><q>🎤 голосовое</q><span>→ что угодно</span></div>
+    <div class="asub">Всё пишешь боту в чат — приложение только показывает итоги.</div>
+  </section>
+  <div class="asec">Настройки</div>
+  <div class="olist">
+    ${row("self", null, oi("#8E8E93", '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'), "Мои данные и нормы", "аллергии, память тренера, напоминания")}
+    ${row("langOpen", null, oi("#30B0C7", '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'), "Язык", LANG === "uz" ? "oʻzbekcha" : "русский")}
+  </div>`;
+}
+function duckAppleExtra(d, c) {
+  const qs = R.quests || [], qd = qs.filter((q) => q.done).length;
+  const from = Math.max(1, Math.min(d.n - 2, 6)), path = [];
+  for (let n = from; n <= Math.min(10, from + 4); n++) path.push(n);
+  if (!path.includes(10)) path.push(10);
+  const ach = (R.achievements || []).slice().sort((a, b) => b.done - a.done).slice(0, 6), nA = (R.achievements || []).filter((a) => a.done).length;
+  return `
+  <div class="asec">Путь<small style="color:var(--muted)">${d.n} из 10</small></div>
+  <div class="dpath">${path.map((n) => `<div class="${n === d.n ? "cur" : n > d.n ? "lock" : ""}"><span>${n > d.n ? `<img src="${d2src(n)}" alt="">` : d2img(n, null, n <= 2 ? "coral" : c, "")}</span>${esc(D2_NAMES[n - 1])}</div>`).join("")}</div>
+  ${qs.length ? `<div class="asec">Задания на сегодня</div>
+  <section class="ac" style="flex-direction:row;align-items:center;gap:16px">${aRing(qd, qs.length, 74)}<div class="aq" style="flex:1"><div class="ql" style="margin:0;padding:0;border:0">${qs.map((q) => `<div class="${q.done ? "done" : q.fail ? "fail" : ""}"><span class="o">${q.done ? "✓" : q.fail ? "✕" : ""}</span><span>${esc(q.title)}</span>${q.target && !q.done ? `<small>${n0(q.value)}/${n0(q.target)}</small>` : ""}</div>`).join("")}</div></div></section>
+  <div class="anote">Все задания за день — и Кряк получает сундук.</div>` : ""}
+  ${ach.length ? `<div class="asec">Награды<small style="color:var(--muted)">${nA} из ${(R.achievements || []).length}</small></div>
+  <section class="ac medals">${ach.map((a) => `<div class="${a.done ? "" : "off"}"><i>${a.emoji || "🏅"}</i>${esc(a.title)}${!a.done && a.progress ? `<small>${n0(a.progress[0])}/${n0(a.progress[1])}</small>` : ""}</div>`).join("")}</section>` : ""}
+`;
+}
 // ---------- Сводка в Apple-стиле (18.12.2026, макеты v1.2): итог дня, задания утёнка, закреплённое, сравнения ----------
 const FLAME_SVG = `<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M32 2C36 18 54 26 54 46a22 22 0 0 1-44 0c0-10 6-16 10-20 0 8 4 12 8 12-4-14 2-26 10-36z" fill="currentColor"/></svg>`;
 const SPARK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill="currentColor"/></svg>`;
@@ -2032,7 +2137,7 @@ function vHomeApple() {
     <div class="anum">${n0(kcal)}<small>из ${n0(kT)} ккал</small></div>
     <div class="asub">${left >= 0 ? `осталось ${n0(left)}` : `сверх нормы ${n0(-left)}`}</div>
     <div class="amac"><div><b>${n0(+day.protein || 0)}<small>/${n0(pT)}</small></b><span>Белок, г</span>${bar(+day.protein || 0, pT, "var(--prot)")}</div><div><b>${n0(+day.fat || 0)}<small>/${n0(fT)}</small></b><span>Жиры, г</span>${bar(+day.fat || 0, fT, (+day.fat || 0) > fT ? "var(--bad)" : "var(--fat)")}</div><div><b>${n0(+day.carbs || 0)}<small>/${n0(cT)}</small></b><span>Углеводы, г</span>${bar(+day.carbs || 0, cT, "var(--carb)")}</div></div></button>
-  <button class="ac" data-a="tab" data-v="progress"><div class="ach2" style="color:var(--prot)"><span>Белок</span><small>7 дней ›</small></div>
+  <button class="ac" data-a="goP" data-v="food"><div class="ach2" style="color:var(--prot)"><span>Белок</span><small>7 дней ›</small></div>
     <div class="anum">${pOn.length ? n0(pAvg) : "—"}<small>г в среднем · норма ${n0(pT)}</small></div>
     <div class="aspark">${pd.map((x) => `<i class="${x.on ? "on" : ""}${x.d === R.today ? " today" : ""}" style="height:${Math.max(4, Math.round(x.v / pMax * 44))}px"></i>`).join("")}</div></button>
   <div class="agrid">
@@ -3203,6 +3308,7 @@ document.addEventListener("click", async (ev) => {
     case "d2wear": { const id = v || null; const r = await send({ action: "duck_wear", id }); if (r?.ok) { R.duck.wear = r.wear ?? id; S.d2pick = null; cachePut(); toast(id ? `${d2ids(id).map((k) => D2_ITEMS[k][0]).join(" + ")} — надето` : "Снято"); } break; }
     case "scoreInfo": S.sheet = { t: "score" }; break;
     // ---- экран «Я» (шаг 3)
+    case "goP": S.tab = "progress"; S.pseg = v; S.sub = []; setHash(); window.scrollTo(0, 0); break;
     case "self": S.sheet = null; S.sub.push({ v: "self" }); window.scrollTo(0, 0); if (!S.selfD) loadSelf(); break;
     case "normInfo": S.sheet = { t: "norm" }; if (!S.selfD) loadSelf(); break;
     case "tourNext": S.tour = (S.tour ?? 0) + 1; if (S.tour >= TOUR.length) { S.tour = null; ls.set("ud_tour", 1); } break;
